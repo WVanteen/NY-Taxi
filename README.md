@@ -14,7 +14,7 @@
 |---|---|
 | 任务类型 | 回归 |
 | 目标变量 | `trip_duration`（行程时间，单位：秒） |
-| 原始数据位置 | `dataset/`（只读，不修改、不提交 Git） |
+| 原始数据位置 | `dataset/`（只读，不修改；本地保存，不提交到 Git） |
 | 训练数据 | `dataset/train/train.csv`，1,458,644 条有标签行程 |
 | 测试数据 | `dataset/test/test.csv`，625,134 条无标签行程 |
 | 提交格式 | `dataset/sample_submission/sample_submission.csv` |
@@ -150,4 +150,5 @@ conda env update -n ny-taxi -f environment.yml
 
 ## 6. 参考数据来源
 
-New York City Taxi Trip Duration（Kaggle）。原始数据位于 `dataset/`，仅用于本地实验，不提交到 Git 仓库。
+New York City Taxi Trip Duration（Kaggle）。原始数据位于 `dataset/`，仅用于本地实验，不提交到 Git 仓库；仓库中仅保留 `dataset/README.md` 作为项目结构占位（原始数据来自本地原项目文件夹里的 `1-nyc-taxi-trip-duration`）。
+

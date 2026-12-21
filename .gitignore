@@ -15,7 +15,7 @@ __pycache__/
 .DS_Store
 Thumbs.db
 
-# 原始数据集不提交（大文件）
+# 原始数据集不提交（大文件仅保存在本地）
 dataset/*
 !dataset/README.md
 
