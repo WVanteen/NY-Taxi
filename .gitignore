@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.pytest_cache/
+*.egg-info/
+.venv/
+
+# Conda 本地环境缓存
+.conda/
+
+# 编辑器与操作系统
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# 原始数据集不提交（大文件）
+dataset/*
+!dataset/README.md
+
+# 生成的中间产物不提交
+artifacts/*
+!artifacts/README.md
+
+# 报告导出文件
+reports/*.pdf
+reports/*.docx
