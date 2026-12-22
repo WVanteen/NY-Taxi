@@ -75,6 +75,12 @@ _DEFAULT_GROUP_CANDIDATES: dict[str, list[str]] = {
         "distance",
         "manhattan_distance",
     ],
+    "passenger_count": [
+        "passenger_count",
+        "passenger_count_clean",
+        "passengers",
+        "passenger_num",
+    ],
 }
 
 
@@ -310,12 +316,19 @@ def run_error_analysis(
             resolved_group_cols[group_name] = column
 
     group_rows: list[dict[str, Any]] = []
+    total_abs_error = float(detail["abs_error"].sum())
     for group_name, column in resolved_group_cols.items():
         valid = merged.dropna(subset=[column])
         for group_value, subset in valid.groupby(column, observed=True, sort=True):
             metrics = evaluate(
                 subset["trip_duration"].to_numpy(dtype=np.float64),
                 subset["prediction"].to_numpy(dtype=np.float64),
+            )
+            group_abs_error = float(subset["abs_error"].sum())
+            error_share = (
+                group_abs_error / total_abs_error * 100.0
+                if total_abs_error > 0
+                else 0.0
             )
             group_rows.append(
                 {
@@ -327,6 +340,7 @@ def run_error_analysis(
                     "mae": float(metrics["mae"]),
                     "r2": float(metrics["r2"]),
                     "mean_residual": float(subset["residual"].mean()),
+                    "error_share": float(error_share),
                 }
             )
 
@@ -341,6 +355,7 @@ def run_error_analysis(
             "mae",
             "r2",
             "mean_residual",
+            "error_share",
         ],
     )
 

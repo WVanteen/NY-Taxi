@@ -29,13 +29,13 @@
     \bottomrule
   \end{tabular}%
   }
-  \tabnote{数据来源：\path{results/final_test/error_by_group.csv}；完整分组见结果文件。}
+  \tabnote{数据来源：\path{results/final_test/error_by_group.csv}；平均残差 = 真实值 \(-\) 预测值，正值表示低估；误差占比 = 该组绝对误差之和 / 全部测试样本绝对误差之和 \(\times 100\%\)。完整分组见结果文件。}
 \end{table}
 
 \begin{figure}[H]
   \centering
-  % 有图后替换为：\includegraphics[width=0.85\textwidth]{rmse_by_group.png}
-  \figplaceholder{图占位：分组误差图（RMSE / MAE 按分组排序）\\建议文件：\path{reports/figures/evaluation/}，由 \path{src/final_test.py} 输出}{6cm}
+  % 有图后替换为：\includegraphics[width=0.85\textwidth]{rmse_by_hour.png}
+  \figplaceholder{图占位：分组误差图（每个分组一张，如 \path{rmse_by_hour.png}、\path{rmse_by_distance.png}、\path{rmse_by_passenger_count.png}）\\建议文件：\path{reports/figures/evaluation/}，由 \path{src/final_test.py} 输出}{6cm}
   \caption{本地测试集分组误差对比。}
   \label{fig:error-group}
 \end{figure}
@@ -65,7 +65,7 @@
     \bottomrule
   \end{tabular}%
   }
-  \tabnote{数据来源：\path{results/final_test/largest_errors.csv}。}
+  \tabnote{数据来源：\path{results/final_test/largest_errors.csv}；表中“排名”按 \texttt{abs\_error} 降序人工编号，其余列直接取自结果文件；上车时段、距离、乘客数等列取决于实际检测到的分组特征。}
 \end{table}
 
 \todo{C 选取若干典型失败样本做定性分析：真实行程为何难以预测？是模型偏差、特征缺失还是数据本身的噪声/异常？}

@@ -28,14 +28,15 @@
   \path{results/tuning/final_test_predictions.csv} & 最终模型本地测试集预测 & B 的脚本 & \ref{sec:final-test} \\
   \path{results/ablation/ablation.csv} & 特征组消融与学习曲线结果 & \path{src/ablation.py} & \ref{sec:feature-ablation},\ \ref{sec:learning-curve} \\
   \path{results/ablation/ablation_standardization.csv} & Ridge 标准化消融结果 & \path{src/ablation.py} & \ref{sec:standardization-ablation} \\
-  \path{results/ablation/ablation_config.json} & 消融实验配置快照 & \path{src/ablation.py} & \ref{sec:ablation-setup} \\
+  \path{results/ablation/ablation_config.json} & 主消融配置快照 & \path{src/ablation.py} & \ref{sec:ablation-setup} \\
+  \path{results/ablation/ablation_standardization_config.json} & 标准化消融配置快照 & \path{src/ablation.py} & \ref{sec:standardization-ablation} \\
   \path{results/final_test/final_metrics.csv} & 最终测试集正式指标 & \path{src/final_test.py} & \ref{sec:final-test} \\
   \path{results/final_test/final_predictions.csv} & 对齐后的测试集预测 & \path{src/final_test.py} & \ref{sec:final-test} \\
   \path{results/final_test/error_by_group.csv} & 分组误差统计 & \path{src/final_test.py} & \ref{sec:error-by-group} \\
   \path{results/final_test/largest_errors.csv} & 典型失败样本 & \path{src/final_test.py} & \ref{sec:largest-errors} \\
   \path{reports/figures/eda/} & 数据与特征图表 & A 的脚本 & 第~\ref{sec:preprocess} 章、\ref{sec:intro-eda} 节 \\
   \path{reports/figures/modeling/} & 模型对比与调参图表 & B 的脚本 & 第~\ref{sec:model-results} 章 \\
-  \path{reports/figures/evaluation/} & 消融、最终评价与误差分析图表 & \path{src/final_test.py} 等 & 第~\ref{sec:ablation-final}、\ref{sec:error-analysis} 章 \\
+  \path{reports/figures/evaluation/} & 消融、最终评价与误差分析图表 & \path{src/ablation.py}、\path{src/final_test.py} & 第~\ref{sec:ablation-final}、\ref{sec:error-analysis} 章 \\
 \end{longtable}
 
 \section{关键配置与超参数快照}

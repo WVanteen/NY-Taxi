@@ -29,6 +29,17 @@ B 的冻结基线配置约定
 
     # Ridge 关闭标准化消融（无需等 B 的配置）
     python src/ablation.py --include-standardization
+
+绘图输出
+--------
+运行上述命令后会自动在 ``reports/figures/evaluation/`` 下生成：
+
+- ``ablation_feature_groups.png``：特征组剔除后验证集 ``ΔRMSE`` 对比图
+- ``ablation_learning_curve.png``：训练样本量学习曲线
+- ``ablation_standardization.png``：Ridge 标准化开关对比图
+
+也可直接调用 :func:`plot_ablation_results` 对已有的 CSV 结果补画图；
+使用 ``--skip-plots`` 可跳过绘图。
 """
 
 from __future__ import annotations
@@ -73,6 +84,7 @@ DEFAULT_SCHEMA = PROJECT_ROOT / "artifacts" / "feature_schema.json"
 DEFAULT_GROUPS = PROJECT_ROOT / "artifacts" / "feature_groups.json"
 DEFAULT_BASELINE_CONFIG = PROJECT_ROOT / "results" / "tuning" / "baseline_config.json"
 DEFAULT_OUTPUT_DIR = PROJECT_ROOT / "results" / "ablation"
+DEFAULT_FIGURE_DIR = PROJECT_ROOT / "reports" / "figures" / "evaluation"
 
 ModelFactory = Callable[[pd.DataFrame], Any]
 
@@ -577,6 +589,326 @@ def load_model_factory_from_config(
     return factory, config
 
 
+def _get_pyplot() -> Any | None:
+    """延迟导入 matplotlib 并尽量配置可用的中文字体。"""
+    try:
+        import matplotlib
+
+        matplotlib.use("Agg")
+        from matplotlib import font_manager
+        import matplotlib.pyplot as plt
+    except ImportError:
+        warnings.warn("未安装 matplotlib，跳过消融实验图绘制。", stacklevel=2)
+        return None
+
+    installed_fonts = {font.name for font in font_manager.fontManager.ttflist}
+    for candidate in (
+        "Microsoft YaHei",
+        "SimHei",
+        "Noto Sans CJK SC",
+        "Noto Sans SC",
+        "WenQuanYi Zen Hei",
+        "PingFang SC",
+    ):
+        if candidate in installed_fonts:
+            matplotlib.rcParams["font.sans-serif"] = [candidate, "DejaVu Sans"]
+            matplotlib.rcParams["axes.unicode_minus"] = False
+            break
+    return plt
+
+
+def _coerce_result_table(
+    table: pd.DataFrame | str | Path,
+    *,
+    name: str,
+) -> pd.DataFrame:
+    if isinstance(table, pd.DataFrame):
+        frame = table.copy()
+    else:
+        path = Path(table)
+        if not path.exists():
+            raise FileNotFoundError(f"{name} 结果文件不存在：{path}")
+        frame = pd.read_csv(path)
+    if frame.empty:
+        raise ValueError(f"{name} 结果表为空，无法绘图。")
+    return frame
+
+
+def _require_columns(
+    frame: pd.DataFrame,
+    columns: set[str],
+    *,
+    function_name: str,
+) -> None:
+    missing = sorted(column for column in columns if column not in frame.columns)
+    if missing:
+        raise ValueError(
+            f"{function_name} 缺少必要列：{missing}；实际列为：{list(frame.columns)}"
+        )
+
+
+def plot_feature_group_ablation(
+    table: pd.DataFrame | str | Path,
+    output_dir: str | Path = DEFAULT_FIGURE_DIR,
+    *,
+    filename: str = "ablation_feature_groups.png",
+    dpi: int = 150,
+) -> Path | None:
+    """绘制特征组剔除消融图（按验证集 ΔRMSE 排序的水平柱状图）。
+
+    ``ΔRMSE = RMSE(移除该组) - RMSE(基线)``：正值表示移除后误差变大，
+    即该特征组有贡献；负值表示移除后误差反而下降。
+    """
+    frame = _coerce_result_table(table, name="主消融")
+    _require_columns(
+        frame,
+        {"experiment_id", "rmse", "mae", "r2", "delta_rmse"},
+        function_name="plot_feature_group_ablation",
+    )
+
+    drop_df = frame[
+        frame["experiment_id"].astype(str).str.startswith("drop_")
+    ].copy()
+    if drop_df.empty:
+        warnings.warn("结果中没有 drop_* 特征组剔除实验，跳过特征组消融图。", stacklevel=2)
+        return None
+
+    drop_df["group"] = (
+        drop_df["experiment_id"].astype(str).str.replace("^drop_", "", regex=True)
+    )
+    drop_df = drop_df.sort_values("delta_rmse", ascending=True)
+    values = drop_df["delta_rmse"].to_numpy(dtype=np.float64)
+    labels = drop_df["group"].astype(str).tolist()
+    colors = ["#D55E00" if value > 0 else "#0072B2" for value in values]
+
+    plt = _get_pyplot()
+    if plt is None:
+        return None
+
+    max_label_len = max((len(label) for label in labels), default=8)
+    fig_width = max(7.5, min(13.0, 5.5 + 0.12 * max_label_len))
+    fig_height = max(4.5, min(14.0, 0.55 * len(labels) + 2.0))
+    fig, ax = plt.subplots(figsize=(fig_width, fig_height))
+    bars = ax.barh(labels, values, color=colors, alpha=0.9)
+    ax.axvline(0.0, color="black", linewidth=0.8)
+    ax.bar_label(
+        bars,
+        labels=[f"{value:+.2f}" for value in values],
+        padding=3,
+        fontsize=8,
+    )
+
+    model_name = ""
+    if "model" in drop_df.columns and not drop_df["model"].isna().all():
+        model_name = f" ({drop_df['model'].iloc[0]})"
+    ax.set_xlabel("Delta RMSE vs baseline (seconds); positive = worse after removal")
+    ax.set_ylabel("Removed feature group")
+    ax.set_title(f"Feature Group Ablation{model_name}: Validation Delta RMSE")
+    ax.grid(axis="x", alpha=0.25)
+    fig.tight_layout()
+
+    directory = Path(output_dir)
+    directory.mkdir(parents=True, exist_ok=True)
+    output_path = directory / filename
+    fig.savefig(output_path, dpi=dpi)
+    plt.close(fig)
+    return output_path
+
+
+def plot_learning_curve(
+    table: pd.DataFrame | str | Path,
+    output_dir: str | Path = DEFAULT_FIGURE_DIR,
+    *,
+    filename: str = "ablation_learning_curve.png",
+    dpi: int = 150,
+) -> Path | None:
+    """绘制训练样本量学习曲线（验证集 RMSE 随训练样本比例的变化）。"""
+    frame = _coerce_result_table(table, name="主消融")
+    _require_columns(
+        frame,
+        {"experiment_id", "rmse", "mae", "r2", "n_train"},
+        function_name="plot_learning_curve",
+    )
+
+    baseline = frame[frame["experiment_id"].astype(str) == "baseline"]
+    curve_rows = frame[
+        frame["experiment_id"].astype(str).str.startswith("train_ratio_")
+    ].copy()
+    if baseline.empty or curve_rows.empty:
+        warnings.warn(
+            "结果中缺少 train_ratio_* 学习曲线实验，跳过学习曲线绘制。",
+            stacklevel=2,
+        )
+        return None
+
+    full_n_train = int(baseline.iloc[0]["n_train"])
+    if full_n_train <= 0:
+        raise ValueError(f"基线 n_train 必须为正数，当前为 {full_n_train}。")
+
+    curve_rows["ratio"] = curve_rows["n_train"].astype(float) / full_n_train
+    if baseline["n_train"].notna().any():
+        baseline_point = baseline.iloc[[0]].copy()
+        baseline_point["ratio"] = 1.0
+        curve_rows = pd.concat(
+            [curve_rows[["ratio", "rmse", "mae", "r2", "n_train"]],
+             baseline_point[["ratio", "rmse", "mae", "r2", "n_train"]]],
+            ignore_index=True,
+        )
+    points = (
+        curve_rows.sort_values("ratio")
+        .drop_duplicates(subset="ratio", keep="last")
+        .reset_index(drop=True)
+    )
+
+    plt = _get_pyplot()
+    if plt is None:
+        return None
+
+    ratios = points["ratio"].to_numpy(dtype=np.float64)
+    rmse_values = points["rmse"].to_numpy(dtype=np.float64)
+    fig, ax = plt.subplots(figsize=(7.0, 4.6))
+    ax.plot(
+        ratios,
+        rmse_values,
+        marker="o",
+        linewidth=2.0,
+        markersize=7,
+        color="#0072B2",
+        label="Validation RMSE",
+    )
+    for ratio, rmse_value in zip(ratios, rmse_values):
+        ax.annotate(
+            f"{rmse_value:.2f}",
+            xy=(ratio, rmse_value),
+            xytext=(0, 8),
+            textcoords="offset points",
+            ha="center",
+            fontsize=8,
+        )
+
+    baseline_rmse = float(baseline.iloc[0]["rmse"])
+    ax.axhline(
+        baseline_rmse,
+        color="gray",
+        linestyle="--",
+        linewidth=1.0,
+        label="Full training baseline",
+    )
+    ax.set_xticks(ratios)
+    ax.set_xticklabels([f"{ratio * 100:.0f}%" for ratio in ratios])
+    ax.set_xlabel(f"Training sample ratio (full n_train = {full_n_train:,})")
+    ax.set_ylabel("Validation RMSE (seconds)")
+    ax.set_title("Learning Curve: Validation RMSE vs Training Sample Ratio")
+    ax.grid(alpha=0.3)
+    ax.legend()
+    fig.tight_layout()
+
+    directory = Path(output_dir)
+    directory.mkdir(parents=True, exist_ok=True)
+    output_path = directory / filename
+    fig.savefig(output_path, dpi=dpi)
+    plt.close(fig)
+    return output_path
+
+
+def plot_standardization_ablation(
+    table: pd.DataFrame | str | Path,
+    output_dir: str | Path = DEFAULT_FIGURE_DIR,
+    *,
+    filename: str = "ablation_standardization.png",
+    dpi: int = 150,
+) -> Path | None:
+    """绘制 Ridge 标准化开关单因素消融图（验证集 RMSE 与 MAE 对比）。"""
+    frame = _coerce_result_table(table, name="标准化消融")
+    _require_columns(
+        frame,
+        {"experiment_id", "rmse", "mae", "r2"},
+        function_name="plot_standardization_ablation",
+    )
+
+    ids = frame["experiment_id"].astype(str)
+    on_rows = frame[ids == "baseline"]
+    off_rows = frame[ids != "baseline"]
+    if on_rows.empty or off_rows.empty:
+        warnings.warn(
+            "标准化消融结果需要同时包含基线（启用标准化）与关闭标准化两行，"
+            "跳过标准化消融图绘制。",
+            stacklevel=2,
+        )
+        return None
+
+    on_row = on_rows.iloc[0]
+    off_row = off_rows.iloc[0]
+
+    plt = _get_pyplot()
+    if plt is None:
+        return None
+
+    settings = ["StandardScaler ON", "StandardScaler OFF"]
+    colors = ["#4C72B0", "#DD8452"]
+    fig, axes = plt.subplots(1, 2, figsize=(9.0, 4.2))
+    for ax, metric, label in (
+        (axes[0], "rmse", "Validation RMSE (seconds)"),
+        (axes[1], "mae", "Validation MAE (seconds)"),
+    ):
+        values = [float(on_row[metric]), float(off_row[metric])]
+        bars = ax.bar(settings, values, color=colors, width=0.55, alpha=0.9)
+        ax.bar_label(
+            bars,
+            labels=[f"{value:.2f}" for value in values],
+            padding=3,
+            fontsize=9,
+        )
+        ax.set_ylabel(label)
+        ax.set_title(label.replace("Validation ", ""))
+        ax.tick_params(axis="x", rotation=10)
+        ax.grid(axis="y", alpha=0.25)
+
+    fig.suptitle("Ridge Standardization Ablation (Validation)")
+    fig.tight_layout()
+    directory = Path(output_dir)
+    directory.mkdir(parents=True, exist_ok=True)
+    output_path = directory / filename
+    fig.savefig(output_path, dpi=dpi)
+    plt.close(fig)
+    return output_path
+
+
+def plot_ablation_results(
+    ablation_table: pd.DataFrame | str | Path | None = None,
+    standardization_table: pd.DataFrame | str | Path | None = None,
+    *,
+    output_dir: str | Path = DEFAULT_FIGURE_DIR,
+    dpi: int = 150,
+) -> dict[str, Path]:
+    """根据消融结果表绘制图片并返回 ``{图名: 路径}``。"""
+    figures: dict[str, Path] = {}
+    if ablation_table is not None:
+        path = plot_feature_group_ablation(
+            ablation_table,
+            output_dir=output_dir,
+            dpi=dpi,
+        )
+        if path is not None:
+            figures["feature_groups"] = path
+        path = plot_learning_curve(
+            ablation_table,
+            output_dir=output_dir,
+            dpi=dpi,
+        )
+        if path is not None:
+            figures["learning_curve"] = path
+    if standardization_table is not None:
+        path = plot_standardization_ablation(
+            standardization_table,
+            output_dir=output_dir,
+            dpi=dpi,
+        )
+        if path is not None:
+            figures["standardization"] = path
+    return figures
+
+
 def _parse_float_list(value: str | None) -> list[float] | None:
     if value is None or str(value).strip() == "":
         return None
@@ -626,6 +958,17 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         action="store_true",
         help="同时运行 Ridge 关闭标准化消融（不依赖 B 的基线配置）。",
     )
+    parser.add_argument(
+        "--figure-dir",
+        type=Path,
+        default=DEFAULT_FIGURE_DIR,
+        help="消融实验图的输出目录。",
+    )
+    parser.add_argument(
+        "--skip-plots",
+        action="store_true",
+        help="只保存 CSV/JSON 结果，不绘制消融实验图。",
+    )
     return parser.parse_args(argv)
 
 
@@ -641,9 +984,11 @@ def main(argv: list[str] | None = None) -> int:
     groups = load_feature_groups(args.groups)
 
     ran_any = False
+    ablation_table: pd.DataFrame | None = None
+    standardization_table: pd.DataFrame | None = None
 
     if args.include_standardization:
-        table = run_standardization_ablation(
+        standardization_table = run_standardization_ablation(
             features_df,
             alpha=args.alpha,
             feature_columns=columns,
@@ -652,13 +997,17 @@ def main(argv: list[str] | None = None) -> int:
             output_dir=args.output_dir,
         )
         print(f"标准化消融完成，结果已保存到：{args.output_dir / 'ablation_standardization.csv'}")
-        print(table[["experiment_id", "rmse", "mae", "r2", "delta_rmse"]].to_string(index=False))
+        print(
+            standardization_table[
+                ["experiment_id", "rmse", "mae", "r2", "delta_rmse"]
+            ].to_string(index=False)
+        )
         ran_any = True
 
     if args.baseline_config.exists():
         try:
             factory, baseline_config = load_model_factory_from_config(args.baseline_config)
-            table = run_ablation(
+            ablation_table = run_ablation(
                 features_df,
                 groups,
                 factory,
@@ -677,7 +1026,7 @@ def main(argv: list[str] | None = None) -> int:
             )
             print(f"主消融完成，结果已保存到：{args.output_dir / 'ablation.csv'}")
             print(
-                table[
+                ablation_table[
                     [
                         "experiment_id",
                         "n_train",
@@ -700,6 +1049,18 @@ def main(argv: list[str] | None = None) -> int:
             "可以把 --baseline-config 指向实际配置文件；"
             "或先使用 --include-standardization 运行 Ridge 标准化消融。"
         )
+
+    if not args.skip_plots and (ablation_table is not None or standardization_table is not None):
+        try:
+            figures = plot_ablation_results(
+                ablation_table,
+                standardization_table,
+                output_dir=args.figure_dir,
+            )
+            for figure_path in figures.values():
+                print(f"已生成图：{figure_path}")
+        except Exception as exc:
+            print(f"[警告] 消融实验图绘制失败：{exc}")
 
     return 0 if ran_any else 1
 

@@ -44,14 +44,36 @@ python src/features.py
 \end{verbatim}
   \item \textbf{训练线性基线与运行消融实验}（C）：
 \begin{verbatim}
-python src/linear_model.py
-python src/ablation.py --drop-groups <特征组列表> \
-  --learning-curve 0.25,0.5,1.0 --include-standardization
+python src/linear_model.py \
+  --features artifacts/features_v1.parquet \
+  --schema artifacts/feature_schema.json \
+  --output results/linear/ridge_validation.csv
+
+python src/ablation.py \
+  --include-standardization \
+  --output-dir results/ablation \
+  --figure-dir reports/figures/evaluation
+
+python src/ablation.py \
+  --baseline-config results/tuning/baseline_config.json \
+  --drop-groups all \
+  --learning-curve 0.25,0.5 \
+  --output-dir results/ablation \
+  --figure-dir reports/figures/evaluation
 \end{verbatim}
   \item \textbf{模型训练与调参}（B）：按 \path{src/README.md} 及 B 模块说明执行，生成冻结基线配置与最终测试集预测。
   \item \textbf{最终测试评价与误差分析}（C）：
 \begin{verbatim}
-python src/final_test.py
+python src/final_test.py \
+  --features artifacts/features_v1.parquet \
+  --predictions results/tuning/final_test_predictions.csv \
+  --model-name <最终模型名> \
+  --output-dir results/final_test \
+  --figure-dir reports/figures/evaluation
+\end{verbatim}
+  \item \textbf{C 模块合成数据自测}（可选）：
+\begin{verbatim}
+python src/smoke_test_c.py
 \end{verbatim}
   \item \textbf{编译报告}：
 \begin{verbatim}

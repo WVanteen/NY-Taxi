@@ -64,7 +64,7 @@
     100\% & \todo{C} & -- & -- & -- & -- \\
     \bottomrule
   \end{tabular}
-  \tabnote{数据来源：\path{results/ablation/ablation.csv}；验证集样本量保持不变。}
+  \tabnote{数据来源：\path{results/ablation/ablation.csv}；验证集样本量保持不变；表中比例为示例，按实际 \texttt{--learning-curve} 参数填写。}
 \end{table}
 
 \begin{figure}[H]
@@ -80,23 +80,33 @@
 \subsection{Ridge 标准化消融}
 \label{sec:standardization-ablation}
 
-保持 Ridge 的填补、编码、验证集选择方式与评价口径不变，仅切换是否使用 StandardScaler，结果见表~\ref{tab:standardization}。对于带 \(L_2\) 正则的线性模型，特征量纲差异会改变正则项对各系数的惩罚效果，因此标准化通常是影响 Ridge 性能的关键因素。
+保持 Ridge 的填补、编码、验证集选择方式与评价口径不变，仅切换是否使用 StandardScaler，结果见表~\ref{tab:standardization} 与图~\ref{fig:standardization}。对于带 \(L_2\) 正则的线性模型，特征量纲差异会改变正则项对各系数的惩罚效果，因此标准化通常是影响 Ridge 性能的关键因素。
 
 \begin{table}[H]
   \centering
   \caption{Ridge 标准化开关单因素消融结果（验证集）}
   \label{tab:standardization}
   \small
+  \resizebox{\textwidth}{!}{%
   \begin{tabular}{lcccc}
     \toprule
-    设置 & RMSE（秒） & MAE（秒） & \(R^2\) & 训练耗时（秒） \\
+    设置（对应 \texttt{experiment\_id}） & RMSE（秒） & MAE（秒） & \(R^2\) & 训练耗时（秒） \\
     \midrule
-    使用 StandardScaler & -- & -- & -- & -- \\
-    不使用 StandardScaler & -- & -- & -- & -- \\
+    启用 StandardScaler（\texttt{baseline}） & -- & -- & -- & -- \\
+    关闭 StandardScaler（\texttt{no\_standardization}） & -- & -- & -- & -- \\
     \bottomrule
-  \end{tabular}
+  \end{tabular}%
+  }
   \tabnote{数据来源：\path{results/ablation/ablation_standardization.csv}；Ridge 基线结果见 \path{results/linear/ridge_validation.csv}。}
 \end{table}
+
+\begin{figure}[H]
+  \centering
+  % 有图后替换为：\includegraphics[width=0.85\textwidth]{ablation_standardization.png}
+  \figplaceholder{图占位：Ridge 标准化开关验证集 RMSE/MAE 对比图\\建议文件：\path{reports/figures/evaluation/ablation_standardization.png}，由 C 生成}{6cm}
+  \caption{Ridge 启用与关闭 StandardScaler 的验证集指标对比。}
+  \label{fig:standardization}
+\end{figure}
 
 \todo{C 解释标准化对 Ridge 验证集指标的影响，并结合 \(\alpha\) 取值说明原因。}
 
@@ -132,7 +142,7 @@
 \begin{figure}[H]
   \centering
   % 有图后替换为：\includegraphics[width=0.8\textwidth]{residual_hist.png}
-  \figplaceholder{图占位：残差分布图（残差 = 预测值 \(-\) 真实值）\\建议文件：\path{reports/figures/evaluation/} 或由脚本输出}{6cm}
+  \figplaceholder{图占位：残差分布图（残差 = 真实值 \(-\) 预测值，与 \texttt{final\_predictions.csv} 的 \texttt{residual} 列一致）\\建议文件：\path{reports/figures/evaluation/residual_hist.png}，由 \path{src/final_test.py} 输出}{6cm}
   \caption{最终模型本地测试集残差分布。}
   \label{fig:residual-hist}
 \end{figure}

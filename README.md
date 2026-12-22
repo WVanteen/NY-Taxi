@@ -76,7 +76,8 @@ NY-Taxi/
 │  ├─ metrics.py                      # C：统一评价函数
 │  ├─ linear_model.py                 # C：Ridge 线性基线
 │  ├─ ablation.py                     # C：消融实验
-│  └─ final_test.py                   # C：最终测试集评价与误差分析
+│  ├─ final_test.py                   # C：最终测试集评价与误差分析
+│  └─ smoke_test_c.py                 # C：合成数据快速自测
 ├─ results/                           # 实验结果
 │  ├─ README.md
 │  ├─ eda/                            # A：数据审计与 EDA 输出
@@ -161,6 +162,8 @@ conda env update -n ny-taxi -f environment.yml
 ```
 
 所有成员使用同一份 `environment.yml`，并在报告中记录 Python 版本与主要库版本。
+
+C 模块（Ridge 基线、消融实验、最终测试评价）的完整复现命令、输入依赖和输出文件清单见 `src/README.md` 的“C 模块复现步骤”；在等待 A/B 产物期间，可运行 `python src/smoke_test_c.py` 使用合成数据快速自测 C 模块。
 
 ### 5.1 报告 LaTeX 工程位置与编译
 
