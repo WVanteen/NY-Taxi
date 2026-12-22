@@ -1,98 +1,120 @@
-% 第 2 章：预处理与特征工程（负责人：A）
 \section{预处理与特征工程}
 \label{sec:preprocess}
 \owner{A}
 
-\subsection{数据清洗规则与结果}
+\subsection{样本筛选与适用范围}
 \label{sec:cleaning}
-
-\todo{A 在此明确说明清洗规则及依据，例如：}
-\begin{itemize}
-  \item 目标变量异常值处理：是否删除过长/过短行程，阈值如何确定，是否仅影响训练集或全体样本。
-  \item 坐标异常处理：纽约市合理经纬度范围、越界或零坐标样本的处理方式。
-  \item 乘客人数异常处理：\texttt{passenger\_count} 为 0 或异常大值的处理方式。
-  \item 时间异常处理：上车时间范围、重复 \texttt{id}、完全重复行的检查。
-  \item 说明清洗是否有数据泄漏风险，以及训练/验证/测试是否采用一致规则。
-\end{itemize}
+为研究纽约及周边地区的常规载客行程，我们在划分前按固定规则界定样本范围。
+时长限于 30 至 7,200 秒，乘客数限于 1 至 6 人。
+下限减少立即结束的计时记录，上限限制超长记录对平方误差的影响。
+两端经度均须在 $[-74.30,-73.65]$ 内，纬度均须在 $[40.45,40.95]$ 内。
+这一矩形是研究区域的近似边界，可能排除真实跨城行程。
+起终点坐标完全一致时，直线位移无法区分原地结束与绕行返回，因此也予以排除。
 
 \begin{table}[H]
-  \centering
-  \caption{数据清洗前后样本量对比}
-  \label{tab:cleaning}
-  \small
-  \begin{tabular}{lrrr}
-    \toprule
-    阶段 & 训练集 & 验证集 & 测试集（本地） \\
-    \midrule
-    原始有标签样本 & \todo{A} & -- & -- \\
-    清洗后样本 & \todo{A} & \todo{A} & \todo{A} \\
-    删除比例 & \todo{A} & \todo{A} & \todo{A} \\
-    \bottomrule
-  \end{tabular}
-  \tabnote{数据来源：\path{results/eda/}、\path{artifacts/split.parquet}。}
+\centering
+\caption{按执行顺序统计的过滤结果}
+\label{tab:cleaning}
+\small
+\begin{tabular}{lrrr}
+\toprule
+规则 & 原始命中数 & 本步移除数 & 剩余样本数 \\
+\midrule
+必填项缺失或供应商编号异常 & 0 & 0 & 1,458,644 \\
+时长不足 30 秒 & 4,782 & 4,782 & 1,453,862 \\
+时长超过 7,200 秒 & 2,253 & 2,253 & 1,451,609 \\
+乘客数超出 1 至 6 人 & 65 & 26 & 1,451,583 \\
+至少一端超出研究区域 & 892 & 805 & 1,450,778 \\
+起点与终点坐标完全相同 & 5,897 & 4,481 & 1,446,297 \\
+\bottomrule
+\end{tabular}
+\tabnote{见 \path{results/eda/cleaning.csv}。同一记录可能命中多项规则，移除数只计一次。}
 \end{table}
+
+共排除 12,347 条记录，占原始样本的 0.85\%。
+按真实时长筛选会改变评价对象。出发时无法预知行程是否落在这一时长区间内，
+因此本报告的误差仅适用于上述条件下的样本，不能外推为全部线上订单的误差。
 
 \subsection{固定数据划分}
 \label{sec:split}
+按字符串编号升序排列保留记录，再用 NumPy 的 \texttt{default\_rng(42)}
+随机排列行号。前 144,629 条划入本地测试集，随后 144,629 条划入验证集，
+其余 1,157,039 条作为训练集，比例约为 $8:1:1$。
+排序使划分不受源文件行顺序影响。编号和集合的对应关系保存于
+\path{artifacts/split.parquet}。该设计评估同期新行程的预测表现，无法检验跨月外推能力。
 
-为避免不同成员各自划分数据导致结果不可比，本组统一使用 \path{artifacts/split.parquet} 中的固定划分：
-
-\begin{itemize}
-  \item 有标签数据按 80\% / 10\% / 10\% 划分为训练集、验证集和本地测试集；
-  \item 固定随机种子为 42，划分结果与 \texttt{id} 一一对应；
-  \item 训练集用于模型拟合，验证集用于选参、调参与消融比较；本地测试集只在最终评价阶段使用一次；
-  \item 标准化、缺失值填补、类别编码等预处理只在训练集上拟合，再应用到验证集和测试集。
-\end{itemize}
-
-\subsection{特征工程方案}
+\subsection{特征设计与数据字典}
 \label{sec:features}
+特征矩阵包含 24 个数值输入，其中 6 个为原始字段，18 个由上车时间或起终点坐标推导。
+选择这些变换，是为了让线性模型也能利用时间周期、空间位移和时段差异。
+所有角度计算均先转换为弧度，距离单位为千米。
 
-\todo{A 说明特征构造思路与每个特征的意义，要求至少构造 10 个有实际意义的特征。建议按特征组组织：}
-\begin{itemize}
-  \item \textbf{时间特征}：小时、星期、月份、是否高峰时段、是否周末等。
-  \item \textbf{距离与行程特征}：Haversine 球面距离、曼哈顿距离、经纬度差、方向角等。
-  \item \textbf{空间特征}：上车/下车区域聚类或网格编码、机场/中心区域标记等。
-  \item \textbf{类别与交互特征}：\texttt{vendor\_id}、\texttt{store\_and\_fwd\_flag}、时段与区域交互等。
-  \item 说明特征分组写入 \path{artifacts/feature_groups.json}，供消融实验按组剔除。
-\end{itemize}
+\begin{table}[H]
+\centering
+\caption{特征版本 v1 的完整分组与定义}
+\label{tab:feature-list}
+\footnotesize
+\begin{tabularx}{\linewidth}{l l X}
+\toprule
+组别 & 字段 & 定义 \\
+\midrule
+时间 & \texttt{pickup\_month} & 上车月份 \\
+ & \texttt{pickup\_weekday} & 周一为 0，周日为 6 \\
+ & \texttt{pickup\_hour} & 上车小时，取值 0 至 23 \\
+ & \texttt{is\_weekend} & 周六、周日为 1 \\
+ & \texttt{is\_peak} & 周一至周五 7 点至 10 点前、16 点至 19 点前为 1 \\
+ & \texttt{hour\_sin}, \texttt{hour\_cos} & 当日已过秒数除以 86,400，乘 $2\pi$ 后取正弦、余弦 \\
+ & \texttt{weekday\_sin}, \texttt{weekday\_cos} & 星期编号除以 7，乘 $2\pi$ 后取正弦、余弦 \\
+\midrule
+坐标 & \texttt{pickup\_longitude}, \texttt{pickup\_latitude} & 起点经度、纬度 \\
+ & \texttt{dropoff\_longitude}, \texttt{dropoff\_latitude} & 目的地经度、纬度 \\
+\midrule
+距离 & \texttt{haversine\_distance} & 起终点的球面距离 $d$ \\
+ & \texttt{log\_distance} & $\ln(1+d)$，压缩长距离取值 \\
+ & \texttt{east\_km}, \texttt{north\_km} & 东西、南北位移，向东和向北取正 \\
+ & \texttt{manhattan\_distance} & 两个方向位移的绝对值之和 \\
+\midrule
+订单 & \texttt{vendor\_id}, \texttt{passenger\_count} & 供应商编号、乘客数 \\
+空间 & \texttt{pickup\_center\_km} & 起点到固定参考点的球面距离 \\
+ & \texttt{dropoff\_center\_km} & 目的地到同一参考点的球面距离 \\
+交互 & \texttt{peak\_distance} & $d$ 与高峰指示量的乘积 \\
+ & \texttt{weekend\_distance} & $d$ 与周末指示量的乘积 \\
+\bottomrule
+\end{tabularx}
+\tabnote{字段类型、分组和缺失计数见 \path{results/eda/feature_list.csv}。}
+\end{table}
 
-\begin{longtable}{c p{3.1cm} p{1.7cm} p{1.4cm} p{6.0cm}}
-  \caption{特征清单与含义（由 A 依据 \protect\path{artifacts/feature_schema.json} 填写）}
-  \label{tab:feature-list} \\
-  \toprule
-  序号 & 特征名 & 分组 & 类型 & 含义 / 构造方式 \\
-  \midrule
-  \endfirsthead
-  \multicolumn{5}{l}{\small 续表~\ref{tab:feature-list}} \\
-  \toprule
-  序号 & 特征名 & 分组 & 类型 & 含义 / 构造方式 \\
-  \midrule
-  \endhead
-  \bottomrule
-  \endfoot
-  1 & \texttt{\todo{A}} & \todo{A} & \todo{A} & \todo{A} \\
-  2 & \texttt{\todo{A}} & \todo{A} & \todo{A} & \todo{A} \\
-  3 & \texttt{\todo{A}} & \todo{A} & \todo{A} & \todo{A} \\
-  \(\vdots\) & \(\vdots\) & \(\vdots\) & \(\vdots\) & \todo{A 至少 10 个特征，按 schema 补齐} \\
-\end{longtable}
-
-\tabnote{数据来源：\path{artifacts/features_v1.parquet}、\path{artifacts/feature_schema.json}、\path{artifacts/feature_groups.json}。}
-
-\subsection{防泄漏与特征可用性检查}
-\label{sec:leakage}
-
-\todo{A 说明已执行的防泄漏检查：}
-\begin{itemize}
-  \item \texttt{dropoff\_datetime}、\texttt{id}、\texttt{trip\_duration} 均未进入特征矩阵；
-  \item 所有特征在预测时刻可知，且 Kaggle \texttt{test.csv} 中同样具备；
-  \item 特征矩阵列名、类型与 \texttt{feature\_schema.json} 一致；
-  \item 训练/验证/测试的特征分布检查结果（如均值、缺失率）与异常说明。
-\end{itemize}
+设起终点纬度为 $\phi_1,\phi_2$，纬度差与经度差分别为 $\Delta\phi,\Delta\lambda$，
+地球半径近似取 $R=6371.0088$ 千米。球面距离按下式计算：
+\[
+d=2R\arcsin\sqrt{\sin^2(\Delta\phi/2)
+ +\cos\phi_1\cos\phi_2\sin^2(\Delta\lambda/2)} .
+\]
+东西位移近似为 $R\Delta\lambda\cos((\phi_1+\phi_2)/2)$，南北位移为 $R\Delta\phi$。
+固定参考点取经度 $-73.985^\circ$、纬度 $40.755^\circ$，
+用于区分相似距离下出发区域与目的区域的差别。上述几何量均无法直接表示路网里程。
 
 \begin{figure}[H]
-  \centering
-  % 有图后替换为：\includegraphics[width=0.85\textwidth]{eda_feature_distribution.png}
-  \figplaceholder{图占位：主要特征分布或特征与目标关系图\\建议文件：\path{reports/figures/eda/}，由 A 提供}{6cm}
-  \caption{主要特征与目标变量关系示例（训练集）。}
-  \label{fig:feature-eda}
+\centering
+\includegraphics[width=.95\linewidth]{../figures/eda/eda_feature_distribution.png}
+\caption{训练集按球面距离分组后的时长。深色点为中位数，竖线为第 25 至第 75 百分位。}
+\label{fig:feature-eda}
 \end{figure}
+
+图~\ref{fig:feature-eda} 中，不足 1 千米的行程时长中位数为 270 秒，
+3 至不足 5 千米时为 950 秒，20 千米及以上达到 2,731 秒。
+在 3 至不足 5 千米组内，中间一半的行程仍横跨 734 至 1,234 秒。
+距离解释了部分时长差异，同一距离区间内仍有明显波动。
+各区间样本数及四分位数见 \path{results/eda/duration_by_distance.csv}。
+
+\subsection{防止信息泄漏与一致性核验}
+\label{sec:leakage}
+构造函数仅读取上车时间、两端经纬度、供应商和乘客数。
+编号与划分用于对齐，行程时长仅作为标签，禁止使用下车时间、实际平均速度和缓存转发标志。
+各项变换按行完成，无需拟合全局统计量。模型若需要填补、标准化或编码，
+仅在训练集上拟合，随后原样应用至验证集与测试集。
+
+三份数据的全部输入均为有限数值。按训练、验证、本地测试的顺序，
+平均球面距离分别为 3.441、3.454 和 3.448 千米，平均乘客数分别为
+1.664、1.669 和 1.662。该检查只核验输入分布和文件完整性，
+未据此调整模型或使用本地测试标签评分。逐列统计见 \path{results/eda/feature_by_split.csv}。

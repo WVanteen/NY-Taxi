@@ -6,13 +6,14 @@
 \label{sec:data-design}
 \owner{A}
 
-\todo{A 在此用较短篇幅总结第~\ref{sec:preprocess} 章的数据划分与特征方案如何服务于后续建模：}
-\begin{itemize}
-  \item 固定数据划分：80\% 训练 / 10\% 验证 / 10\% 本地测试，随机种子 42；
-  \item 特征版本 \texttt{v1} 的来源与文件路径，特征组划分与消融实验的衔接；
-  \item 所有模型共用同一份特征矩阵与同一训练/验证样本，保证比较公平；
-  \item 记录数据版本、特征版本、随机种子与运行环境。
-\end{itemize}
+三个模型共用 \path{artifacts/features_v1.parquet} 的 24 列输入和固定划分。
+以 \path{feature_schema.json} 的列顺序读取数据，使用同一验证集的 RMSE 选择参数。
+特征组消融按 \path{feature_groups.json} 每次剔除一组，保持其他列和样本不变。
+例如移除距离组后，坐标与交互项仍包含部分距离信息，因此误差变化衡量的是该组在
+其余特征已知条件下的增量贡献。训练集与验证集不参与重新划分，
+本地测试集留至最终模型确定后统一评分。
+数据文件摘要、软件版本和随机种子见 \path{results/eda/data_files.csv} 与
+\path{results/eda/run.json}。
 
 \subsection{模型原理与调参方案}
 \label{sec:model-design}

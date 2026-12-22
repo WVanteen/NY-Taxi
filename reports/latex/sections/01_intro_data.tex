@@ -1,133 +1,105 @@
-% 第 1 章：问题与数据（负责人：A）
 \section{问题与数据}
 \label{sec:intro}
 \owner{A}
 
 \subsection{问题背景与任务定义}
 \label{sec:intro-task}
+乘客给出目的地后，司机可以根据当前时间、出发地点和目的地估算行程用时。
+我们将一次行程作为一个样本，以秒为单位预测 \texttt{trip\_duration}。
+原始数据记录的是实际下车坐标，本研究将其作为乘客预报目的地的近似值。
+如果乘客中途改变目的地，或实际停车点与预报位置相距较远，离线评价可能偏乐观。
 
-\todo{A 在此介绍纽约出租车行程时间预测的实际背景、建模对象与任务定义。需要明确：}
-\begin{itemize}
-  \item 建模单位为单条出租车行程，输入为出发时可知的信息（上车时间、上下车地点、乘客人数等），输出为行程持续时间 \texttt{trip\_duration}（单位：秒）。
-  \item 这是有监督回归任务，使用 NYC Taxi Trip Duration 数据集\cite{kaggle}。
-  \item 明确禁止使用的字段及原因：\texttt{dropoff\_datetime} 与目标直接相关且测试集不存在，\texttt{id} 仅作标识不进入模型。
-\end{itemize}
-
-\subsection{数据集说明}
+\subsection{数据来源与字段核验}
 \label{sec:intro-dataset}
-
-本项目原始数据保存在本地 \path{dataset/} 目录且只读，不提交到 Git 仓库。原始文件概况如表~\ref{tab:data-files} 所示。
-
-\begin{table}[H]
-  \centering
-  \caption{原始数据文件概况}
-  \label{tab:data-files}
-  \small
-  \resizebox{\textwidth}{!}{%
-  \begin{tabular}{llrrl}
-    \toprule
-    文件 & 用途 & 行数 & 字段数 & 说明 \\
-    \midrule
-    \path{dataset/train/train.csv} & 有标签训练数据 & 1,458,644 & \todo{A} & 含目标列 \texttt{trip\_duration} \\
-    \path{dataset/test/test.csv} & 无标签测试数据 & 625,134 & \todo{A} & 不含目标列与下车时间 \\
-    \path{dataset/sample_submission/sample_submission.csv} & 提交格式示例 & 625,134 & 2 & \texttt{id,prediction} \\
-    \bottomrule
-  \end{tabular}%
-  }
-  \tabnote{数据来源：本地 \path{dataset/}；统计方式：\todo{A 说明统计脚本或命令}。}
-\end{table}
-
-\subsection{课程要求与本报告对应关系}
-\label{sec:intro-requirements}
-
-表~\ref{tab:requirements} 将课程任务要求与本组的具体安排及报告章节对应起来，便于核查完整性。
+使用课程提供的 NYC Taxi Trip Duration 数据集\cite{kaggle}。
+有标签记录的上车时间从 2016 年 1 月 1 日到 6 月 30 日。
+本地训练、验证与最终评价均来自这半年内的有标签记录。
+竞赛无标签文件仅用于核对输入字段，提交样例中的数值不是真实行程时长。
 
 \begin{table}[H]
-  \centering
-  \caption{课程任务要求与报告章节对应表}
-  \label{tab:requirements}
-  \small
-  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.2cm} X >{\centering\arraybackslash}p{2.6cm}}
-    \toprule
-    课程要求 & 本组安排 & 报告位置 \\
-    \midrule
-    数据探索与预处理 & 数据审计、清洗、固定划分和特征工程，构造至少 10 个有实际意义的特征 & 第~\ref{sec:preprocess} 章 \\
-    至少 3 种算法比较 & Ridge 线性回归、RandomForest、LightGBM，在统一训练/验证集上比较 & 第~\ref{sec:model-results} 章 \\
-    至少 2 种算法超参数优化 & 对 RandomForest 与 LightGBM 开展超参数搜索，报告调参前后指标与耗时 & 第~\ref{sec:model-results} 章 \\
-    至少 1 组消融实验 & 固定验证集与基线配置，每次只改变一个因素 & 第~\ref{sec:ablation-final} 章 \\
-    统一评价口径 & 所有模型统一调用 \path{src/metrics.py} 的 \texttt{evaluate} 计算 RMSE、MAE、\(R^2\) & 第~\ref{sec:eval-design} 节 \\
-    本地测试集最终评价 & 本地测试集只在最终阶段使用一次，调参和消融不得使用 & 第~\ref{sec:final-test} 节 \\
-    提交报告与可运行代码 & 各成员负责自己模块的代码、实验、图表与报告章节，组长核对合并 & 附录~\ref{app:outputs} \\
-    \bottomrule
-  \end{tabularx}
+\centering
+\caption{课程数据文件的实际规模}
+\label{tab:data-files}
+\small
+\begin{tabular}{lrrl}
+\toprule
+文件 & 行数 & 列数 & 用途 \\
+\midrule
+\path{train.csv} & 1,458,644 & 11 & 有标签样本池 \\
+\path{test.csv} & 625,134 & 9 & 不含下车时间和时长 \\
+\path{sample_submission.csv} & 625,134 & 2 & \texttt{id} 与 \texttt{trip\_duration} \\
+\bottomrule
+\end{tabular}
+\tabnote{由 \path{src/data_prep.py} 逐表核验，文件摘要见 \path{results/eda/data_files.csv}。}
 \end{table}
 
 \subsection{数据探索结果}
 \label{sec:intro-eda}
-
-\todo{A 在此概述数据审计与探索性分析结果，避免只堆图表。建议至少包括：}
-\begin{itemize}
-  \item \textbf{字段与类型}：各字段类型、含义、缺失与重复情况。
-  \item \textbf{目标变量分布}：\texttt{trip\_duration} 的均值、中位数、分位数、偏态与极端值；是否存在超长/超短异常行程。
-  \item \textbf{时间与空间分布}：上车时间的小时/星期分布、经纬度覆盖范围与异常坐标。
-  \item \textbf{乘客人数}：取值分布与异常值。
-  \item 每个结论后注明对应结果文件与图表编号。
-\end{itemize}
+有标签表的 11 个字段均无缺失，行程编号没有重复，完全重复行数也为零。
+逐条核对发现，下车时间减去上车时间与标签完全一致。
+这说明下车时间足以还原答案，因此只能用于审计。
+字段完整仍可能伴随异常记录，例如原始上车经度最小值为 $-121.93^\circ$，
+远离研究区域。另有 60 条记录的乘客数为零，5 条超过 6 人。
 
 \begin{table}[H]
-  \centering
-  \caption{字段类型、缺失与异常概况}
-  \label{tab:field-audit}
-  \small
-  \begin{tabular}{lcccc}
-    \toprule
-    字段 & 类型 & 缺失数/比例 & 唯一值数 & 异常或备注 \\
-    \midrule
-    \texttt{id} & 字符串 & \todo{A} & \todo{A} & 仅作标识 \\
-    \texttt{vendor\_id} & 整数 & \todo{A} & \todo{A} & \todo{A} \\
-    \texttt{pickup\_datetime} & 时间 & \todo{A} & \todo{A} & \todo{A} \\
-    \texttt{dropoff\_datetime} & 时间 & \todo{A} & \todo{A} & 禁止作为特征 \\
-    \texttt{passenger\_count} & 整数 & \todo{A} & \todo{A} & \todo{A} \\
-    \texttt{pickup\_longitude} & 浮点 & \todo{A} & \todo{A} & \todo{A} \\
-    \texttt{pickup\_latitude} & 浮点 & \todo{A} & \todo{A} & \todo{A} \\
-    \texttt{dropoff\_longitude} & 浮点 & \todo{A} & \todo{A} & \todo{A} \\
-    \texttt{dropoff\_latitude} & 浮点 & \todo{A} & \todo{A} & \todo{A} \\
-    \texttt{store\_and\_fwd\_flag} & 类别 & \todo{A} & \todo{A} & \todo{A} \\
-    \texttt{trip\_duration} & 整数 & \todo{A} & \todo{A} & 目标变量 \\
-    \bottomrule
-  \end{tabular}
-  \tabnote{数据来源：\path{results/eda/}；负责人：A。}
+\centering
+\caption{原始有标签表的主要字段与取值}
+\label{tab:field-audit}
+\small
+\begin{tabularx}{\linewidth}{l l X}
+\toprule
+字段 & 解析类型 & 审计结果与处理方式 \\
+\midrule
+行程编号 & 字符串 & 1,458,644 个唯一值，保留前缀，按编号对齐 \\
+供应商、乘客数 & 整数 & 供应商为 1 或 2，乘客数为 0 至 9 \\
+上车、下车时间 & 日期时间 & 仅上车时间参与特征计算 \\
+两端经纬度 & 浮点数 & 5,897 条记录的两端坐标完全相同 \\
+缓存转发标志 & 字符串 & 取值 Y 或 N，出发时未必可知，因此排除 \\
+行程时长 & 整数 & 7,417 个不同取值，仅作为回归目标 \\
+\bottomrule
+\end{tabularx}
+\tabnote{见 \path{results/eda/} 下的 \path{field_audit.csv}、\path{passengers.csv} 和 \path{run.json}。}
+\end{table}
+
+\subsubsection{行程时长的右尾}
+原始样本的时长中位数约为 11 分钟，最长记录却超过 40 天。
+由于平方误差会放大极端记录的影响，我们在划分前明确研究范围，
+并在表~\ref{tab:target-stats} 中区分原始样本池与清洗后的训练子集。
+两者的中位数只差 2 秒，标准差则相差约 8 倍。
+图~\ref{fig:target-dist} 的对数坐标用于观察分布形态，交付的标签始终以秒计。
+
+\begin{table}[H]
+\centering
+\caption{行程时长描述统计（秒）}
+\label{tab:target-stats}
+\small
+\begin{tabular}{lrrrrrr}
+\toprule
+范围 & 样本数 & 均值 & 标准差 & 中位数 & 95\% 分位 & 最大值 \\
+\midrule
+原始全表 & 1,458,644 & 959.5 & 5,237.4 & 662 & 2,104 & 3,526,282 \\
+清洗后训练集 & 1,157,039 & 838.5 & 652.0 & 664 & 2,084 & 7,191 \\
+\bottomrule
+\end{tabular}
+\tabnote{见 \path{results/eda/target_stats.csv}。两行最小值分别为 1 秒和 30 秒。}
 \end{table}
 
 \begin{figure}[H]
-  \centering
-  % 有图后替换为：\includegraphics[width=0.85\textwidth]{eda_target_distribution.png}
-  \figplaceholder{图占位：\texttt{trip\_duration} 分布图（含原始分布与对数变换后分布）\\建议文件：\path{reports/figures/eda/}，由 A 提供}{6cm}
-  \caption{\texttt{trip\_duration} 分布（训练集，\(n=\) \todo{A}）。}
-  \label{fig:target-dist}
+\centering
+\includegraphics[width=\linewidth]{../figures/eda/eda_target_distribution.png}
+\caption{训练集时长分布。左图为秒数，右图为加一后的自然对数，虚线表示中位数。}
+\label{fig:target-dist}
 \end{figure}
+
+\subsubsection{出发时刻与地点}
+将训练样本按上车小时汇总，18 时的记录最多（71,885 条），
+5 时最少（11,891 条）。按星期与小时交叉统计，周五 19 时的记录最多（11,310 条）。
+图~\ref{fig:eda-time-space} 展示了上车点的空间集中现象。
+这些计数反映样本中的出行频率，仅凭频率无法判断交通拥堵程度。
 
 \begin{figure}[H]
-  \centering
-  % 有图后替换为：\includegraphics[width=0.85\textwidth]{eda_time_coordinate.png}
-  \figplaceholder{图占位：上车时间分布与经纬度散点图\\建议文件：\path{reports/figures/eda/}，由 A 提供}{6cm}
-  \caption{上车时间与空间分布概况（训练集）。}
-  \label{fig:eda-time-space}
+\centering
+\includegraphics[width=.97\linewidth]{../figures/eda/eda_time_coordinate.png}
+\caption{训练集上车分布。左图为各星期与小时的行程数，右图为中心区域六边形计数，颜色使用对数刻度。}
+\label{fig:eda-time-space}
 \end{figure}
-
-\begin{table}[H]
-  \centering
-  \caption{\texttt{trip\_duration} 描述性统计（训练集）}
-  \label{tab:target-stats}
-  \small
-  \resizebox{\textwidth}{!}{%
-  \begin{tabular}{ccccccc}
-    \toprule
-    样本数 & 均值 & 标准差 & 最小值 & 中位数 & 95\% 分位数 & 最大值 \\
-    \midrule
-    1,458,644 & \todo{A} & \todo{A} & \todo{A} & \todo{A} & \todo{A} & \todo{A} \\
-    \bottomrule
-  \end{tabular}%
-  }
-  \tabnote{单位：秒；数据来源：\path{results/eda/}。}
-\end{table}
