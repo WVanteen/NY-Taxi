@@ -1,0 +1,68 @@
+% 第 8 章：分工与复现说明（全员各自填写，组长核对）
+\section{分工与复现说明}
+\label{sec:team-repro}
+\owner{全员}
+
+\subsection{成员分工}
+\label{sec:team}
+
+\begin{table}[H]
+  \centering
+  \caption{小组成员分工}
+  \label{tab:team}
+  \small
+  \begin{tabular}{p{1.4cm} p{2.3cm} p{3.7cm} p{5.2cm}}
+    \toprule
+    成员 & 姓名 / 学号 & 负责模块与代码 & 报告章节与主要贡献 \\
+    \midrule
+    A & \todo{姓名/学号} & 数据与特征；\texttt{data\_prep.py}、\texttt{features.py} &
+        问题与数据、预处理与特征工程、摘要/结论初稿 \\
+    B & \todo{姓名/学号} & 建模与调参；\texttt{models.py}、\texttt{tune.py}、\texttt{train\_final.py} &
+        模型原理与实现、调参方案、模型对比与调参结果、模型分析 \\
+    C & \todo{姓名/学号} & 评估与消融；\texttt{metrics.py}、\texttt{linear\_model.py}、\texttt{ablation.py}、\texttt{final\_test.py} &
+        评价与消融设计、消融结果、最终测试结果与误差分析 \\
+    \bottomrule
+  \end{tabular}
+  \tabnote{各成员确认本人负责的代码、实验、图表、结果表与报告文字均已完成。}
+\end{table}
+
+\subsection{复现步骤}
+\label{sec:reproduction}
+
+项目使用 Conda 管理环境，依赖清单见根目录 \texttt{environment.yml}。通用复现流程如下：
+
+\begin{enumerate}
+  \item \textbf{创建并激活环境}：
+\begin{verbatim}
+conda env create -f environment.yml
+conda activate ny-taxi
+\end{verbatim}
+  \item \textbf{生成数据划分与特征}（A）：
+\begin{verbatim}
+python src/data_prep.py
+python src/features.py
+\end{verbatim}
+  \item \textbf{训练线性基线与运行消融实验}（C）：
+\begin{verbatim}
+python src/linear_model.py
+python src/ablation.py --drop-groups <特征组列表> \
+  --learning-curve 0.25,0.5,1.0 --include-standardization
+\end{verbatim}
+  \item \textbf{模型训练与调参}（B）：按 \path{src/README.md} 及 B 模块说明执行，生成冻结基线配置与最终测试集预测。
+  \item \textbf{最终测试评价与误差分析}（C）：
+\begin{verbatim}
+python src/final_test.py
+\end{verbatim}
+  \item \textbf{编译报告}：
+\begin{verbatim}
+cd reports/latex
+latexmk -xelatex main.tex
+\end{verbatim}
+\end{enumerate}
+
+\todo{各成员核对以上命令与实际脚本参数一致，并由负责人补充必要的参数说明（如特征组名称、配置文件路径、输出目录）。}
+
+\subsection{结果与代码对应关系}
+\label{sec:traceability}
+
+\todo{可在此补充“结论—结果文件—代码”的对应说明；完整产物清单见附录~\ref{app:outputs}。}

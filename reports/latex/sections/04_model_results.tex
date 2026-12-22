@@ -1,0 +1,142 @@
+% 第 4 章：模型对比与调参结果（负责人：B）
+\section{模型对比与调参结果}
+\label{sec:model-results}
+\owner{B}
+
+\subsection{实验环境与统一设置}
+\label{sec:env-results}
+
+\todo{B 记录正式实验环境与运行设置，确保结果可复现：}
+\begin{itemize}
+  \item 硬件环境（CPU/内存/是否使用 GPU）、操作系统；
+  \item Python 版本与主要库版本（NumPy、pandas、scikit-learn、LightGBM 等，以 \texttt{environment.yml} 为准）；
+  \item 数据版本 \texttt{v1}、随机种子 42、训练/验证样本量；
+  \item 训练耗时与预测耗时的计时口径（是否包含预处理、是否多次取平均）。
+\end{itemize}
+
+\begin{table}[H]
+  \centering
+  \caption{实验环境与软件版本}
+  \label{tab:experiment-env}
+  \small
+  \begin{tabular}{ll}
+    \toprule
+    项目 & 配置 / 版本 \\
+    \midrule
+    操作系统 & \todo{B} \\
+    CPU / 内存 & \todo{B} \\
+    Python & \todo{B} \\
+    NumPy / pandas & \todo{B} \\
+    scikit-learn & \todo{B} \\
+    LightGBM & \todo{B} \\
+    随机种子 & 42 \\
+    \bottomrule
+  \end{tabular}
+  \tabnote{数据来源：\texttt{environment.yml} 与运行日志。}
+\end{table}
+
+\subsection{算法对比结果}
+\label{sec:algorithm-comparison}
+
+在统一的训练集与验证集上比较 Ridge、RandomForest 与 LightGBM（含调参前后），结果见表~\ref{tab:model-comparison} 与图~\ref{fig:model-comparison}。其中 Ridge 结果行由 C 提供（\path{results/linear/ridge_validation.csv}），其余结果由 B 汇总。
+
+\begin{table}[H]
+  \centering
+  \caption{不同算法在验证集上的性能与耗时对比}
+  \label{tab:model-comparison}
+  \small
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{lccccc}
+    \toprule
+    模型 & RMSE（秒） & MAE（秒） & \(R^2\) & 训练耗时（秒） & 预测耗时（秒） \\
+    \midrule
+    Ridge 线性回归 & \todo{C 结果} & \todo{} & \todo{} & \todo{} & \todo{} \\
+    RandomForest（基线） & \todo{B} & \todo{} & \todo{} & \todo{} & \todo{} \\
+    RandomForest（调参后） & \todo{B} & \todo{} & \todo{} & \todo{} & \todo{} \\
+    LightGBM（基线） & \todo{B} & \todo{} & \todo{} & \todo{} & \todo{} \\
+    LightGBM（调参后） & \todo{B} & \todo{} & \todo{} & \todo{} & \todo{} \\
+    \bottomrule
+  \end{tabular}%
+  }
+  \tabnote{验证集 \(n=\) \todo{B}；所有指标由 \path{src/metrics.py} 的 \texttt{evaluate} 计算；数据来源：\path{results/tuning/}、\path{results/linear/ridge_validation.csv}。}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  % 有图后替换为：\includegraphics[width=0.85\textwidth]{model_comparison.png}
+  \figplaceholder{图占位：算法对比图（验证集 RMSE/MAE/\(R^2\) 与耗时）\\建议文件：\path{reports/figures/modeling/}，由 B 提供}{6cm}
+  \caption{不同算法在验证集上的指标与耗时对比。}
+  \label{fig:model-comparison}
+\end{figure}
+
+\subsection{超参数调优结果}
+\label{sec:tuning-results}
+
+\todo{B 在此报告：}
+\begin{itemize}
+  \item 搜索过程与日志摘要（搜索轮数、最佳参数组合）；
+  \item 调参前后验证集指标变化与提升幅度；
+  \item 调参耗时与搜索效率分析；
+  \item 最终冻结的 LightGBM 基线配置（供 C 消融使用）与最终模型配置。
+\end{itemize}
+
+\begin{table}[H]
+  \centering
+  \caption{RandomForest 与 LightGBM 调参前后对比（验证集）}
+  \label{tab:tuning-before-after}
+  \small
+  \begin{tabular}{llcccc}
+    \toprule
+    模型 & 阶段 & RMSE（秒） & MAE（秒） & \(R^2\) & 耗时（秒） \\
+    \midrule
+    RandomForest & 调参前 & \todo{B} & \todo{} & \todo{} & \todo{} \\
+                 & 调参后 & \todo{B} & \todo{} & \todo{} & \todo{} \\
+    LightGBM & 调参前 & \todo{B} & \todo{} & \todo{} & \todo{} \\
+             & 调参后 & \todo{B} & \todo{} & \todo{} & \todo{} \\
+    \bottomrule
+  \end{tabular}
+  \tabnote{数据来源：\path{results/tuning/}；最优参数以 JSON 配置形式随仓库保存。}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \caption{最终模型最优超参数}
+  \label{tab:best-params}
+  \small
+  \begin{tabular}{lll}
+    \toprule
+    模型 & 最优超参数取值 & 验证集 RMSE（秒） \\
+    \midrule
+    RandomForest & \todo{B} & \todo{B} \\
+    LightGBM & \todo{B} & \todo{B} \\
+    \bottomrule
+  \end{tabular}
+  \tabnote{数据来源：\path{results/tuning/}。}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  % 有图后替换为：\includegraphics[width=0.85\textwidth]{tuning_curve.png}
+  \figplaceholder{图占位：调参过程曲线或调参前后对比图\\建议文件：\path{reports/figures/modeling/}，由 B 提供}{6cm}
+  \caption{超参数搜索过程或调参前后验证集性能变化。}
+  \label{fig:tuning-curve}
+\end{figure}
+
+\subsection{模型分析}
+\label{sec:model-analysis}
+
+\todo{B 从以下角度分析：}
+\begin{itemize}
+  \item 精度与耗时的取舍：树模型相对线性基线的提升幅度是否值得额外训练成本；RandomForest 与 LightGBM 在并行性、训练速度和调参收益上的差异。
+  \item 模型特性：Ridge 对标准化敏感、难以刻画非线性交互；RandomForest 方差较小但模型较大；LightGBM 精度高、训练快但需控制过拟合。
+  \item 特征重要性或模型解释结果（如有），并指出与业务直觉是否一致。
+  \item 最终模型选择依据：主要依据验证集 RMSE，同时考虑训练/预测耗时与可复现性。
+\end{itemize}
+
+\begin{figure}[H]
+  \centering
+  % 有图后替换为：\includegraphics[width=0.85\textwidth]{feature_importance.png}
+  \figplaceholder{图占位（可选）：特征重要性 / 模型解释图\\建议文件：\path{reports/figures/modeling/}，由 B 提供}{6cm}
+  \caption{最优树模型的特征重要性（如适用）。}
+  \label{fig:feature-importance}
+\end{figure}

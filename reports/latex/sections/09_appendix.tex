@@ -1,0 +1,44 @@
+% 附录：产物清单与结果追溯（各成员核对）
+\section{主要结果文件与图表清单}
+\label{app:outputs}
+
+表~\ref{tab:outputs} 汇总本报告引用的主要结果文件、生成脚本与对应章节，确保报告中的每个数字都能追溯到 \path{results/} 下的结果文件。
+
+\begin{longtable}{p{3.9cm} p{4.0cm} p{3.0cm} p{2.2cm}}
+  \caption{主要结果文件与章节对应关系}
+  \label{tab:outputs} \\
+  \toprule
+  结果文件 / 图表 & 内容 & 生成脚本 & 对应章节 \\
+  \midrule
+  \endfirsthead
+  \multicolumn{4}{l}{\small 续表~\ref{tab:outputs}} \\
+  \toprule
+  结果文件 / 图表 & 内容 & 生成脚本 & 对应章节 \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  \path{artifacts/split.parquet} & 固定数据划分（80/10/10，种子 42） & \path{src/data_prep.py} & \ref{sec:split} \\
+  \path{artifacts/features_v1.parquet} & 特征矩阵与目标变量 & \path{src/features.py} & \ref{sec:features} \\
+  \path{artifacts/feature_schema.json} & 特征列名、类型与含义 & \path{src/features.py} & \ref{sec:features} \\
+  \path{artifacts/feature_groups.json} & 特征分组 & \path{src/features.py} & \ref{sec:features},\ \ref{sec:ablation-protocol} \\
+  \path{results/linear/ridge_validation.csv} & Ridge 验证集指标与耗时 & \path{src/linear_model.py} & \ref{sec:algorithm-comparison} \\
+  \path{results/tuning/} & 调参日志、对比表与基线配置 & B 的脚本 & \ref{sec:model-results} \\
+  \path{results/tuning/baseline_config.json} & 冻结的 LightGBM 基线配置 & B 的脚本 & \ref{sec:ablation-protocol} \\
+  \path{results/tuning/final_test_predictions.csv} & 最终模型本地测试集预测 & B 的脚本 & \ref{sec:final-test} \\
+  \path{results/ablation/ablation.csv} & 特征组消融与学习曲线结果 & \path{src/ablation.py} & \ref{sec:feature-ablation},\ \ref{sec:learning-curve} \\
+  \path{results/ablation/ablation_standardization.csv} & Ridge 标准化消融结果 & \path{src/ablation.py} & \ref{sec:standardization-ablation} \\
+  \path{results/ablation/ablation_config.json} & 消融实验配置快照 & \path{src/ablation.py} & \ref{sec:ablation-setup} \\
+  \path{results/final_test/final_metrics.csv} & 最终测试集正式指标 & \path{src/final_test.py} & \ref{sec:final-test} \\
+  \path{results/final_test/final_predictions.csv} & 对齐后的测试集预测 & \path{src/final_test.py} & \ref{sec:final-test} \\
+  \path{results/final_test/error_by_group.csv} & 分组误差统计 & \path{src/final_test.py} & \ref{sec:error-by-group} \\
+  \path{results/final_test/largest_errors.csv} & 典型失败样本 & \path{src/final_test.py} & \ref{sec:largest-errors} \\
+  \path{reports/figures/eda/} & 数据与特征图表 & A 的脚本 & 第~\ref{sec:preprocess} 章、\ref{sec:intro-eda} 节 \\
+  \path{reports/figures/modeling/} & 模型对比与调参图表 & B 的脚本 & 第~\ref{sec:model-results} 章 \\
+  \path{reports/figures/evaluation/} & 消融、最终评价与误差分析图表 & \path{src/final_test.py} 等 & 第~\ref{sec:ablation-final}、\ref{sec:error-analysis} 章 \\
+\end{longtable}
+
+\section{关键配置与超参数快照}
+\label{app:configs}
+
+\todo{B、C 可在此附最终模型配置、冻结基线配置与消融配置 JSON 的关键字段（或说明其文件路径），便于复核。}

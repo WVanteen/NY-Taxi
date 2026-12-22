@@ -1,0 +1,98 @@
+% 第 2 章：预处理与特征工程（负责人：A）
+\section{预处理与特征工程}
+\label{sec:preprocess}
+\owner{A}
+
+\subsection{数据清洗规则与结果}
+\label{sec:cleaning}
+
+\todo{A 在此明确说明清洗规则及依据，例如：}
+\begin{itemize}
+  \item 目标变量异常值处理：是否删除过长/过短行程，阈值如何确定，是否仅影响训练集或全体样本。
+  \item 坐标异常处理：纽约市合理经纬度范围、越界或零坐标样本的处理方式。
+  \item 乘客人数异常处理：\texttt{passenger\_count} 为 0 或异常大值的处理方式。
+  \item 时间异常处理：上车时间范围、重复 \texttt{id}、完全重复行的检查。
+  \item 说明清洗是否有数据泄漏风险，以及训练/验证/测试是否采用一致规则。
+\end{itemize}
+
+\begin{table}[H]
+  \centering
+  \caption{数据清洗前后样本量对比}
+  \label{tab:cleaning}
+  \small
+  \begin{tabular}{lrrr}
+    \toprule
+    阶段 & 训练集 & 验证集 & 测试集（本地） \\
+    \midrule
+    原始有标签样本 & \todo{A} & -- & -- \\
+    清洗后样本 & \todo{A} & \todo{A} & \todo{A} \\
+    删除比例 & \todo{A} & \todo{A} & \todo{A} \\
+    \bottomrule
+  \end{tabular}
+  \tabnote{数据来源：\path{results/eda/}、\path{artifacts/split.parquet}。}
+\end{table}
+
+\subsection{固定数据划分}
+\label{sec:split}
+
+为避免不同成员各自划分数据导致结果不可比，本组统一使用 \path{artifacts/split.parquet} 中的固定划分：
+
+\begin{itemize}
+  \item 有标签数据按 80\% / 10\% / 10\% 划分为训练集、验证集和本地测试集；
+  \item 固定随机种子为 42，划分结果与 \texttt{id} 一一对应；
+  \item 训练集用于模型拟合，验证集用于选参、调参与消融比较；本地测试集只在最终评价阶段使用一次；
+  \item 标准化、缺失值填补、类别编码等预处理只在训练集上拟合，再应用到验证集和测试集。
+\end{itemize}
+
+\subsection{特征工程方案}
+\label{sec:features}
+
+\todo{A 说明特征构造思路与每个特征的意义，要求至少构造 10 个有实际意义的特征。建议按特征组组织：}
+\begin{itemize}
+  \item \textbf{时间特征}：小时、星期、月份、是否高峰时段、是否周末等。
+  \item \textbf{距离与行程特征}：Haversine 球面距离、曼哈顿距离、经纬度差、方向角等。
+  \item \textbf{空间特征}：上车/下车区域聚类或网格编码、机场/中心区域标记等。
+  \item \textbf{类别与交互特征}：\texttt{vendor\_id}、\texttt{store\_and\_fwd\_flag}、时段与区域交互等。
+  \item 说明特征分组写入 \path{artifacts/feature_groups.json}，供消融实验按组剔除。
+\end{itemize}
+
+\begin{longtable}{c p{3.1cm} p{1.7cm} p{1.4cm} p{6.0cm}}
+  \caption{特征清单与含义（由 A 依据 \protect\path{artifacts/feature_schema.json} 填写）}
+  \label{tab:feature-list} \\
+  \toprule
+  序号 & 特征名 & 分组 & 类型 & 含义 / 构造方式 \\
+  \midrule
+  \endfirsthead
+  \multicolumn{5}{l}{\small 续表~\ref{tab:feature-list}} \\
+  \toprule
+  序号 & 特征名 & 分组 & 类型 & 含义 / 构造方式 \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  1 & \texttt{\todo{A}} & \todo{A} & \todo{A} & \todo{A} \\
+  2 & \texttt{\todo{A}} & \todo{A} & \todo{A} & \todo{A} \\
+  3 & \texttt{\todo{A}} & \todo{A} & \todo{A} & \todo{A} \\
+  \(\vdots\) & \(\vdots\) & \(\vdots\) & \(\vdots\) & \todo{A 至少 10 个特征，按 schema 补齐} \\
+\end{longtable}
+
+\tabnote{数据来源：\path{artifacts/features_v1.parquet}、\path{artifacts/feature_schema.json}、\path{artifacts/feature_groups.json}。}
+
+\subsection{防泄漏与特征可用性检查}
+\label{sec:leakage}
+
+\todo{A 说明已执行的防泄漏检查：}
+\begin{itemize}
+  \item \texttt{dropoff\_datetime}、\texttt{id}、\texttt{trip\_duration} 均未进入特征矩阵；
+  \item 所有特征在预测时刻可知，且 Kaggle \texttt{test.csv} 中同样具备；
+  \item 特征矩阵列名、类型与 \texttt{feature\_schema.json} 一致；
+  \item 训练/验证/测试的特征分布检查结果（如均值、缺失率）与异常说明。
+\end{itemize}
+
+\begin{figure}[H]
+  \centering
+  % 有图后替换为：\includegraphics[width=0.85\textwidth]{eda_feature_distribution.png}
+  \figplaceholder{图占位：主要特征分布或特征与目标关系图\\建议文件：\path{reports/figures/eda/}，由 A 提供}{6cm}
+  \caption{主要特征与目标变量关系示例（训练集）。}
+  \label{fig:feature-eda}
+\end{figure}

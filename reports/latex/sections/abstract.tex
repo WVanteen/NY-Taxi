@@ -1,0 +1,18 @@
+% 摘要：A 汇总全员结果后执笔，全员修改确认
+\section*{摘要}
+\addcontentsline{toc}{section}{摘要}
+\owner{A 执笔，全员修改}
+
+\todo{在此撰写 300--500 字摘要。建议结构：}
+\begin{enumerate}
+  \item \textbf{问题与数据}：说明任务为纽约出租车行程时间回归预测，使用 NYC Taxi Trip Duration 数据集，训练样本 1,458,644 条、测试样本 625,134 条，目标变量为 \texttt{trip\_duration}（秒）。
+  \item \textbf{数据与特征}：概述数据清洗、固定划分（80\% 训练 / 10\% 验证 / 10\% 本地测试，随机种子 42）以及构造的主要特征类别（时间、距离、空间、类别等）与特征数量。
+  \item \textbf{模型与调参}：说明比较的三种算法（Ridge 线性回归、RandomForest、LightGBM）以及后两者采用的超参数搜索策略。
+  \item \textbf{实验结果}：填写最优模型名称、验证集与本地测试集的 RMSE、MAE、\(R^2\)，点明相对基线的主要提升。
+  \item \textbf{消融与误差分析}：概括单因素消融发现的关键特征组、学习曲线趋势，以及最终测试集上的主要误差来源。
+\end{enumerate}
+
+\vspace{1em}
+\noindent\textbf{关键词：} 纽约出租车；行程时间预测；Ridge 回归；随机森林；LightGBM；消融实验
+
+\clearpage

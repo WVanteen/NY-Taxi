@@ -1,0 +1,39 @@
+% ============================================================
+%  报告主文件
+%  编译方式：XeLaTeX（推荐 latexmk -xelatex main.tex）
+%  说明：preamble.tex 负责宏包与模板命令，sections/ 下为各章节
+% ============================================================
+\input{preamble}
+
+\begin{document}
+
+% ---------- 封面 ----------
+\input{sections/cover}
+
+% ---------- 前置部分 ----------
+\pagenumbering{Roman}
+\input{sections/abstract}
+\tableofcontents
+\clearpage
+\listoffigures
+\listoftables
+\clearpage
+
+% ---------- 正文 ----------
+\pagenumbering{arabic}
+
+\input{sections/01_intro_data}
+\input{sections/02_preprocessing_features}
+\input{sections/03_methods_design}
+\input{sections/04_model_results}
+\input{sections/05_ablation_final}
+\input{sections/06_error_analysis}
+\input{sections/07_conclusion}
+\input{sections/08_team_reproduction}
+
+% ---------- 附录与参考资料 ----------
+\appendix
+\input{sections/09_appendix}
+\input{sections/references}
+
+\end{document}

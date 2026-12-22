@@ -7,6 +7,8 @@
 > - **2027.01.02**：预留 1 天作为应急缓冲，处理突发情况。
 > - **2027.01.03 24:00**：最终截止（即 2027.01.04 00:00 前提交）。
 
+<p align="center"><em>LaTeX 报告工程：<code>reports/latex/</code>（入口 <code>main.tex</code>，编译说明见第 5.1 节）</em></p>
+
 ---
 
 # NYC Taxi Trip Duration Prediction
@@ -83,6 +85,7 @@ NY-Taxi/
 │  └─ final_test/                     # C：最终测试集评价与误差分析
 ├─ reports/                           # 实验报告草稿
 │  ├─ README.md
+│  ├─ latex/                          # LaTeX 报告工程（main.tex、preamble.tex、sections/、main.pdf）
 │  ├─ sections/                       # 各章节 Markdown 草稿
 │  └─ figures/
 │     ├─ eda/                         # A：数据与特征图表
@@ -158,6 +161,17 @@ conda env update -n ny-taxi -f environment.yml
 ```
 
 所有成员使用同一份 `environment.yml`，并在报告中记录 Python 版本与主要库版本。
+
+### 5.1 报告 LaTeX 工程位置与编译
+
+实验报告的 LaTeX 工程位于 `reports/latex/`，入口文件为 `reports/latex/main.tex`，各章节位于 `reports/latex/sections/`，使用说明与分工见 `reports/latex/README.md`。在项目根目录执行：
+
+```powershell
+cd reports/latex
+latexmk -xelatex main.tex
+```
+
+编译生成的报告为 `reports/latex/main.pdf`。各成员只修改自己负责的 `sections/*.tex` 章节文件，具体分工见 `reports/latex/README.md`。
 
 ## 6. 参考数据来源
 

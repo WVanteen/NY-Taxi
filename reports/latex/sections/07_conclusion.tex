@@ -1,0 +1,28 @@
+% 第 7 章：结论（负责人：A 汇总初稿，全员修改）
+\section{结论}
+\label{sec:conclusion}
+\owner{A 汇总初稿，全员修改确认}
+
+\subsection{主要工作与结论}
+\label{sec:conclusion-main}
+
+\todo{A 汇总全员结果后撰写，避免逐章复述，突出可核查的结论与数字：}
+\begin{itemize}
+  \item 完成了从数据审计、清洗、固定划分、特征工程到多模型比较、调参、消融与最终测试评价的完整流程。
+  \item 数据与特征：构造了 \todo{A 特征数量} 个特征，覆盖 \todo{A 特征组}；固定划分 80\%/10\%/10\%，随机种子 42。
+  \item 模型对比：Ridge、RandomForest、LightGBM 的验证集 RMSE 分别为 \todo{填写}，最优模型为 \todo{填写}。
+  \item 调参结果：RandomForest 与 LightGBM 调参后验证集 RMSE 分别提升 \todo{填写}。
+  \item 消融结果：贡献最大的特征组为 \todo{填写}；学习曲线表明 \todo{填写}；Ridge 标准化结论为 \todo{填写}。
+  \item 最终测试：最优模型本地测试集 RMSE/MAE/\(R^2\) 为 \todo{填写}；主要误差来源为 \todo{填写}。
+\end{itemize}
+
+\subsection{不足与展望}
+\label{sec:conclusion-future}
+
+\todo{全员补充，建议包括：}
+\begin{itemize}
+  \item 特征层面：引入天气、路况、道路网络距离等外部信息，或更精细的空间表示。
+  \item 模型层面：尝试目标变换、鲁棒损失、模型融合或更系统的超参数搜索。
+  \item 评价与实验层面：增加多次随机种子重复实验与置信区间；对分组误差做更细粒度分析。
+  \item 工程层面：完善自动化复现流程与结果校验。
+\end{itemize}

@@ -1,0 +1,83 @@
+% 第 6 章：误差分析（负责人：C）
+\section{误差分析}
+\label{sec:error-analysis}
+\owner{C}
+
+本节基于最终模型在本地测试集上的预测结果（\path{results/final_test/}），从分组误差和典型失败样本两个角度分析误差来源。误差分析只用于解释模型表现与提出改进方向，不据此重新调整模型或重新选择测试集。
+
+\subsection{分组误差分析}
+\label{sec:error-by-group}
+
+按上车时段、行程距离分箱、乘客人数等维度对绝对误差与 RMSE 进行分组统计，结果见表~\ref{tab:error-group} 与图~\ref{fig:error-group}。分组边界与字段来源由 \path{src/final_test.py} 统一定义并记录在 \texttt{error\_by\_group.csv} 中。
+
+\begin{table}[H]
+  \centering
+  \caption{本地测试集分维度误差统计（节选）}
+  \label{tab:error-group}
+  \small
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{llccccc}
+    \toprule
+    维度 & 分组 & 样本数 & RMSE（秒） & MAE（秒） & 平均残差（秒） & 误差占比 \\
+    \midrule
+    上车时段 & 早高峰 & -- & -- & -- & -- & -- \\
+             & 平峰 & -- & -- & -- & -- & -- \\
+    行程距离 & 短途 & -- & -- & -- & -- & -- \\
+             & 长途 & -- & -- & -- & -- & -- \\
+    乘客人数 & 1 人 & -- & -- & -- & -- & -- \\
+             & 多人 & -- & -- & -- & -- & -- \\
+    \bottomrule
+  \end{tabular}%
+  }
+  \tabnote{数据来源：\path{results/final_test/error_by_group.csv}；完整分组见结果文件。}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  % 有图后替换为：\includegraphics[width=0.85\textwidth]{rmse_by_group.png}
+  \figplaceholder{图占位：分组误差图（RMSE / MAE 按分组排序）\\建议文件：\path{reports/figures/evaluation/}，由 \path{src/final_test.py} 输出}{6cm}
+  \caption{本地测试集分组误差对比。}
+  \label{fig:error-group}
+\end{figure}
+
+\todo{C 填写并解释分组结果：模型在哪些时段、距离段或区域误差最大？是否存在系统性高估或低估（平均残差偏离 0）？结合数据分布说明原因。}
+
+\subsection{典型失败样本分析}
+\label{sec:largest-errors}
+
+表~\ref{tab:largest-errors} 列出本地测试集上绝对误差最大的若干典型样本，数据来自 \path{results/final_test/largest_errors.csv}。这些样本通常对应极端行程时长、异常坐标、特殊路段或稀有出行模式。
+
+\begin{table}[H]
+  \centering
+  \caption{本地测试集绝对误差最大的典型样本（前 5 条）}
+  \label{tab:largest-errors}
+  \small
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{cccccccc}
+    \toprule
+    排名 & \texttt{id} & 真实值（秒） & 预测值（秒） & 绝对误差（秒） & 上车时段 & 距离 & 乘客数 \\
+    \midrule
+    1 & \todo{C} & -- & -- & -- & -- & -- & -- \\
+    2 & & -- & -- & -- & -- & -- & -- \\
+    3 & & -- & -- & -- & -- & -- & -- \\
+    4 & & -- & -- & -- & -- & -- & -- \\
+    5 & & -- & -- & -- & -- & -- & -- \\
+    \bottomrule
+  \end{tabular}%
+  }
+  \tabnote{数据来源：\path{results/final_test/largest_errors.csv}。}
+\end{table}
+
+\todo{C 选取若干典型失败样本做定性分析：真实行程为何难以预测？是模型偏差、特征缺失还是数据本身的噪声/异常？}
+
+\subsection{误差来源与改进方向}
+\label{sec:error-sources}
+
+\todo{C 归纳主要误差来源并提出改进方向，建议从以下方面展开：}
+\begin{itemize}
+  \item \textbf{长尾与极端值}：行程时间分布右偏严重，少量超长行程主导 RMSE；是否可采用对数目标、分位数损失或对极端值单独建模。
+  \item \textbf{特征信息不足}：缺少实时路况、天气、交通事件、道路等级、精确路径等信息；可引入外部数据或路网距离近似。
+  \item \textbf{空间表示粗糙}：经纬度网格/聚类难以精细刻画热点区域，可尝试更细粒度区域编码或图结构特征。
+  \item \textbf{数据噪声}：坐标误差、记录异常与网约车/出租车差异带来的固有不确定性。
+  \item \textbf{模型局限}：单模型预测与集成策略的差异，是否可用多模型融合进一步降低方差。
+\end{itemize}

@@ -1,0 +1,140 @@
+% 第 5 章：消融实验与最终测试结果（负责人：C）
+\section{消融实验与最终测试结果}
+\label{sec:ablation-final}
+\owner{C}
+
+\subsection{消融实验设置}
+\label{sec:ablation-setup}
+
+消融实验严格按照第~\ref{sec:ablation-protocol} 节的单因素设计执行。基线模型采用 B 冻结的 LightGBM 基线配置 \path{results/tuning/baseline_config.json}，数据使用固定版本 \texttt{v1}，训练集与验证集与第~\ref{sec:model-results} 章完全一致，本地测试集全程不参与。每次实验只改变一个因素：移除一个特征组、改变训练样本量比例，或切换 Ridge 的标准化开关；随机种子固定为 42，并记录每组实验的训练耗时与完整配置快照。
+
+\todo{C 填写实际运行信息：数据与特征版本、样本量、基线模型配置摘要、消融命令与运行环境。}
+
+\subsection{特征组消融结果}
+\label{sec:feature-ablation}
+
+表~\ref{tab:ablation-feature} 汇总了以全特征基线为对照的特征组剔除实验结果，数据来自 \path{results/ablation/ablation.csv}。其中 \(\Delta\mathrm{RMSE}\) 定义为“对照组 RMSE 减基线 RMSE”：正值表示移除该组后误差上升（该组特征有贡献），负值表示误差反而下降（该组特征可能带来噪声或冗余）。
+
+\begin{table}[H]
+  \centering
+  \caption{特征组单因素消融结果（验证集，LightGBM 冻结基线）}
+  \label{tab:ablation-feature}
+  \small
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{llcccc}
+    \toprule
+    实验 ID & 唯一改动 & RMSE（秒） & MAE（秒） & \(R^2\) & \(\Delta\)RMSE（秒） \\
+    \midrule
+    \texttt{baseline} & 无（全特征基线） & -- & -- & -- & 0.00 \\
+    \texttt{drop\_\todo{group1}} & 移除特征组 \todo{group1} & -- & -- & -- & -- \\
+    \texttt{drop\_\todo{group2}} & 移除特征组 \todo{group2} & -- & -- & -- & -- \\
+    \texttt{drop\_\todo{group3}} & 移除特征组 \todo{group3} & -- & -- & -- & -- \\
+    \bottomrule
+  \end{tabular}%
+  }
+  \tabnote{数据来源：\path{results/ablation/ablation.csv}；仅使用训练集与验证集；训练耗时见结果文件。}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  % 有图后替换为：\includegraphics[width=0.85\textwidth]{ablation_feature_groups.png}
+  \figplaceholder{图占位：特征组消融结果对比图（以 \(\Delta\)RMSE 或 RMSE 排序）\\建议文件：\path{reports/figures/evaluation/}，由 C 生成}{6cm}
+  \caption{移除各特征组后的验证集 RMSE 变化。}
+  \label{fig:ablation-feature}
+\end{figure}
+
+\todo{C 结合表~\ref{tab:ablation-feature} 与图~\ref{fig:ablation-feature} 解释结果：哪些特征组贡献最大？是否存在移除后指标反而改善的组？与业务直觉和特征构造方式是否一致？对后续特征工程有何建议？}
+
+\subsection{训练样本量学习曲线}
+\label{sec:learning-curve}
+
+为考察模型性能随训练数据规模的变化，按不同比例对训练集抽样并保持验证集不变，结果见表~\ref{tab:learning-curve} 与图~\ref{fig:learning-curve}。
+
+\begin{table}[H]
+  \centering
+  \caption{训练样本量学习曲线（验证集）}
+  \label{tab:learning-curve}
+  \small
+  \begin{tabular}{cccccc}
+    \toprule
+    训练比例 & 训练样本数 & RMSE（秒） & MAE（秒） & \(R^2\) & 训练耗时（秒） \\
+    \midrule
+    25\% & \todo{C} & -- & -- & -- & -- \\
+    50\% & \todo{C} & -- & -- & -- & -- \\
+    100\% & \todo{C} & -- & -- & -- & -- \\
+    \bottomrule
+  \end{tabular}
+  \tabnote{数据来源：\path{results/ablation/ablation.csv}；验证集样本量保持不变。}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  % 有图后替换为：\includegraphics[width=0.85\textwidth]{ablation_learning_curve.png}
+  \figplaceholder{图占位：训练样本量—验证集 RMSE 学习曲线\\建议文件：\path{reports/figures/evaluation/}，由 C 生成}{6cm}
+  \caption{验证集 RMSE 随训练样本量比例的变化。}
+  \label{fig:learning-curve}
+\end{figure}
+
+\todo{C 分析学习曲线：误差是否随样本量增加持续下降？曲线是否趋于平缓？继续增加数据或增强特征哪个更可能带来收益？}
+
+\subsection{Ridge 标准化消融}
+\label{sec:standardization-ablation}
+
+保持 Ridge 的填补、编码、验证集选择方式与评价口径不变，仅切换是否使用 StandardScaler，结果见表~\ref{tab:standardization}。对于带 \(L_2\) 正则的线性模型，特征量纲差异会改变正则项对各系数的惩罚效果，因此标准化通常是影响 Ridge 性能的关键因素。
+
+\begin{table}[H]
+  \centering
+  \caption{Ridge 标准化开关单因素消融结果（验证集）}
+  \label{tab:standardization}
+  \small
+  \begin{tabular}{lcccc}
+    \toprule
+    设置 & RMSE（秒） & MAE（秒） & \(R^2\) & 训练耗时（秒） \\
+    \midrule
+    使用 StandardScaler & -- & -- & -- & -- \\
+    不使用 StandardScaler & -- & -- & -- & -- \\
+    \bottomrule
+  \end{tabular}
+  \tabnote{数据来源：\path{results/ablation/ablation_standardization.csv}；Ridge 基线结果见 \path{results/linear/ridge_validation.csv}。}
+\end{table}
+
+\todo{C 解释标准化对 Ridge 验证集指标的影响，并结合 \(\alpha\) 取值说明原因。}
+
+\subsection{最终测试集结果}
+\label{sec:final-test}
+
+在完成模型选择与调参后，仅使用一次本地测试集进行最终评价：将 B 输出的最终模型本地测试集预测 \path{results/tuning/final_test_predictions.csv} 按 \texttt{id} 与 \path{artifacts/features_v1.parquet} 中 \texttt{split == "test"} 的带标签样本对齐，调用 \texttt{evaluate} 计算正式指标，结果见表~\ref{tab:final-metrics}。测试集未参与任何调参、模型选择或消融决策。
+
+\begin{table}[H]
+  \centering
+  \caption{最终模型在本地测试集上的正式评价结果}
+  \label{tab:final-metrics}
+  \small
+  \begin{tabular}{lccccc}
+    \toprule
+    数据集 & 模型配置 & 样本数 & RMSE（秒） & MAE（秒） & \(R^2\) \\
+    \midrule
+    验证集 & \todo{B 最终配置} & -- & -- & -- & -- \\
+    本地测试集 & \todo{B 最终配置} & -- & -- & -- & -- \\
+    \bottomrule
+  \end{tabular}
+  \tabnote{数据来源：\path{results/final_test/final_metrics.csv}、\path{results/tuning/}；本地测试集仅使用一次。}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  % 有图后替换为：\includegraphics[width=0.8\textwidth]{pred_vs_true.png}
+  \figplaceholder{图占位：预测值—真实值散点图（含 \(y=x\) 参考线）\\建议文件：\path{reports/figures/evaluation/} 或由脚本输出}{6cm}
+  \caption{最终模型本地测试集预测值与真实值对比（\(n=\) \todo{C}）。}
+  \label{fig:pred-vs-true}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  % 有图后替换为：\includegraphics[width=0.8\textwidth]{residual_hist.png}
+  \figplaceholder{图占位：残差分布图（残差 = 预测值 \(-\) 真实值）\\建议文件：\path{reports/figures/evaluation/} 或由脚本输出}{6cm}
+  \caption{最终模型本地测试集残差分布。}
+  \label{fig:residual-hist}
+\end{figure}
+
+\todo{C 讨论验证集与测试集指标是否一致、是否存在明显泛化差距；结合散点图与残差分布总结整体预测质量。}

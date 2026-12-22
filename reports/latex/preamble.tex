@@ -1,0 +1,90 @@
+% ============================================================
+%  preamble.tex —— 宏包、页面样式与模板辅助命令
+%  由 main.tex 通过 \input{preamble} 引入，不包含正文
+% ============================================================
+
+% ---------- 文档类与页面设置 ----------
+\documentclass[12pt,a4paper]{ctexart}
+\usepackage[a4paper,top=2.5cm,bottom=2.5cm,left=2.7cm,right=2.7cm]{geometry}
+
+% ---------- 数学、表格与图形 ----------
+\usepackage{amsmath,amssymb,bm}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{makecell}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{enumitem}
+\usepackage{xcolor}
+
+% ---------- 页眉页脚 ----------
+\usepackage{fancyhdr}
+\setlength{\headheight}{15pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small 纽约出租车行程时间预测}
+\fancyhead[R]{\small\leftmark}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancypagestyle{plain}{%
+  \fancyhf{}
+  \fancyfoot[C]{\thepage}
+  \renewcommand{\headrulewidth}{0pt}
+}
+
+% ---------- 超链接 ----------
+\usepackage[colorlinks=true,
+  linkcolor=blue!45!black,
+  citecolor=green!35!black,
+  urlcolor=blue!45!black,
+  bookmarksnumbered=true]{hyperref}
+
+% ---------- 图表标题 ----------
+\captionsetup{font=small,labelsep=quad}
+\setlength{\LTcapwidth}{\textwidth}
+
+% ---------- 列表间距与断行 ----------
+\setlist{nosep,leftmargin=2em}
+\setlength{\emergencystretch}{2em}
+
+% ---------- 模板辅助命令 ----------
+% 待填写内容：最终定稿前应全部替换或删除
+\newcommand{\todo}[1]{\textcolor{orange!80!black}{\textbf{【待补：#1】}}}
+
+% 章节负责人标记：定稿时可把 \showownertrue 改为 \showownerfalse
+\newif\ifshowowner
+\showownertrue
+\newcommand{\owner}[1]{%
+  \ifshowowner
+    \par\vspace{-0.2em}\noindent{\small\color{gray!65!black}本节负责人：#1}\par\vspace{0.4em}
+  \fi
+}
+
+% 图片占位框：\figplaceholder{说明文字}{高度}
+% 真实图片就绪后，用 \includegraphics[width=0.85\textwidth]{文件名} 替换
+\newcommand{\figplaceholder}[2]{%
+  \begin{center}
+    \fcolorbox{gray!45}{gray!5}{%
+      \begin{minipage}[c][#2][c]{0.86\textwidth}
+        \centering\small\color{gray!60!black} #1
+      \end{minipage}%
+    }
+  \end{center}
+}
+
+% 表格下方数据来源说明
+\newcommand{\tabnote}[1]{%
+  \par\vspace{2pt}
+  \noindent{\footnotesize\color{gray!60!black}\sloppy #1\par}
+}
+
+% 项目统一名称与成员占位
+\newcommand{\projectname}{NYC Taxi Trip Duration Prediction}
+\newcommand{\memberA}{成员A（姓名/学号）}
+\newcommand{\memberB}{成员B（姓名/学号）}
+\newcommand{\memberC}{成员C（姓名/学号）}

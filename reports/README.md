@@ -6,6 +6,7 @@
 
 | 路径 | 内容 |
 |---|---|
+| `latex/` | LaTeX 报告工程：入口 `latex/main.tex`，样式 `latex/preamble.tex`，章节 `latex/sections/`，编译产物 `latex/main.pdf`，使用说明见 `latex/README.md` |
 | `sections/` | 按章节存放 Markdown 草稿 |
 | `figures/eda/` | A：数据审计、清洗、特征相关图表 |
 | `figures/modeling/` | B：算法对比、调参前后对比、模型分析图表 |
