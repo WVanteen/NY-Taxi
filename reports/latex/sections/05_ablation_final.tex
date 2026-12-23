@@ -92,8 +92,8 @@
     \toprule
     设置（对应 \texttt{experiment\_id}） & RMSE（秒） & MAE（秒） & \(R^2\) & 训练耗时（秒） \\
     \midrule
-    启用 StandardScaler（\texttt{baseline}） & -- & -- & -- & -- \\
-    关闭 StandardScaler（\texttt{no\_standardization}） & -- & -- & -- & -- \\
+    启用 StandardScaler（\texttt{baseline}） & 354.9338 & 237.1807 & 0.702645 & 6.049 \\
+    关闭 StandardScaler（\texttt{no\_standardization}） & 354.9395 & 237.1858 & 0.702635 & 6.166 \\
     \bottomrule
   \end{tabular}%
   }
@@ -102,13 +102,12 @@
 
 \begin{figure}[H]
   \centering
-  % 有图后替换为：\includegraphics[width=0.85\textwidth]{ablation_standardization.png}
-  \figplaceholder{图占位：Ridge 标准化开关验证集 RMSE/MAE 对比图\\建议文件：\path{reports/figures/evaluation/ablation_standardization.png}，由 C 生成}{6cm}
-  \caption{Ridge 启用与关闭 StandardScaler 的验证集指标对比。}
+  \includegraphics[width=0.85\textwidth]{ablation_standardization.png}
+  \caption{Ridge（\(\alpha=1\)，特征版本 v1）启用与关闭 StandardScaler 的验证集指标对比（验证集 \(n=144{,}629\)）。}
   \label{fig:standardization}
 \end{figure}
 
-\todo{C 解释标准化对 Ridge 验证集指标的影响，并结合 \(\alpha\) 取值说明原因。}
+在 \(\alpha=1\)、特征版本 v1 的设置下，启用标准化时验证集 RMSE 为 354.9338 秒；关闭标准化后 RMSE 为 354.9395 秒，仅上升 0.0057 秒（约 0.0016\%），MAE 上升 0.0051 秒，\(R^2\) 下降约 \(9.6\times 10^{-6}\)，训练耗时分别为 6.049 秒与 6.166 秒。整体来看，标准化对当前 Ridge 模型的验证集性能影响很小：v1 特征的量纲差异有限（坐标、距离、三角函数等均在较小的数值范围内），且在约 116 万训练样本下 \(\alpha=1\) 的正则强度相对较弱，系数的整体缩放对预测结果影响不大。尽管如此，保留标准化仍有助于线性模型的数值稳定性，并与统一预处理流程保持一致。
 
 \subsection{最终测试集结果}
 \label{sec:final-test}
