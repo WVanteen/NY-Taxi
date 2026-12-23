@@ -1,0 +1,141 @@
+{
+  "feature_version": "v1",
+  "run_mode": "full",
+  "random_state": 42,
+  "n_jobs": 12,
+  "n_train": 1157039,
+  "n_val": 144629,
+  "n_features": 24,
+  "selected_final_model": "lightgbm",
+  "selected_model_params": {
+    "objective": "regression",
+    "n_estimators": 2651,
+    "learning_rate": 0.03,
+    "num_leaves": 255,
+    "max_depth": -1,
+    "min_child_samples": 100,
+    "subsample": 1.0,
+    "subsample_freq": 0,
+    "colsample_bytree": 1.0,
+    "reg_alpha": 0.0,
+    "reg_lambda": 5.0,
+    "random_state": 42,
+    "n_jobs": 12,
+    "deterministic": true,
+    "force_col_wise": true,
+    "verbose": -1
+  },
+  "selected_validation_metrics": {
+    "rmse": 269.4305368721592,
+    "mae": 165.98628637860446,
+    "r2": 0.8286536594474787,
+    "n": 144629
+  },
+  "models": {
+    "random_forest": {
+      "baseline_params": {
+        "n_estimators": 100,
+        "max_depth": 14,
+        "min_samples_leaf": 20,
+        "max_features": 0.5,
+        "max_samples": 0.25,
+        "random_state": 42,
+        "n_jobs": 12
+      },
+      "baseline_metrics": {
+        "rmse": 299.25272420694847,
+        "mae": 191.84736259361702,
+        "r2": 0.788623147912181,
+        "n": 144629
+      },
+      "baseline_train_time_sec": 73.75411889998941,
+      "baseline_predict_time_sec": 0.2914385000040056,
+      "best_trial_id": 14,
+      "best_params": {
+        "n_estimators": 160,
+        "max_depth": 20,
+        "min_samples_leaf": 5,
+        "max_features": 1.0,
+        "max_samples": 0.4,
+        "random_state": 42,
+        "n_jobs": 12
+      },
+      "best_metrics": {
+        "rmse": 285.9566729444891,
+        "mae": 180.21971961017599,
+        "r2": 0.8069891729820284,
+        "n": 144629
+      },
+      "best_train_time_sec": 368.4428937000048,
+      "best_predict_time_sec": 0.9062687000114238,
+      "n_trials": 14,
+      "search_total_time_sec": 2159.1163434999617,
+      "rmse_delta_sec": -13.296051262459343,
+      "rmse_improvement_pct": 4.443084452345519
+    },
+    "lightgbm": {
+      "baseline_params": {
+        "objective": "regression",
+        "n_estimators": 300,
+        "learning_rate": 0.1,
+        "num_leaves": 31,
+        "max_depth": -1,
+        "min_child_samples": 20,
+        "subsample": 1.0,
+        "subsample_freq": 0,
+        "colsample_bytree": 1.0,
+        "reg_alpha": 0.0,
+        "reg_lambda": 0.0,
+        "random_state": 42,
+        "n_jobs": 12,
+        "deterministic": true,
+        "force_col_wise": true,
+        "verbose": -1
+      },
+      "baseline_metrics": {
+        "rmse": 284.4128253759238,
+        "mae": 180.49864610367717,
+        "r2": 0.8090676341332698,
+        "n": 144629
+      },
+      "baseline_train_time_sec": 7.629757399990922,
+      "baseline_predict_time_sec": 0.22642369999084622,
+      "best_trial_id": 22,
+      "best_params": {
+        "objective": "regression",
+        "n_estimators": 2651,
+        "learning_rate": 0.03,
+        "num_leaves": 255,
+        "max_depth": -1,
+        "min_child_samples": 100,
+        "subsample": 1.0,
+        "subsample_freq": 0,
+        "colsample_bytree": 1.0,
+        "reg_alpha": 0.0,
+        "reg_lambda": 5.0,
+        "random_state": 42,
+        "n_jobs": 12,
+        "deterministic": true,
+        "force_col_wise": true,
+        "verbose": -1
+      },
+      "actual_iterations": 2751,
+      "best_iteration": 2651,
+      "hit_max_iter": false,
+      "best_metrics": {
+        "rmse": 269.4305368721592,
+        "mae": 165.98628637860446,
+        "r2": 0.8286536594474787,
+        "n": 144629
+      },
+      "search_best_rmse": 269.4305368721592,
+      "refit_rmse_diff": 0.0,
+      "best_train_time_sec": 235.46348419999413,
+      "best_predict_time_sec": 7.387998399994103,
+      "n_trials": 24,
+      "search_total_time_sec": 3181.241862099996,
+      "rmse_delta_sec": -14.98228850376455,
+      "rmse_improvement_pct": 5.2677963744995155
+    }
+  }
+}

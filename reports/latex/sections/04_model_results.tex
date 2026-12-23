@@ -6,137 +6,160 @@
 \subsection{实验环境与统一设置}
 \label{sec:env-results}
 
-\todo{B 记录正式实验环境与运行设置，确保结果可复现：}
-\begin{itemize}
-  \item 硬件环境（CPU/内存/是否使用 GPU）、操作系统；
-  \item Python 版本与主要库版本（NumPy、pandas、scikit-learn、LightGBM 等，以 \texttt{environment.yml} 为准）；
-  \item 数据版本 \texttt{v1}、随机种子 42、训练/验证样本量；
-  \item 训练耗时与预测耗时的计时口径（是否包含预处理、是否多次取平均）。
-\end{itemize}
+建模与超参数调优实验均在同一台本地工作站上完成，使用纯 CPU 多线程计算（未使用 GPU）。为兼顾并行吞吐并避免混合大小核架构下的线程争用，树模型内部并发统一设为 \texttt{n\_jobs=12}，外层超参数搜索按单组串行执行。Python 与核心科学计算库版本严格对齐根目录 \texttt{environment.yml}（运行快照见 \path{results/tuning/env_info.json}；数据探索与特征产物生成阶段的软件环境另见 \path{results/eda/run.json}）。
+
+所有正式建模实验统一采用特征版本 \texttt{v1}（24 列纯数值特征）、随机种子 42、固定训练集 \(n_{\mathrm{train}}=1{,}157{,}039\) 与固定验证集 \(n_{\mathrm{val}}=144{,}629\)，本地测试集 \(n_{\mathrm{test}}=144{,}629\) 在建模与调参阶段全程隔离。耗时统计统一采用 \texttt{time.perf\_counter()} 记录单次 \texttt{fit()} 训练耗时与单次 \texttt{predict()} 验证预测耗时（不包含 Parquet 磁盘加载）；调参阶段的累计搜索耗时定义为全部搜索轮次（不含第 0 轮基线）训练与预测耗时之和，与单次干净重训耗时分别列示。表~\ref{tab:experiment-env} 汇总了正式建模环境配置。
 
 \begin{table}[H]
   \centering
-  \caption{实验环境与软件版本}
+  \caption{建模与调参实验环境与软件版本}
   \label{tab:experiment-env}
   \small
-  \begin{tabular}{ll}
+  \begin{tabularx}{\textwidth}{l >{\raggedright\arraybackslash}X}
     \toprule
     项目 & 配置 / 版本 \\
     \midrule
-    操作系统 & \todo{B} \\
-    CPU / 内存 & \todo{B} \\
-    Python & \todo{B} \\
-    NumPy / pandas & \todo{B} \\
-    scikit-learn & \todo{B} \\
-    LightGBM & \todo{B} \\
-    随机种子 & 42 \\
+    操作系统 & Windows 10（64 位，Build 26300） \\
+    CPU / 内存 & Intel Core Ultra 7 155H（16 核 22 线程，实验设定 \texttt{n\_jobs=12}）/ 31.52 GB RAM（纯 CPU） \\
+    Python & 3.11.17 \\
+    NumPy / pandas / SciPy & 2.2.6 / 2.3.3 / 1.16.3 \\
+    scikit-learn & 1.7.2 \\
+    LightGBM & 4.6.0 \\
+    PyArrow / Matplotlib & 21.0.0 / 3.10.6 \\
+    数据版本与随机种子 & 特征版本 \texttt{v1}（24 列），\texttt{train=1,157,039}，\texttt{validation=144,629}，主种子 42 \\
     \bottomrule
-  \end{tabular}
-  \tabnote{数据来源：\texttt{environment.yml} 与运行日志。}
+  \end{tabularx}
+  \tabnote{数据来源：\path{results/tuning/env_info.json} 与 \texttt{environment.yml}；负责人：B。}
 \end{table}
 
 \subsection{算法对比结果}
 \label{sec:algorithm-comparison}
 
-在统一的训练集与验证集上比较 Ridge、RandomForest 与 LightGBM（含调参前后），结果见表~\ref{tab:model-comparison} 与图~\ref{fig:model-comparison}。其中 Ridge 结果行由 C 提供（\path{results/linear/ridge_validation.csv}），其余结果由 B 汇总。
+在完全一致的训练集与验证集上比较 Ridge 线性回归、RandomForest（基线与调参后）及 LightGBM（基线与调参后）五组模型配置，验证集精度与单次训练/预测耗时汇总于表~\ref{tab:model-comparison}，精度与训练耗时的综合权衡见图~\ref{fig:model-comparison}。其中 Ridge 线性基线由成员 C 提供（\path{results/linear/ridge_validation.csv}），树模型结果与汇总表由 \path{src/tune.py} 产出（\path{results/tuning/model_comparison.csv}）。
 
 \begin{table}[H]
   \centering
-  \caption{不同算法在验证集上的性能与耗时对比}
+  \caption{不同算法在验证集上的性能与耗时对比（特征版本 \texttt{v1}，24 列特征）}
   \label{tab:model-comparison}
   \small
   \resizebox{\textwidth}{!}{%
   \begin{tabular}{lccccc}
     \toprule
-    模型 & RMSE（秒） & MAE（秒） & \(R^2\) & 训练耗时（秒） & 预测耗时（秒） \\
+    模型 & RMSE（秒） & MAE（秒） & \(R^2\) & 单次训练耗时（秒） & 验证预测耗时（秒） \\
     \midrule
-    Ridge 线性回归 & \todo{C 结果} & \todo{} & \todo{} & \todo{} & \todo{} \\
-    RandomForest（基线） & \todo{B} & \todo{} & \todo{} & \todo{} & \todo{} \\
-    RandomForest（调参后） & \todo{B} & \todo{} & \todo{} & \todo{} & \todo{} \\
-    LightGBM（基线） & \todo{B} & \todo{} & \todo{} & \todo{} & \todo{} \\
-    LightGBM（调参后） & \todo{B} & \todo{} & \todo{} & \todo{} & \todo{} \\
+    Ridge 线性回归（\(\alpha=1.0\)） & 354.9338 & 237.1807 & 0.702645 & 7.448 & 0.107 \\
+    RandomForest（基线） & 299.2527 & 191.8474 & 0.788623 & 73.754 & 0.291 \\
+    RandomForest（调参后，\#14） & 285.9567 & 180.2197 & 0.806989 & 368.443 & 0.906 \\
+    LightGBM（基线，冻结） & 284.4128 & 180.4986 & 0.809068 & 7.630 & 0.226 \\
+    \textbf{LightGBM（调参后，\#22）} & \textbf{269.4305} & \textbf{165.9863} & \textbf{0.828654} & \textbf{235.463} & \textbf{7.388} \\
     \bottomrule
   \end{tabular}%
   }
-  \tabnote{验证集 \(n=\) \todo{B}；所有指标由 \path{src/metrics.py} 的 \texttt{evaluate} 计算；数据来源：\path{results/tuning/}、\path{results/linear/ridge_validation.csv}。}
+  \tabnote{样本规模：\texttt{train=1,157,039}、\texttt{validation=144,629}，随机种子 42；所有指标均由 \path{src/metrics.py} 的 \texttt{evaluate} 计算；最优超参数见表~\ref{tab:best-params}；数据来源：\path{results/tuning/model_comparison.csv}、\path{results/linear/ridge_validation.csv}。}
 \end{table}
 
 \begin{figure}[H]
   \centering
-  % 有图后替换为：\includegraphics[width=0.85\textwidth]{model_comparison.png}
-  \figplaceholder{图占位：算法对比图（验证集 RMSE/MAE/\(R^2\) 与耗时）\\建议文件：\path{reports/figures/modeling/}，由 B 提供}{6cm}
-  \caption{不同算法在验证集上的指标与耗时对比。}
+  \includegraphics[width=0.98\textwidth]{model_comparison.png}
+  \caption{不同算法在验证集上的预测误差与单次训练耗时权衡（\(n_{\mathrm{val}}=144{,}629\)）。(a) 验证集 RMSE、MAE 与 \(R^2\) 对比；(b) 单次训练耗时（对数坐标）与验证集 RMSE 的经验 Pareto 权衡，虚线箭头表示两类树模型由基线到调参后的性能演化。}
   \label{fig:model-comparison}
 \end{figure}
+
+由表~\ref{tab:model-comparison} 与图~\ref{fig:model-comparison} 可得以下核心发现：
+\begin{enumerate}
+  \item \textbf{树模型带来显著的非线性收益}：相较 Ridge 线性基线（RMSE 354.9338 秒，\(R^2=0.7026\)），即使仅使用预设资源约束基线的 RandomForest 也将验证集 RMSE 压低 55.6810 秒（\(-15.69\%\)）；300 棵树的 LightGBM 基线更在仅需 7.630 秒的训练耗时下将 RMSE 压低 70.5209 秒（\(-19.87\%\)），\(R^2\) 跃升至 0.8091。
+  \item \textbf{LightGBM 在验证集 RMSE 与训练耗时两个维度上均 Pareto 支配 RandomForest}：从图~\ref{fig:model-comparison}(b) 可见，LightGBM 基线（7.630 秒，284.4128 秒）在耗时仅为调参后 RandomForest（368.443 秒，285.9567 秒）约 \(1/48\) 的前提下，验证集 RMSE 反而低 1.5438 秒（尽管其 MAE 180.4986 秒略高于调参后 RandomForest 的 180.2197 秒）；经两阶段调参后，LightGBM 进一步将验证集 RMSE 降至 \textbf{269.4305 秒}（MAE 165.9863 秒，\(R^2=0.8287\)），在全部三项精度指标与训练耗时上全面领先调参后 RandomForest，较 Ridge 线性基线累计降低 RMSE 85.5032 秒（\(-24.09\%\)），较调参后 RandomForest 再低 16.5261 秒，同时单次重训耗时（235.463 秒）仍低于调参后 RandomForest。
+\end{enumerate}
 
 \subsection{超参数调优结果}
 \label{sec:tuning-results}
 
-\todo{B 在此报告：}
+两阶段超参数搜索的完整日志分别记录于 \path{results/tuning/rf_tuning_log.csv} 与 \path{results/tuning/lgbm_tuning_log.csv}，调参前后对比汇总于表~\ref{tab:tuning-before-after}，最优超参数配置见表~\ref{tab:best-params}，逐轮搜索轨迹见图~\ref{fig:tuning-curve}。
+
 \begin{itemize}
-  \item 搜索过程与日志摘要（搜索轮数、最佳参数组合）；
-  \item 调参前后验证集指标变化与提升幅度；
-  \item 调参耗时与搜索效率分析；
-  \item 最终冻结的 LightGBM 基线配置（供 C 消融使用）与最终模型配置。
+  \item \textbf{RandomForest 调参过程}：共完成 14 组有效搜索（阶段 1 广泛探索 10 组 + 阶段 2 局部细化 4 组），其中 11/14 组优于基线，累计搜索耗时 2{,}159.116 秒（约 36.0 分钟）。阶段 1 在第 \#5 轮（\texttt{max\_depth=20, min\_samples\_leaf=5, max\_features=1.0, max\_samples=0.3}）将 RMSE 从基线的 299.2527 秒降至 287.0387 秒；阶段 2 围绕前 2 名结构（\#5 与 \#6）扩展树数并提高单树抽样比例，在第 \#14 轮取得全局最优 RMSE 285.9567 秒，较基线降低 13.2961 秒（\(-4.44\%\)），MAE 同步降低 11.6276 秒。
+  \item \textbf{LightGBM 调参过程}：共完成 24 组有效搜索（阶段 1 广泛探索 16 组 + 阶段 2 局部细化 8 组），全部 24 组均优于基线，累计搜索耗时 3{,}181.242 秒（约 53.0 分钟；两模型合计搜索约 89.0 分钟）。搜索中有 7/24 组（29.17\%）触及 3{,}000 轮早停上限，主要集中在叶子数较小（\texttt{num\_leaves=31}）或低学习率配小叶容量等收敛较慢的配置。阶段 1 最优出现在第 \#10 轮（269.8112 秒）；阶段 2 通过放开最大深度限制（\texttt{max\_depth=-1}）并保持 \texttt{num\_leaves=255}、\texttt{learning\_rate=0.03}、\texttt{min\_child\_samples=100}、\texttt{reg\_lambda=5.0}，在第 \#22 轮取得全局最优 RMSE \textbf{269.4305 秒}，较基线降低 14.9823 秒（\(-5.27\%\)），MAE 降低 14.5124 秒。该配置在早停耐心值 100 轮下于第 2{,}651 轮达到验证集最优（实际执行 2{,}751/3{,}000 轮，自然早停未触顶）。
+  \item \textbf{干净重训核验与基线冻结}：将 LightGBM 第 \#22 轮的最优参数固定为 \texttt{n\_estimators=2651} 并移除早停回调，在纯训练集上独立重训得到验证集 RMSE 269.4305 秒，与早停搜索结果差值为 \(0.000000\) 秒（单次训练耗时在 \path{src/tune.py} 中为 235.463 秒，在 \path{src/train_final.py} 独立复训中为 196.931 秒，验证预测耗时分别为 7.388 秒与 8.972 秒，验证集三项指标完全一致）。与此同时，LightGBM 300 棵树基线配置已冻结保存至 \path{results/tuning/baseline_config.json}，并经 \path{src/ablation.py} 工厂接口实测重建，验证集 RMSE 精确复现为 284.4128 秒（差值 \(0.000000\) 秒），可直接供第~\ref{sec:ablation-final} 章消融实验使用。
 \end{itemize}
 
 \begin{table}[H]
   \centering
-  \caption{RandomForest 与 LightGBM 调参前后对比（验证集）}
+  \caption{RandomForest 与 LightGBM 调参前后对比（验证集，\(n_{\mathrm{val}}=144{,}629\)）}
   \label{tab:tuning-before-after}
   \small
-  \begin{tabular}{llcccc}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{llcccccc}
     \toprule
-    模型 & 阶段 & RMSE（秒） & MAE（秒） & \(R^2\) & 耗时（秒） \\
+    模型 & 阶段（轮数） & RMSE（秒） & MAE（秒） & \(R^2\) & RMSE 改善 & 单次训练（秒） & 累计搜索（秒） \\
     \midrule
-    RandomForest & 调参前 & \todo{B} & \todo{} & \todo{} & \todo{} \\
-                 & 调参后 & \todo{B} & \todo{} & \todo{} & \todo{} \\
-    LightGBM & 调参前 & \todo{B} & \todo{} & \todo{} & \todo{} \\
-             & 调参后 & \todo{B} & \todo{} & \todo{} & \todo{} \\
+    RandomForest & 调参前（基线） & 299.2527 & 191.8474 & 0.788623 & — & 73.754 & — \\
+                 & 调参后（14 轮） & 285.9567 & 180.2197 & 0.806989 & \(-13.2961\) s (\(-4.44\%\)) & 368.443 & 2{,}159.116 \\
+    \midrule
+    LightGBM & 调参前（基线） & 284.4128 & 180.4986 & 0.809068 & — & 7.630 & — \\
+             & 调参后（24 轮） & \textbf{269.4305} & \textbf{165.9863} & \textbf{0.828654} & \(-14.9823\) s (\(-5.27\%\)) & 235.463 & 3{,}181.242 \\
     \bottomrule
-  \end{tabular}
-  \tabnote{数据来源：\path{results/tuning/}；最优参数以 JSON 配置形式随仓库保存。}
+  \end{tabular}%
+  }
+  \tabnote{数据来源：\path{results/tuning/tuning_before_after.csv}、\path{results/tuning/best_params.json}；累计搜索耗时为全部搜索轮次训练与预测耗时之和，单次训练耗时为最终选定配置的纯训练集单次拟合耗时。}
 \end{table}
 
 \begin{table}[H]
   \centering
-  \caption{最终模型最优超参数}
+  \caption{RandomForest 与 LightGBM 最终最优超参数配置}
   \label{tab:best-params}
   \small
-  \begin{tabular}{lll}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{lp{9.6cm}c}
     \toprule
-    模型 & 最优超参数取值 & 验证集 RMSE（秒） \\
+    模型 & 最优超参数取值（均固定 \texttt{random\_state=42}，\texttt{n\_jobs=12}） & 验证集 RMSE（秒） \\
     \midrule
-    RandomForest & \todo{B} & \todo{B} \\
-    LightGBM & \todo{B} & \todo{B} \\
+    RandomForest（\#14） & \texttt{n\_estimators=160}, \texttt{max\_depth=20}, \texttt{min\_samples\_leaf=5}, \texttt{max\_features=1.0}, \texttt{max\_samples=0.4} & 285.9567 \\
+    LightGBM（\#22） & \texttt{objective="regression"}, \texttt{n\_estimators=2651}, \texttt{learning\_rate=0.03}, \texttt{num\_leaves=255}, \texttt{max\_depth=-1}, \texttt{min\_child\_samples=100}, \texttt{subsample=1.0}, \texttt{subsample\_freq=0}, \texttt{colsample\_bytree=1.0}, \texttt{reg\_alpha=0.0}, \texttt{reg\_lambda=5.0}, \texttt{deterministic=True}, \texttt{force\_col\_wise=True} & \textbf{269.4305} \\
     \bottomrule
-  \end{tabular}
-  \tabnote{数据来源：\path{results/tuning/}。}
+  \end{tabular}%
+  }
+  \tabnote{数据来源：\path{results/tuning/best_params.json}；完整配置快照见附录~\ref{app:configs}。}
 \end{table}
 
 \begin{figure}[H]
   \centering
-  % 有图后替换为：\includegraphics[width=0.85\textwidth]{tuning_curve.png}
-  \figplaceholder{图占位：调参过程曲线或调参前后对比图\\建议文件：\path{reports/figures/modeling/}，由 B 提供}{6cm}
-  \caption{超参数搜索过程或调参前后验证集性能变化。}
+  \includegraphics[width=0.98\textwidth]{tuning_curve.png}
+  \caption{两阶段超参数搜索验证集 RMSE 演化轨迹。(a) RandomForest 共 14 轮搜索（阶段 1 探索 10 轮 + 阶段 2 局部细化 4 轮）；(b) LightGBM 共 24 轮搜索（阶段 1 探索 16 轮 + 阶段 2 局部细化 8 轮）。两类模型均在阶段 2 局部细化中刷新全局最优。}
   \label{fig:tuning-curve}
 \end{figure}
 
 \subsection{模型分析}
 \label{sec:model-analysis}
 
-\todo{B 从以下角度分析：}
+\subsubsection{精度与耗时取舍及模型特性对比}
+
+三类模型在百万级时空回归任务上呈现出清晰的结构性差异：
 \begin{itemize}
-  \item 精度与耗时的取舍：树模型相对线性基线的提升幅度是否值得额外训练成本；RandomForest 与 LightGBM 在并行性、训练速度和调参收益上的差异。
-  \item 模型特性：Ridge 对标准化敏感、难以刻画非线性交互；RandomForest 方差较小但模型较大；LightGBM 精度高、训练快但需控制过拟合。
-  \item 特征重要性或模型解释结果（如有），并指出与业务直觉是否一致。
-  \item 最终模型选择依据：主要依据验证集 RMSE，同时考虑训练/预测耗时与可复现性。
+  \item \textbf{Ridge 线性回归}：训练与推理速度极快（7.448 秒 / 0.107 秒），但线性加性假设难以刻画“起终点空间区域 \(\times\) 上车时段”的高阶非线性交通拥堵模式，因而在当前特征上表现出较明显的表达能力局限（RMSE 354.9338 秒）。此外，成员 C 的标准化消融（第~\ref{sec:standardization-ablation} 节）实测显示，在 \texttt{v1} 特征量纲差异有限且百万样本下 \(\alpha=1\) 正则较温和的条件下，关闭 StandardScaler 仅使 Ridge 验证集 RMSE 上升 0.0057 秒，说明制约线性基线性能的主因是线性函数族的表达能力而非特征缩放问题。
+  \item \textbf{RandomForest}：通过深树集成有效捕捉非线性空间与时段交互，调参日志表明较优配置倾向于采用更深的树结构（\texttt{max\_depth=20}）、更细的叶节点粒度（\texttt{min\_samples\_leaf=5}）以及更高的单树抽样与特征比例（\texttt{max\_samples=0.4, max\_features=1.0}）。这使最优 RandomForest 的单次训练耗时升至 368.443 秒，但验证集 RMSE 仍略高于 300 棵树的 LightGBM 基线，体现出并行 Bagging 在高阶残差拟合上的边际效率劣势。
+  \item \textbf{LightGBM}：直方图分桶与 Leaf-wise 残差提升使其在 7.630 秒内即可在 RMSE 上超越调参后的 RandomForest；调参中采用更小学习率（0.03）与更高单树容量（\texttt{num\_leaves=255}），配合 \texttt{min\_child\_samples=100} 与 \(L_2\) 正则（\texttt{reg\_lambda=5.0}）控制叶节点方差，在 2{,}651 轮自然收敛后将 RMSE 推进至 269.4305 秒。尽管其 2{,}651 棵树的单次验证集批量预测耗时（7.388 秒，批量均摊约 51 微秒/条）高于 Ridge 与 RandomForest，但在离线批量预测场景中计算开销依然完全可接受。
 \end{itemize}
+
+\subsubsection{特征重要性分析与业务解释}
+
+图~\ref{fig:feature-importance} 展示了最终胜出的 LightGBM（\#22）基于累计分裂增益（Gain）的特征重要性分布及按 6 个特征组汇总的贡献占比（完整 24 列数据见 \path{results/tuning/feature_importance.csv}，总分裂次数恰好为 \(2{,}651\times(255-1)=673{,}354\) 次）。
 
 \begin{figure}[H]
   \centering
-  % 有图后替换为：\includegraphics[width=0.85\textwidth]{feature_importance.png}
-  \figplaceholder{图占位（可选）：特征重要性 / 模型解释图\\建议文件：\path{reports/figures/modeling/}，由 B 提供}{6cm}
-  \caption{最优树模型的特征重要性（如适用）。}
+  \includegraphics[width=0.98\textwidth]{feature_importance.png}
+  \caption{最终最优 LightGBM 模型（\#22，2{,}651 棵树）特征 Gain 重要性分布。(a) 排名前 18 的单特征 Gain 占比；(b) 按 6 个特征组汇总的累计 Gain 贡献占比（两面板采用一致的特征组配色）。}
   \label{fig:feature-importance}
 \end{figure}
+
+特征重要性排序与城市交通出行直觉高度吻合，同时揭示了树模型与线性模型在特征利用方式上的关键差异：
+\begin{enumerate}
+  \item \textbf{距离主导、时段与空间区位精细修正}：按特征组汇总，\texttt{distance} 组贡献了 76.40\% 的总 Gain（其中 \texttt{haversine\_distance} 单列占 72.35\%，有符号方向位移 \texttt{east\_km} 与 \texttt{north\_km} 分别占 2.45\% 与 1.20\%，可能与纽约路网南北大道与东西横街的通行速度差异有关）；\texttt{time} 组占 13.10\%（以精确到秒的周期编码 \texttt{hour\_cos} 4.55\%、\texttt{hour\_sin} 2.91\% 与 \texttt{pickup\_weekday} 1.76\% 为主，刻画昼夜与工作日拥堵周期）；\texttt{coord}（6.21\%）与 \texttt{spatial}（3.06\%）共同刻画曼哈顿核心区与机场/外围区域的路网拥堵差异，其中终点距中城参考点距离 \texttt{dropoff\_center\_km}（2.14\%）位列第 5；\texttt{interaction} 占 1.09\%，\texttt{category} 仅占 0.13\%（乘客数与供应商在当前树模型中的累计分裂增益较低）。
+  \item \textbf{\texttt{log\_distance} 重要性为零的机理}：在 24 列特征中，\texttt{log\_distance} 的 Gain 与 Split 均为 0。原因在于 \(\texttt{log\_distance}=\ln(1+\texttt{haversine\_distance})\) 是球面距离的严格单调递增变换，样本排序完全不变；树模型分裂仅依赖特征排序阈值，在原始 \texttt{haversine\_distance} 已承担分裂作用时，\texttt{log\_distance} 在本次训练中未被选作分裂特征（该变换在特征工程中主要服务于对尺度关系敏感的线性模型）。
+  \item \textbf{Gain 重要性与消融贡献的口径区分}：Gain 衡量的是模型内部历史分裂的累计误差下降，并非剔除该特征组后的实际泛化损失。由于坐标、空间距离与交互项之间存在信息重叠，各特征组在其余特征已知条件下的真实边际增量贡献需结合第~\ref{sec:feature-ablation} 节成员 C 的单因素消融实验综合判断。
+\end{enumerate}
+
+\subsubsection{最终模型选择与预测边界讨论}
+
+综合验证集主指标（RMSE 最低，为 269.4305 秒；MAE 165.9863 秒；\(R^2=0.8287\)）、训练效率（235.463 秒，低于调参后 RandomForest）以及在当前环境与固定配置下的精确复现能力（早停与无早停重训差值 0.000000 秒），本组选定\textbf{调参后 LightGBM（\#22）}作为最终交付模型，由 \path{src/train_final.py} 仅在训练集上拟合后，输出全部 144{,}629 条本地测试集预测至 \path{results/tuning/final_test_predictions.csv}（预测均值 838.70 秒、中位数 678.23 秒，与训练集均值 838.46 秒、中位数 664.00 秒较为接近，摘要见 \path{results/tuning/final_model_summary.json}）。
+
+需如实指出一项与无约束 \(L_2\) 回归目标相关的细微局限：由于 LightGBM 平方损失回归未对输出施加显式下界约束，在极少数短程极端组合样本上可能累加出负值或低于清洗下界（30 秒）的预测。在本地测试集 144{,}629 条预测中，共出现 15 条低于 30 秒的预测（占比 0.0104\%），其中包括 11 条负值（占比 0.0076\%，最小值 \(-259.06\) 秒）。为避免依据测试集表现做任何事后修改，本组基于同一最优 LightGBM 模型在\textbf{验证集}上的复现预测进行了离线敏感性核查：将预测截断至 \(\max(0, \hat{y})\) 仅改变 3 条验证样本，使验证集 RMSE 从 269.430537 秒微降至 269.429833 秒（降幅 0.0007 秒）；截断至研究范围下界 \(\max(30, \hat{y})\) 仅改变 7 条验证样本，RMSE 微降至 269.429234 秒（降幅 0.0013 秒）。鉴于该差异在总体指标上可忽略，为严格保持与训练和验证阶段完全一致的实验口径，最终交付成员 C 的预测文件保持模型原始输出不做后处理，并将引入下界裁剪或非负损失目标作为后续工程改进方向。

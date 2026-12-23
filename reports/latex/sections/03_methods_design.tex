@@ -19,59 +19,82 @@
 \label{sec:model-design}
 \owner{B}
 
+本组所有回归模型均直接以原始行程时长 \texttt{trip\_duration}（单位：秒）为目标变量，在平方误差（\(L_2\)/MSE）损失下拟合条件期望 \(\mathbb{E}[Y\mid \bm{x}]\)。该目标与本组主评价指标验证集 RMSE（秒）在优化方向上严格一致，避免了先对目标做 \(\ln(1+y)\) 变换再反变换时由 Jensen 不等式引入的系统性低估偏差，同时也与线性基线及消融框架保持统一口径。
+
 \subsubsection{线性回归基线与 Ridge 回归}
 \label{sec:ridge-design}
 
-Ridge 回归在普通最小二乘目标上加入 \(L_2\) 正则项：
+Ridge 回归在普通最小二乘目标上加入 \(L_2\) 正则项\cite{hoerl1970ridge}：
 \begin{equation}
   \hat{\bm{\beta}} = \arg\min_{\bm{\beta}}
   \sum_{i=1}^{n}\left(y_i - \bm{x}_i^\top\bm{\beta}\right)^2
   + \alpha \lVert \bm{\beta}\rVert_2^2 ,
   \label{eq:ridge}
 \end{equation}
-其中 \(\alpha \ge 0\) 为正则化强度。Ridge 作为本组的线性基线，用于衡量树模型带来的非线性收益，并检验标准化对线性模型的影响。
+其中 \(\alpha \ge 0\) 为正则化强度，可通过收缩相关特征的回归系数抑制多重共线性并降低估计方差。
 
-\todo{B 补充实际实现：统一调用 \path{src/linear_model.py}，预处理采用训练集拟合的中位数/众数填补、OneHotEncoder 编码，可选 StandardScaler；说明 \(\alpha\) 候选集合与选择依据（验证集 RMSE）。Ridge 结果表见 \path{results/linear/ridge_validation.csv}。}
+在本项目中，Ridge 线性基线由成员 C 维护的 \path{src/linear_model.py} 基于 scikit-learn\cite{sklearn} 的 \texttt{Pipeline} 实现，用于衡量树模型带来的非线性收益，并作为标准化开关消融的参照。由于 \texttt{v1} 特征表的全部 24 列均为数值型字段（其中 \texttt{vendor\_id} 与 \texttt{passenger\_count} 已编码为整数），\texttt{ColumnTransformer} 按列类型仅启用数值预处理分支，即在训练集上拟合中位数填补（\texttt{SimpleImputer(strategy="median")}）与可选的零均值单位方差标准化（\texttt{StandardScaler}），未额外引入独热编码。正式线性基线采用固定正则化强度 \(\alpha = 1.0\)、启用标准化、随机种子 42，结果记录于 \path{results/linear/ridge_validation.csv}。
 
 \subsubsection{RandomForest}
 \label{sec:rf-design}
 
-\todo{B 介绍 RandomForest 原理：Bootstrap 采样、随机特征子集、回归树分裂准则（MSE/方差下降）、集成平均预测；说明关键实现（\path{src/models.py}）、参数含义以及适用条件。}
+RandomForest（随机森林）是一种基于 Bagging 思想的并行树集成算法\cite{breiman2001rf}。其核心流程为：（1）对训练集进行有放回的 Bootstrap 重采样生成多份训练子集；（2）在每棵 CART 回归树的每个候选分裂节点上，仅从全部 \(p\) 个特征中随机抽取比例为 \texttt{max\_features} 的子集，选择使节点平方误差（MSE/方差）下降最大的特征与切分阈值进行递归划分；（3）最终预测为全部 \(B\) 棵回归树输出值的算术平均：
+\begin{equation}
+  \hat{f}_{\mathrm{RF}}(\bm{x}) = \frac{1}{B}\sum_{b=1}^{B} T_b(\bm{x}).
+  \label{eq:rf}
+\end{equation}
+通过样本重采样与特征随机子空间双重扰动，RandomForest 能够显著降低单棵深层决策树的高方差，并天然刻画空间坐标、距离与时段之间的非线性交互；其主要局限在于当样本量达到百万级时，若不约束树深、叶节点最小样本数或单树抽样规模，训练耗时与内存开销会急剧上升。
+
+本组在 \path{src/models.py} 中通过 \texttt{make\_model("random\_forest", **params)} 与 \texttt{MODEL\_REGISTRY} 统一封装 scikit-learn 的 \texttt{RandomForestRegressor}\cite{sklearn}。鉴于训练集高达 \(1{,}157{,}039\) 条，全量无约束默认配置（不限深度、\texttt{min\_samples\_leaf=1}、全量 Bootstrap）在本机资源下难以高效完成多轮对照，因此本组为 RandomForest 设定了\textbf{预设资源约束基线}：\texttt{n\_estimators=100}、\texttt{max\_depth=14}、\texttt{min\_samples\_leaf=20}、\texttt{max\_features=0.5}、\texttt{max\_samples=0.25}、\texttt{n\_jobs=12}、\texttt{random\_state=42}。需注意，该配置仍在完整 \(1{,}157{,}039\) 条训练样本池上运行，只是每棵树有放回抽取其中 25\%（约 \(289{,}260\) 条）样本构造，以在保证完整样本池一致的前提下控制单次训练耗时与内存峰值。
 
 \subsubsection{LightGBM}
 \label{sec:lgbm-design}
 
-\todo{B 介绍 LightGBM 原理：梯度提升决策树、直方图算法、Leaf-wise 生长策略、类别特征处理等\cite{ke2017lightgbm, friedman2001gbm}；说明关键实现（\path{src/models.py}）、参数含义以及适用条件。}
+LightGBM 是基于梯度提升决策树（GBDT）框架的高效实现\cite{friedman2001gbm, ke2017lightgbm}。GBDT 以加性模型方式串行迭代构造回归树：
+\begin{equation}
+  \hat{f}^{(m)}(\bm{x}) = \hat{f}^{(m-1)}(\bm{x}) + \eta \cdot h_m(\bm{x}),
+  \label{eq:gbdt}
+\end{equation}
+其中 \(\eta \in (0,1]\) 为学习率（\texttt{learning\_rate}），第 \(m\) 棵树 \(h_m\) 在平方损失下拟合当前残差（负梯度）方向，并配合 \(L_1/L_2\) 叶权重正则（\texttt{reg\_alpha}、\texttt{reg\_lambda}）抑制过拟合。相比传统按层生长（Level-wise）的精确贪心分裂，LightGBM 引入直方图算法将连续特征离散化为有限分桶，大幅降低分裂点搜索复杂度与内存占用，同时采用带最大叶子数约束（\texttt{num\_leaves}）的按叶生长（Leaf-wise）策略，在同等分裂次数下往往能够获得更低的训练与验证误差，非常适合百万级表格回归任务；其主要注意事项是需合理控制 \texttt{num\_leaves}、\texttt{max\_depth}、\texttt{min\_child\_samples} 与迭代轮数以防过拟合。
+
+本组在 \path{src/models.py} 中统一封装 \texttt{LGBMRegressor}，默认开启 \texttt{objective="regression"}、\texttt{force\_col\_wise=True}、\texttt{deterministic=True}、\texttt{n\_jobs=12} 与 \texttt{random\_state=42}，且不在模型内部硬编码任何特定特征列名（如 \texttt{categorical\_feature}），确保成员 C 在 \path{src/ablation.py} 中移除任意特征组时均可直接调用。冻结的 LightGBM 基线采用常规参数组合：\texttt{n\_estimators=300}、\texttt{learning\_rate=0.1}、\texttt{num\_leaves=31}、\texttt{max\_depth=-1}、\texttt{min\_child\_samples=20}、\texttt{subsample=1.0}、\texttt{colsample\_bytree=1.0}、\texttt{reg\_alpha=0.0}、\texttt{reg\_lambda=0.0}。
 
 \subsubsection{超参数搜索方案}
 \label{sec:tuning-design}
 
-\todo{B 说明对 RandomForest 和 LightGBM 分别采用的超参数搜索方法（如 Grid Search / Random Search / 贝叶斯搜索），包括：}
+本组由 \path{src/tune.py} 对 RandomForest 与 LightGBM 分别开展确定性的\textbf{两阶段超参数搜索}（阶段 1 广泛探索 + 阶段 2 围绕 Top-2 的局部细化）。实验统一采用主随机种子 42，其中 RandomForest 与 LightGBM 的候选采样器分别使用种子 42 与 142，两类模型内部的 \texttt{random\_state} 均固定为 42；外层候选串行执行以避免与模型内部 12 线程并发产生资源争用，具体设计如下：
 \begin{itemize}
-  \item 搜索空间、候选值、搜索次数/轮数与随机种子；
-  \item 模型选择准则：统一以验证集 RMSE 最小为主，MAE、\(R^2\) 辅助参考；
-  \item 调参前后对比方式，训练耗时与预测耗时的计时口径；
-  \item 冻结基线配置 \path{results/tuning/baseline_config.json} 的生成方式，该配置将交给 C 用于消融实验。
+  \item \textbf{RandomForest 两阶段搜索（共 14 组候选）}：阶段 1 固定 \texttt{n\_estimators=80}，在合法搜索空间内随机采样 10 组不重复树结构配置（为防止高特征比例与大抽样比例叠加导致单轮超时，阶段 1 约束 \(\texttt{max\_features}\times\texttt{max\_samples}\le 0.42\)）；阶段 2 按显式配额围绕阶段 1 验证集 RMSE 排名前 2 的结构扩展树数至 \(\{160, 200\}\) 并微调 \texttt{max\_samples}、\texttt{min\_samples\_leaf} 与 \texttt{max\_depth}（共 4 组）。基线配置（第 0 轮）同步纳入最终排名池，保证调参结果不会劣于基线。
+  \item \textbf{LightGBM 两阶段搜索（共 24 组候选）}：阶段 1 随机采样 16 组不重复配置，阶段 2 交替围绕阶段 1 前 2 名配置在邻域内细化 8 组。搜索中施加两项参数联动约束：（1）\(\texttt{subsample}<1.0\) 必须搭配 \(\texttt{subsample\_freq}>0\)（否则行采样不生效）；（2）当 \(\texttt{max\_depth}>0\) 时强制满足 \(\texttt{num\_leaves}\le 2^{\texttt{max\_depth}}\)。每轮搜索上限为 3{,}000 棵树，启用验证集 RMSE 早停（\(\texttt{learning\_rate}\ge 0.05\) 时耐心值 50 轮，\(\texttt{learning\_rate}\le 0.03\) 时耐心值 100 轮），并分别记录最佳迭代轮次 \texttt{best\_iteration}、实际执行轮次 \texttt{actual\_iterations} 及是否触顶 \texttt{hit\_max\_iter}。
+  \item \textbf{早停后干净重训与选模准则}：所有模型统一调用 \path{src/metrics.py} 中的 \texttt{evaluate}，严格以验证集 RMSE 最小作为主选优准则，MAE 与 \(R^2\) 作为辅助参考。选出最优 LightGBM 配置后，提取固定整数 \texttt{n\_estimators = best\_iteration}，移除早停回调并在纯训练集上重新拟合一次，校验验证集 RMSE 差值不超过 \(10^{-3}\) 秒后记录干净的单次训练耗时与验证预测耗时（均采用 \texttt{time.perf\_counter()} 单独计时，不包含数据读取），同时累计所有搜索轮次（不含基线）的训练与预测耗时作为搜索总耗时。
+  \item \textbf{冻结基线快照与最终训练隔离}：\path{src/tune.py} 在完成 LightGBM 基线评估后立即将完整参数与验证元信息冻结写入 \path{results/tuning/baseline_config.json} 供成员 C 执行主消融，同一实验批次的后续搜索不再修改该基线快照。最终阶段 \path{src/train_final.py} 读取 \path{results/tuning/best_params.json}，\textbf{仅在训练集（1,157,039 条）上}重训最优模型（不合并验证集，保证第~\ref{sec:final-test} 节验证集与测试集的泛化对比基于同一模型实例），并通过 Parquet 列投影仅读取本地测试集的 \texttt{id} 与 24 列特征，使测试集标签全程不进入内存。
 \end{itemize}
 
 \begin{table}[H]
   \centering
-  \caption{超参数搜索空间与搜索配置}
+  \caption{RandomForest 与 LightGBM 超参数搜索空间与搜索配置}
   \label{tab:search-space}
-  \small
-  \begin{tabular}{llll}
+  \footnotesize
+  \begin{tabularx}{\textwidth}{l l >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
     \toprule
-    模型 & 超参数 & 搜索范围/候选集合 & 搜索策略 \\
+    模型 & 超参数 & 搜索范围 / 候选集合 & 搜索策略与约束 \\
     \midrule
-    RandomForest & \texttt{n\_estimators} & \todo{B} & \todo{B} \\
-                 & \texttt{max\_depth} & \todo{B} & \todo{B} \\
-                 & \texttt{min\_samples\_leaf} & \todo{B} & \todo{B} \\
-    LightGBM & \texttt{num\_leaves} & \todo{B} & \todo{B} \\
-             & \texttt{learning\_rate} & \todo{B} & \todo{B} \\
-             & \texttt{n\_estimators} & \todo{B} & \todo{B} \\
+    RandomForest & \texttt{n\_estimators} & \(\{80, 100, 160, 200\}\) & 阶段 1 固定 80；阶段 2 扩展至 160/200 \\
+                 & \texttt{max\_depth} & \(\{12, 16, 20, 24\}\) & 阶段 1 采样 10 组 + 阶段 2 Top-2 细化 4 组 \\
+                 & \texttt{min\_samples\_leaf} & \(\{5, 10, 20, 40\}\) & 阶段 1 约束 \(\texttt{max\_features}\times\texttt{max\_samples}\le 0.42\) \\
+                 & \texttt{max\_features} & \(\{0.4, 0.6, 0.8, 1.0\}\) & 全部试验均在 1{,}157{,}039 训练样本池上运行 \\
+                 & \texttt{max\_samples} & \(\{0.2, 0.3, 0.4, 0.5\}\) & 采样种子 42，模型种子 42，\texttt{n\_jobs=12}，串行评估 \\
+    \midrule
+    LightGBM & \texttt{num\_leaves} & \(\{31, 63, 127, 255\}\) & 阶段 1 广泛探索 16 组 + 阶段 2 局部细化 8 组（采样种子 142） \\
+             & \texttt{max\_depth} & \(\{-1, 8, 10, 12\}\) & 联动约束：\(\texttt{max\_depth}>0\) 时 \(\texttt{num\_leaves}\le 2^{\texttt{max\_depth}}\) \\
+             & \texttt{learning\_rate} & \(\{0.03, 0.05, 0.08, 0.1\}\) & 联动早停耐心：0.03 配 100 轮，其余配 50 轮 \\
+             & \texttt{min\_child\_samples} & \(\{20, 50, 100, 200\}\) & \texttt{n\_estimators} 上限 3{,}000，按验证集 RMSE 早停 \\
+             & \texttt{(subsample, freq)} & \(\{(1.0,0),(0.9,1),(0.8,1),(0.8,5)\}\) & 联动约束：\(\texttt{subsample}<1\) 必配 \(\texttt{subsample\_freq}>0\) \\
+             & \texttt{colsample\_bytree} & \(\{0.8, 0.9, 1.0\}\) & 列采样正则化 \\
+             & \texttt{reg\_alpha} / \texttt{reg\_lambda} & \(\{0, 0.1, 1.0\}\) / \(\{0, 1, 5, 10\}\) & \(L_1 / L_2\) 叶权重正则；最优配置无早停干净重训 \\
     \bottomrule
-  \end{tabular}
-  \tabnote{数据来源：\path{results/tuning/}；负责人：B。}
+  \end{tabularx}
+  \tabnote{数据来源：\path{src/tune.py}、\path{results/tuning/rf_tuning_log.csv}、\path{results/tuning/lgbm_tuning_log.csv}；负责人：B。}
 \end{table}
 
 \subsection{评价与消融设计}

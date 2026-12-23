@@ -17,7 +17,7 @@
     \midrule
     A & \todo{姓名/学号} & 数据与特征；\texttt{data\_prep.py}、\texttt{features.py} &
         问题与数据、预处理与特征工程、摘要/结论初稿 \\
-    B & \todo{姓名/学号} & 建模与调参；\texttt{models.py}、\texttt{tune.py}、\texttt{train\_final.py} &
+    B & 马振杰 / 20241401219 & 建模与调参；\texttt{models.py}、\texttt{tune.py}、\texttt{train\_final.py} &
         模型原理与实现、调参方案、模型对比与调参结果、模型分析 \\
     C & \todo{姓名/学号} & 评估与消融；\texttt{metrics.py}、\texttt{linear\_model.py}、\texttt{ablation.py}、\texttt{final\_test.py} &
         评价与消融设计、消融结果、最终测试结果与误差分析 \\
@@ -29,7 +29,7 @@
 \subsection{复现步骤}
 \label{sec:reproduction}
 
-项目使用 Conda 管理环境，依赖清单见根目录 \texttt{environment.yml}。通用复现流程如下：
+项目使用 Conda 管理环境，依赖清单见根目录 \texttt{environment.yml}。下文多行命令以 Bash 反斜杠（\texttt{\textbackslash}）续行展示；在 Windows PowerShell 中执行时请合并为单行或将续行符替换为反引号（\texttt{`}）。通用复现流程如下：
 
 \begin{enumerate}
   \item \textbf{创建并激活环境}：
@@ -48,7 +48,7 @@ python -m unittest discover -s tests -v
 数据准备脚本校验已有划分，随后特征脚本按编号合并并生成 v1。
 复现时可用 \path{results/eda/data_files.csv} 核对原始文件摘要。
 测试覆盖清洗边界、划分稳定性、特征与标签隔离，以及与评估模块的接口。
-  \item \textbf{训练线性基线与运行消融实验}（C）：
+  \item \textbf{训练 Ridge 线性基线与标准化消融}（C）：
 \begin{verbatim}
 python src/linear_model.py \
   --features artifacts/features_v1.parquet \
@@ -59,7 +59,21 @@ python src/ablation.py \
   --include-standardization \
   --output-dir results/ablation \
   --figure-dir reports/figures/evaluation
-
+\end{verbatim}
+注：若 \path{results/tuning/baseline_config.json} 已存在于工作目录，执行含 \texttt{--include-standardization} 的 \path{src/ablation.py} 会同时触发主消融；仅需单独重跑标准化消融时，可将 \texttt{--baseline-config} 指向不存在的占位路径以跳过主消融。
+  \item \textbf{树模型基线冻结、两阶段调参与绘图}（B）：
+\begin{verbatim}
+python src/tune.py
+\end{verbatim}
+该命令在固定 \texttt{train/validation} 划分上评估并立即冻结 LightGBM 基线快照
+（\path{results/tuning/baseline_config.json}，供 C 开展主消融），随后依次完成
+RandomForest（14 组）与 LightGBM（24 组）两阶段调参、最优 LightGBM 固定树数干净重训，
+并生成对比表、调参日志、特征重要性与 \path{reports/figures/modeling/} 下的 3 张图表。
+常用辅助参数：\texttt{--resume}（断点恢复）、\texttt{--plot-only}（依据已有 CSV 仅重绘图表）、
+\texttt{--mode quick}（自动隔离至临时目录的快速链路自测）；若仅用 \texttt{--only-baseline} 单独复核基线，
+建议通过 \texttt{--output-dir} 指定独立目录，避免清理既有正式调参汇总文件。
+  \item \textbf{主消融实验：特征组剔除与训练样本量学习曲线}（C，依赖 B 的 \path{src/models.py} 与 \path{baseline_config.json}）：
+\begin{verbatim}
 python src/ablation.py \
   --baseline-config results/tuning/baseline_config.json \
   --drop-groups all \
@@ -67,13 +81,19 @@ python src/ablation.py \
   --output-dir results/ablation \
   --figure-dir reports/figures/evaluation
 \end{verbatim}
-  \item \textbf{模型训练与调参}（B）：按 \path{src/README.md} 及 B 模块说明执行，生成冻结基线配置与最终测试集预测。
-  \item \textbf{最终测试评价与误差分析}（C）：
+  \item \textbf{训练最终模型并导出本地测试集预测}（B）：
+\begin{verbatim}
+python src/train_final.py
+\end{verbatim}
+读取 \path{results/tuning/best_params.json}，仅在训练集上重训最终模型，核验验证集 RMSE
+一致性后通过 Parquet 列投影导出 144{,}629 条本地测试集预测至
+\path{results/tuning/final_test_predictions.csv}（测试集标签全程不进入内存）。
+  \item \textbf{最终测试评价与误差分析}（C，本地测试集仅运行一次）：
 \begin{verbatim}
 python src/final_test.py \
   --features artifacts/features_v1.parquet \
   --predictions results/tuning/final_test_predictions.csv \
-  --model-name <最终模型名> \
+  --model-name lightgbm \
   --output-dir results/final_test \
   --figure-dir reports/figures/evaluation
 \end{verbatim}

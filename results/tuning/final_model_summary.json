@@ -1,0 +1,49 @@
+{
+  "model": "lightgbm",
+  "params": {
+    "objective": "regression",
+    "n_estimators": 2651,
+    "learning_rate": 0.03,
+    "num_leaves": 255,
+    "max_depth": -1,
+    "min_child_samples": 100,
+    "subsample": 1.0,
+    "subsample_freq": 0,
+    "colsample_bytree": 1.0,
+    "reg_alpha": 0.0,
+    "reg_lambda": 5.0,
+    "random_state": 42,
+    "n_jobs": 12,
+    "deterministic": true,
+    "force_col_wise": true,
+    "verbose": -1
+  },
+  "feature_version": "v1",
+  "run_mode": "full",
+  "random_state": 42,
+  "n_train": 1157039,
+  "n_val": 144629,
+  "n_test": 144629,
+  "n_features": 24,
+  "validation_metrics": {
+    "rmse": 269.4305368721592,
+    "mae": 165.98628637860446,
+    "r2": 0.8286536594474787,
+    "n": 144629
+  },
+  "train_time_sec": 196.9307489000057,
+  "val_predict_time_sec": 8.972449699998833,
+  "test_predict_time_sec": 10.747962699999334,
+  "test_prediction_stats": {
+    "min": -259.0562850712857,
+    "p05": 241.24724523041112,
+    "median": 678.2338106314137,
+    "mean": 838.6959548733346,
+    "p95": 1973.2218791019382,
+    "max": 5700.982828745112,
+    "std": 593.5440633998096,
+    "n_non_positive": 11
+  },
+  "output_predictions_file": "results/tuning/final_test_predictions.csv",
+  "timestamp_utc": "2026-12-23T14:06:48.961298+00:00"
+}
