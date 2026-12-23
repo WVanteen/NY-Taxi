@@ -1,0 +1,12 @@
+﻿field,dtype,missing,missing_rate,unique,minimum,maximum
+id,str,0,0.0,1458644,id0000001,id4000000
+vendor_id,int64,0,0.0,2,1,2
+pickup_datetime,datetime64[us],0,0.0,1380222,2016-01-01 00:00:17,2016-06-30 23:59:39
+dropoff_datetime,datetime64[us],0,0.0,1380377,2016-01-01 00:03:31,2016-07-01 23:02:03
+passenger_count,int64,0,0.0,10,0,9
+pickup_longitude,float64,0,0.0,23047,-121.93334197998047,-61.33552932739258
+pickup_latitude,float64,0,0.0,45245,34.35969543457031,51.88108444213867
+dropoff_longitude,float64,0,0.0,33821,-121.93330383300781,-61.33552932739258
+dropoff_latitude,float64,0,0.0,62519,32.1811408996582,43.92102813720703
+store_and_fwd_flag,str,0,0.0,2,N,Y
+trip_duration,int64,0,0.0,7417,1,3526282

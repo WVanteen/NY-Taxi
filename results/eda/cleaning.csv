@@ -1,0 +1,8 @@
+﻿rule,flagged,removed,remaining
+missing_required,0,0,1458644
+invalid_vendor,0,0,1458644
+duration_lt_30,4782,4782,1453862
+duration_gt_7200,2253,2253,1451609
+passengers_outside_1_6,65,26,1451583
+outside_study_area,892,805,1450778
+identical_endpoints,5897,4481,1446297

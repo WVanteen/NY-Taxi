@@ -1,0 +1,2 @@
+model,alpha,standardize,feature_version,n_train,n_val,n_features,rmse,mae,r2,n,train_time_sec,predict_time_sec,random_state
+ridge,1.0,True,v1,1157039,144629,24,354.933754614755,237.1807444086958,0.7026446155020818,144629,7.448048300051596,0.10655690002022311,42

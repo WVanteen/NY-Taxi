@@ -1,0 +1,18 @@
+{
+  "python": "3.11.15",
+  "versions": {
+    "numpy": "2.4.3",
+    "pandas": "3.1.1",
+    "matplotlib": "3.10.8",
+    "pyarrow": "27.0.0",
+    "scikit-learn": "1.9.1",
+    "scipy": "1.17.1"
+  },
+  "data_sha256": "fc8c777a4ab99a362d8b6b6f2038ff8a2c4625b9593248a47352d0d26fa99927",
+  "seed": 42,
+  "feature_version": "v1",
+  "duplicates": 0,
+  "duration_mismatch": 0,
+  "retained": 1446297,
+  "removed": 12347
+}

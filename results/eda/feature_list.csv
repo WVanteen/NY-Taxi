@@ -1,0 +1,25 @@
+﻿name,group,dtype,description,missing
+pickup_month,time,int8,上车月份,0
+pickup_weekday,time,int8,上车星期，周一为 0,0
+pickup_hour,time,int8,上车小时，0 至 23,0
+is_weekend,time,int8,周六或周日,0
+is_peak,time,int8,周一至周五 07:00 至 10:00 前或 16:00 至 19:00 前,0
+hour_sin,time,float64,一天内时刻的正弦，精确到秒,0
+hour_cos,time,float64,一天内时刻的余弦，精确到秒,0
+weekday_sin,time,float64,一周内星期的正弦,0
+weekday_cos,time,float64,一周内星期的余弦,0
+pickup_longitude,coord,float64,上车经度,0
+pickup_latitude,coord,float64,上车纬度,0
+dropoff_longitude,coord,float64,目的地经度,0
+dropoff_latitude,coord,float64,目的地纬度,0
+haversine_distance,distance,float64,起终点球面距离，km,0
+log_distance,distance,float64,球面距离（km）加一取自然对数,0
+manhattan_distance,distance,float64,沿经纬线折行的距离近似，km,0
+east_km,distance,float64,有符号东西位移，向东为正，km,0
+north_km,distance,float64,有符号南北位移，向北为正，km,0
+vendor_id,category,int8,供应商编号 1 或 2,0
+passenger_count,category,int8,乘客人数,0
+pickup_center_km,spatial,float64,"起点到固定参考点 (-73.985, 40.755) 的球面距离，km",0
+dropoff_center_km,spatial,float64,"终点到固定参考点 (-73.985, 40.755) 的球面距离，km",0
+peak_distance,interaction,float64,高峰指示量乘以球面距离，km,0
+weekend_distance,interaction,float64,周末指示量乘以球面距离，km,0
