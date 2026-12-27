@@ -66,28 +66,15 @@ python -m unittest discover -s tests -v
 | 原始全表和清洗后训练集时长、训练集时段与距离统计 | target_stats.csv、trips_weekday_hour.csv、duration_by_distance.csv |
 | 输入含义、类型与各集合输入分布 | feature_list.csv、feature_by_split.csv |
 
-图表位于 `reports/figures/eda/`，在 `reports/latex/` 下编译 `main.tex`。第 1、2 章、第 3.1 节和第 8 章的数据复现步骤已填写。摘要与结论需等 B、C 正式结果后统一定稿。仓库中原有的 main.pdf 是旧模板。代码包基于主分支 52482f2，合并共享章节时请保留其他成员的最新文字。
+## 小组报告与结果核查
 
-## 结论初稿的验证集复核
+报告入口为 [main.tex](reports/latex/main.tex)，在 `reports/latex/` 下编译。成员 A 的[摘要](reports/latex/sections/abstract.tex)和[第 7 章](reports/latex/sections/07_conclusion.tex)已汇总验证集结果。可直接查看[成员 A 报告 PDF](reports/成员A_数据与特征报告.pdf)或[结论初稿](reports/sections/07_结论初稿.md)。
 
-第 7 章可编辑文本见 `reports/sections/07_结论初稿.md`。以下代码在仓库根目录执行，使用成员 C 的 Ridge 实现复核初稿中的数值，输出至成员 A 的统计目录。均值只由训练样本计算，两个方法使用完全相同的验证样本。
+| 报告内容 | 核对依据 |
+|---|---|
+| 三种模型的验证误差和单次训练时间 | [模型对比](results/tuning/model_comparison.csv) |
+| 两阶段调参的收益 | [调参前后对比](results/tuning/tuning_before_after.csv) |
+| LightGBM 的分裂增益 | [特征重要性](results/tuning/feature_importance.csv) |
+| Ridge 标准化开关的影响 | [标准化消融](results/ablation/ablation_standardization.csv) |
 
-```python
-import numpy as np
-import pandas as pd
-from src.features import ART, EDA, load_features
-from src.linear_model import run_ridge
-from src.metrics import evaluate
-
-train, valid = [load_features(split=s) for s in ("train", "validation")]
-avg = train.trip_duration.mean()
-base = evaluate(valid.trip_duration, np.full(len(valid), avg))
-ridge = run_ridge(pd.concat([train, valid]), schema_path=ART / "feature_schema.json")
-rows = []
-for name, m in [("train_mean", base), ("ridge_alpha1_standardized", ridge)]:
-    rows.append(dict(model=name, split="validation", version="v1", seed=42,
-                     n_train=len(train), n_val=len(valid), train_mean_s=avg,
-                     rmse=m["rmse"], mae=m["mae"], r2=m["r2"],
-                     rmse_reduction_pct=100*(1-m["rmse"]/base["rmse"])))
-pd.DataFrame(rows).to_csv(EDA / "conclusion_validation.csv", index=False)
-```
+上述训练耗时取自同一张模型对比表，和累计搜索耗时、选定配置后的再次训练耗时分开统计。模型选择使用验证集 RMSE。正式定稿时，按成员 C 提交的特征组消融、学习曲线和本地测试评价更新摘要与第 7 章。
