@@ -1,0 +1,12 @@
+\contentsline {figure}{\numberline {1}{\ignorespaces 训练集时长分布。左图为秒数，右图为加一后的自然对数，虚线表示中位数。}}{2}{figure.caption.8}%
+\contentsline {figure}{\numberline {2}{\ignorespaces 训练集上车分布。左图为各星期与小时的行程数，右图为中心区域六边形计数，颜色使用对数刻度。}}{3}{figure.caption.9}%
+\contentsline {figure}{\numberline {3}{\ignorespaces 训练集按球面距离分组后的时长。深色点为中位数，竖线为第 25 至第 75 百分位。}}{5}{figure.caption.12}%
+\contentsline {figure}{\numberline {4}{\ignorespaces 不同算法在验证集上的预测误差与单次训练耗时权衡（\(n_{\mathrm {val}}=144{,}629\)）。(a) 验证集 RMSE、MAE 与 \(R^2\) 对比；(b) 单次训练耗时（对数坐标）与验证集 RMSE 的经验 Pareto 权衡，虚线箭头表示两类树模型由基线到调参后的性能演化。}}{13}{figure.caption.16}%
+\contentsline {figure}{\numberline {5}{\ignorespaces 两阶段超参数搜索验证集 RMSE 演化轨迹。(a) RandomForest 共 14 轮搜索（阶段 1 探索 10 轮 + 阶段 2 局部细化 4 轮）；(b) LightGBM 共 24 轮搜索（阶段 1 探索 16 轮 + 阶段 2 局部细化 8 轮）。两类模型均在阶段 2 局部细化中刷新全局最优。}}{15}{figure.caption.19}%
+\contentsline {figure}{\numberline {6}{\ignorespaces 最终最优 LightGBM 模型（\#22，2{,}651 棵树）特征 Gain 重要性分布。(a) 排名前 18 的单特征 Gain 占比；(b) 按 6 个特征组汇总的累计 Gain 贡献占比（两面板采用一致的特征组配色）。}}{17}{figure.caption.20}%
+\contentsline {figure}{\numberline {7}{\ignorespaces 移除各特征组后的验证集 RMSE 变化（\(\Delta \mathrm {RMSE}=\) 移除后 RMSE \(-\) 基线 RMSE，正值表示变差；LightGBM 冻结基线，\(n_{\mathrm {val}}=144{,}629\)）。}}{20}{figure.caption.22}%
+\contentsline {figure}{\numberline {8}{\ignorespaces 验证集 RMSE 随训练样本量比例的变化（\(n_{\mathrm {train}}=1{,}157{,}039\) 对应 100\%；虚线为全量训练基线 284.3018 秒）。}}{21}{figure.caption.24}%
+\contentsline {figure}{\numberline {9}{\ignorespaces Ridge（\(\alpha =1\)，特征版本 v1）启用与关闭 StandardScaler 的验证集指标对比（验证集 \(n=144{,}629\)）。}}{22}{figure.caption.26}%
+\contentsline {figure}{\numberline {10}{\ignorespaces 最终模型本地测试集预测值与真实值对比（\(n=144{,}629\)，红色虚线为 \(y=x\) 参考线；坐标轴单位为秒）。}}{24}{figure.caption.28}%
+\contentsline {figure}{\numberline {11}{\ignorespaces 最终模型本地测试集残差分布（残差 = 真实值 \(-\) 预测值，与 \texttt {final\_predictions.csv} 的 \texttt {residual} 列一致；红色虚线为 0）。}}{25}{figure.caption.29}%
+\contentsline {figure}{\numberline {12}{\ignorespaces 本地测试集分组 RMSE 对比（上：逐小时上车时段；左下：距离分箱；右下：乘客人数；\(n=144{,}629\)）。}}{27}{figure.caption.31}%

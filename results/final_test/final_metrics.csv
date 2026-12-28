@@ -1,0 +1,2 @@
+model,feature_version,eval_split,n,rmse,mae,r2
+lightgbm_tuned,v1,test,144629,272.0655080524272,167.0173629196092,0.826996941104599

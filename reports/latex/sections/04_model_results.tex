@@ -29,7 +29,6 @@
     数据版本与随机种子 & 特征版本 \texttt{v1}（24 列），\texttt{train=1,157,039}，\texttt{validation=144,629}，主种子 42 \\
     \bottomrule
   \end{tabularx}
-  \tabnote{数据来源：\path{results/tuning/env_info.json} 与 \texttt{environment.yml}；负责人：B。}
 \end{table}
 
 \subsection{算法对比结果}
@@ -55,13 +54,12 @@
     \bottomrule
   \end{tabular}%
   }
-  \tabnote{样本规模：\texttt{train=1,157,039}、\texttt{validation=144,629}，随机种子 42；所有指标均由 \path{src/metrics.py} 的 \texttt{evaluate} 计算；最优超参数见表~\ref{tab:best-params}；数据来源：\path{results/tuning/model_comparison.csv}、\path{results/linear/ridge_validation.csv}。}
 \end{table}
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=0.98\textwidth]{model_comparison.png}
-  \caption{不同算法在验证集上的预测误差与单次训练耗时权衡（\(n_{\mathrm{val}}=144{,}629\)）。(a) 验证集 RMSE、MAE 与 \(R^2\) 对比；(b) 单次训练耗时（对数坐标）与验证集 RMSE 的经验 Pareto 权衡，虚线箭头表示两类树模型由基线到调参后的性能演化。}
+  \caption{不同算法的验证集性能与训练耗时对比}
   \label{fig:model-comparison}
 \end{figure}
 
@@ -79,7 +77,7 @@
 \begin{itemize}
   \item \textbf{RandomForest 调参过程}：共完成 14 组有效搜索（阶段 1 广泛探索 10 组 + 阶段 2 局部细化 4 组），其中 11/14 组优于基线，累计搜索耗时 2{,}159.116 秒（约 36.0 分钟）。阶段 1 在第 \#5 轮（\texttt{max\_depth=20, min\_samples\_leaf=5, max\_features=1.0, max\_samples=0.3}）将 RMSE 从基线的 299.2527 秒降至 287.0387 秒；阶段 2 围绕前 2 名结构（\#5 与 \#6）扩展树数并提高单树抽样比例，在第 \#14 轮取得全局最优 RMSE 285.9567 秒，较基线降低 13.2961 秒（\(-4.44\%\)），MAE 同步降低 11.6276 秒。
   \item \textbf{LightGBM 调参过程}：共完成 24 组有效搜索（阶段 1 广泛探索 16 组 + 阶段 2 局部细化 8 组），全部 24 组均优于基线，累计搜索耗时 3{,}181.242 秒（约 53.0 分钟；两模型合计搜索约 89.0 分钟）。搜索中有 7/24 组（29.17\%）触及 3{,}000 轮早停上限，主要集中在叶子数较小（\texttt{num\_leaves=31}）或低学习率配小叶容量等收敛较慢的配置。阶段 1 最优出现在第 \#10 轮（269.8112 秒）；阶段 2 通过放开最大深度限制（\texttt{max\_depth=-1}）并保持 \texttt{num\_leaves=255}、\texttt{learning\_rate=0.03}、\texttt{min\_child\_samples=100}、\texttt{reg\_lambda=5.0}，在第 \#22 轮取得全局最优 RMSE \textbf{269.4305 秒}，较基线降低 14.9823 秒（\(-5.27\%\)），MAE 降低 14.5124 秒。该配置在早停耐心值 100 轮下于第 2{,}651 轮达到验证集最优（实际执行 2{,}751/3{,}000 轮，自然早停未触顶）。
-  \item \textbf{干净重训核验与基线冻结}：将 LightGBM 第 \#22 轮的最优参数固定为 \texttt{n\_estimators=2651} 并移除早停回调，在纯训练集上独立重训得到验证集 RMSE 269.4305 秒，与早停搜索结果差值为 \(0.000000\) 秒（单次训练耗时在 \path{src/tune.py} 中为 235.463 秒，在 \path{src/train_final.py} 独立复训中为 196.931 秒，验证预测耗时分别为 7.388 秒与 8.972 秒，验证集三项指标完全一致）。与此同时，LightGBM 300 棵树基线配置已冻结保存至 \path{results/tuning/baseline_config.json}，并经 \path{src/ablation.py} 工厂接口实测重建，验证集 RMSE 精确复现为 284.4128 秒（差值 \(0.000000\) 秒），可直接供第~\ref{sec:ablation-final} 章消融实验使用。
+  \item \textbf{干净重训核验与基线冻结}：将 LightGBM 第 \#22 轮的最优参数固定为 \texttt{n\_estimators=2651} 并移除早停回调，在纯训练集上独立重训得到验证集 RMSE 269.4305 秒，与早停搜索结果差值为 \(0.000000\) 秒（单次训练耗时在 \path{src/tune.py} 中为 235.463 秒，在 \path{src/train_final.py} 独立复训中为 196.931 秒，验证预测耗时分别为 7.388 秒与 8.972 秒，验证集三项指标完全一致）。与此同时，LightGBM 300 棵树基线配置已冻结保存至 \path{results/tuning/baseline_config.json}，并经 \path{src/ablation.py} 工厂接口重建得到验证集 RMSE 284.4128 秒，可供第~\ref{sec:ablation-final} 章消融实验使用。消融章节在同一配置下另行得到 284.3018 秒，两者相差 0.111 秒（约 0.04\%），可能来自特征产物重新生成后的细微数值差异或 LightGBM 多线程直方图构建的微小波动；第~\ref{sec:ablation-final} 章内部统一以同批基线 284.3018 秒作为消融参照。
 \end{itemize}
 
 \begin{table}[H]
@@ -100,7 +98,6 @@
     \bottomrule
   \end{tabular}%
   }
-  \tabnote{数据来源：\path{results/tuning/tuning_before_after.csv}、\path{results/tuning/best_params.json}；累计搜索耗时为全部搜索轮次训练与预测耗时之和，单次训练耗时为最终选定配置的纯训练集单次拟合耗时。}
 \end{table}
 
 \begin{table}[H]
@@ -118,13 +115,12 @@
     \bottomrule
   \end{tabular}%
   }
-  \tabnote{数据来源：\path{results/tuning/best_params.json}；完整配置快照见附录~\ref{app:configs}。}
 \end{table}
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=0.98\textwidth]{tuning_curve.png}
-  \caption{两阶段超参数搜索验证集 RMSE 演化轨迹。(a) RandomForest 共 14 轮搜索（阶段 1 探索 10 轮 + 阶段 2 局部细化 4 轮）；(b) LightGBM 共 24 轮搜索（阶段 1 探索 16 轮 + 阶段 2 局部细化 8 轮）。两类模型均在阶段 2 局部细化中刷新全局最优。}
+  \caption{两阶段超参数搜索验证集 RMSE 变化}
   \label{fig:tuning-curve}
 \end{figure}
 
@@ -147,7 +143,7 @@
 \begin{figure}[H]
   \centering
   \includegraphics[width=0.98\textwidth]{feature_importance.png}
-  \caption{最终最优 LightGBM 模型（\#22，2{,}651 棵树）特征 Gain 重要性分布。(a) 排名前 18 的单特征 Gain 占比；(b) 按 6 个特征组汇总的累计 Gain 贡献占比（两面板采用一致的特征组配色）。}
+  \caption{LightGBM 特征重要性分布}
   \label{fig:feature-importance}
 \end{figure}
 

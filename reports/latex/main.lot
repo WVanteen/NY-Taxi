@@ -1,0 +1,18 @@
+\contentsline {table}{\numberline {1}{\ignorespaces 课程数据文件的实际规模}}{1}{table.caption.5}%
+\contentsline {table}{\numberline {2}{\ignorespaces 原始有标签表的主要字段与取值}}{2}{table.caption.6}%
+\contentsline {table}{\numberline {3}{\ignorespaces 行程时长描述统计（秒）}}{2}{table.caption.7}%
+\contentsline {table}{\numberline {4}{\ignorespaces 按执行顺序统计的过滤结果}}{3}{table.caption.10}%
+\contentsline {table}{\numberline {5}{\ignorespaces 特征版本 v1 的完整分组与定义}}{4}{table.caption.11}%
+\contentsline {table}{\numberline {6}{\ignorespaces RandomForest 与 LightGBM 超参数搜索空间与搜索配置}}{9}{table.caption.13}%
+\contentsline {table}{\numberline {7}{\ignorespaces 建模与调参实验环境与软件版本}}{12}{table.caption.14}%
+\contentsline {table}{\numberline {8}{\ignorespaces 不同算法在验证集上的性能与耗时对比（特征版本 \texttt {v1}，24 列特征）}}{13}{table.caption.15}%
+\contentsline {table}{\numberline {9}{\ignorespaces RandomForest 与 LightGBM 调参前后对比（验证集，\(n_{\mathrm {val}}=144{,}629\)）}}{15}{table.caption.17}%
+\contentsline {table}{\numberline {10}{\ignorespaces RandomForest 与 LightGBM 最终最优超参数配置}}{15}{table.caption.18}%
+\contentsline {table}{\numberline {11}{\ignorespaces 特征组单因素消融结果（验证集，LightGBM 冻结基线，\(n_{\mathrm {val}}=144{,}629\)）}}{19}{table.caption.21}%
+\contentsline {table}{\numberline {12}{\ignorespaces 训练样本量学习曲线（验证集，LightGBM 冻结基线）}}{21}{table.caption.23}%
+\contentsline {table}{\numberline {13}{\ignorespaces Ridge 标准化开关单因素消融结果（验证集）}}{22}{table.caption.25}%
+\contentsline {table}{\numberline {14}{\ignorespaces 最终模型在验证集与本地测试集上的正式评价结果}}{23}{table.caption.27}%
+\contentsline {table}{\numberline {15}{\ignorespaces 本地测试集分维度误差统计（\(n=144{,}629\)）}}{26}{table.caption.30}%
+\contentsline {table}{\numberline {16}{\ignorespaces 本地测试集绝对误差最大的典型样本（前 5 条）}}{28}{table.caption.32}%
+\contentsline {table}{\numberline {17}{\ignorespaces 小组成员分工}}{31}{table.caption.33}%
+\contentsline {table}{\numberline {18}{\ignorespaces 主要结果文件与章节对应关系}}{33}{table.18}%

@@ -30,7 +30,6 @@
 \path{sample_submission.csv} & 625,134 & 2 & \texttt{id} 与 \texttt{trip\_duration} \\
 \bottomrule
 \end{tabular}
-\tabnote{由 \path{src/data_prep.py} 逐表核验，文件摘要见 \path{results/eda/data_files.csv}。}
 \end{table}
 
 \subsection{数据探索结果}
@@ -58,7 +57,6 @@
 行程时长 & 整数 & 7,417 个不同取值，仅作为回归目标 \\
 \bottomrule
 \end{tabularx}
-\tabnote{见 \path{results/eda/} 下的 \path{field_audit.csv}、\path{passengers.csv} 和 \path{run.json}。}
 \end{table}
 
 \subsubsection{行程时长的右尾}
@@ -81,13 +79,12 @@
 清洗后训练集 & 1,157,039 & 838.5 & 652.0 & 664 & 2,084 & 7,191 \\
 \bottomrule
 \end{tabular}
-\tabnote{见 \path{results/eda/target_stats.csv}。两行最小值分别为 1 秒和 30 秒。}
 \end{table}
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=\linewidth]{../figures/eda/eda_target_distribution.png}
-\caption{训练集时长分布。左图为秒数，右图为加一后的自然对数，虚线表示中位数。}
+\caption{训练集行程时长分布}
 \label{fig:target-dist}
 \end{figure}
 
@@ -100,6 +97,6 @@
 \begin{figure}[H]
 \centering
 \includegraphics[width=.97\linewidth]{../figures/eda/eda_time_coordinate.png}
-\caption{训练集上车分布。左图为各星期与小时的行程数，右图为中心区域六边形计数，颜色使用对数刻度。}
+\caption{训练集上车时间与空间分布}
 \label{fig:eda-time-space}
 \end{figure}

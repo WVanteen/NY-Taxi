@@ -28,7 +28,6 @@
 起点与终点坐标完全相同 & 5,897 & 4,481 & 1,446,297 \\
 \bottomrule
 \end{tabular}
-\tabnote{见 \path{results/eda/cleaning.csv}。同一记录可能命中多项规则，移除数只计一次。}
 \end{table}
 
 共排除 12,347 条记录，占原始样本的 0.85\%。
@@ -81,7 +80,6 @@
  & \texttt{weekend\_distance} & $d$ 与周末指示量的乘积 \\
 \bottomrule
 \end{tabularx}
-\tabnote{字段类型、分组和缺失计数见 \path{results/eda/feature_list.csv}。}
 \end{table}
 
 设起终点纬度为 $\phi_1,\phi_2$，纬度差与经度差分别为 $\Delta\phi,\Delta\lambda$，
@@ -97,7 +95,7 @@ d=2R\arcsin\sqrt{\sin^2(\Delta\phi/2)
 \begin{figure}[H]
 \centering
 \includegraphics[width=.95\linewidth]{../figures/eda/eda_feature_distribution.png}
-\caption{训练集按球面距离分组后的时长。深色点为中位数，竖线为第 25 至第 75 百分位。}
+\caption{不同距离分组的行程时长分布}
 \label{fig:feature-eda}
 \end{figure}
 
