@@ -211,6 +211,15 @@ def main(argv: list[str] | None = None) -> int:
     val_pred = estimator.predict(X_val)
     val_predict_time_sec = float(time.perf_counter() - t1)
     val_metrics = evaluate(y_val, val_pred)
+    # 仅在验证集上比较预测下界，测试集仍导出模型原始输出。
+    validation_clipping = [
+        {
+            "lower_bound_sec": lower,
+            "n_changed": int(np.count_nonzero(val_pred < lower)),
+            "rmse": evaluate(y_val, np.maximum(val_pred, lower))["rmse"],
+        }
+        for lower in (0, 30)
+    ]
     print(
         f"最终模型验证集核验：RMSE={val_metrics['rmse']:.4f}s，"
         f"MAE={val_metrics['mae']:.4f}s，R²={val_metrics['r2']:.5f}，"
@@ -286,6 +295,7 @@ def main(argv: list[str] | None = None) -> int:
         "n_test": int(len(pred_table)),
         "n_features": int(len(feature_cols)),
         "validation_metrics": {k: float(v) if k != "n" else int(v) for k, v in val_metrics.items()},
+        "validation_clipping": validation_clipping,
         "train_time_sec": train_time_sec,
         "val_predict_time_sec": val_predict_time_sec,
         "test_predict_time_sec": test_predict_time_sec,

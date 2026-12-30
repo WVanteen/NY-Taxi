@@ -31,6 +31,18 @@
     "r2": 0.8286536594474787,
     "n": 144629
   },
+  "validation_clipping": [
+    {
+      "lower_bound_sec": 0,
+      "n_changed": 3,
+      "rmse": 269.4298328534904
+    },
+    {
+      "lower_bound_sec": 30,
+      "n_changed": 7,
+      "rmse": 269.42923361825575
+    }
+  ],
   "train_time_sec": 196.9307489000057,
   "val_predict_time_sec": 8.972449699998833,
   "test_predict_time_sec": 10.747962699999334,

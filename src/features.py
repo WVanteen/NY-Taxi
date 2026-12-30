@@ -92,6 +92,28 @@ def load_features(path=ART / "features_v1.parquet", split=None):
     return pd.read_parquet(path, filters=filters)
 
 
+def duration_by_hour(train):
+    trips = train.loc[train.haversine_distance.between(3, 5, inclusive="left")]
+    hourly = trips.groupby(["pickup_hour", "is_weekend"])[TARGET].agg(n="size", median="median")
+    periods = trips.groupby(["is_weekend", "is_peak"])[TARGET].agg(n="size", median="median")
+    save_table(hourly.reset_index(), "duration_by_hour_3_5km")
+    save_table(periods.reset_index(), "duration_by_period_3_5km")
+
+    plt = plot_setup()
+    fig, ax = plt.subplots(figsize=(9, 3.7), layout="constrained")
+    medians = hourly["median"].unstack()
+    for start, end in [(7, 10), (16, 19)]:
+        ax.axvspan(start - .5, end - .5, color="#f8ead4", zorder=0)
+    ax.plot(medians[0], "o-", color="#245d92", lw=2.3, ms=5, label="Mon–Fri")
+    ax.plot(medians[1], "s--", color="#098579", lw=2, ms=4, label="Sat–Sun")
+    ax.set(xlim=(-.5, 23.5), xticks=range(24), xlabel="Pickup hour",
+           ylabel="Median duration (seconds)", ylim=(450, 1450))
+    ax.grid(axis="y", alpha=.2)
+    ax.legend(frameon=False, ncol=2, loc="upper left")
+    fig.savefig(FIG / "eda_duration_by_hour.png", dpi=300)
+    plt.close(fig)
+
+
 def distance_plot(train):
     edges = [0, 1, 2, 3, 5, 8, 12, 20, np.inf]
     bins = pd.cut(train.haversine_distance, edges, right=False)
@@ -104,8 +126,8 @@ def distance_plot(train):
     fig, ax = plt.subplots(figsize=(9, 3.2), layout="constrained")
     pos = np.arange(len(summary))
     ax.vlines(pos, summary.q25 / 60, summary.q75 / 60, color="#8ecfc5", lw=8,
-              label="Middle 50%")
-    ax.scatter(pos, summary["median"] / 60, color="#153b58", s=48, label="Median")
+              label="Middle 50%", zorder=2)
+    ax.scatter(pos, summary["median"] / 60, color="#153b58", s=48, label="Median", zorder=3)
     ax.set_xticks(pos, [f"{b.left:g}–{b.right:g}" if np.isfinite(b.right)
                         else f"{b.left:g}+" for b in summary.index])
     ax.set(xlabel="Great-circle distance (km)", ylabel="Duration (minutes)",
@@ -133,7 +155,10 @@ def main():
     stats = features.groupby(df.split).agg(["mean", "std", "min", "max", "count"])
     save_table(stats.T.unstack().rename_axis(index="feature").stack(
         level=0, future_stack=True).reset_index(), "feature_by_split")
-    distance_plot(table.loc[table.split == "train", ["haversine_distance", TARGET]])
+    train = table.loc[table.split == "train", ["haversine_distance", "pickup_hour",
+                                               "is_weekend", "is_peak", TARGET]]
+    distance_plot(train)
+    duration_by_hour(train)
     write_json(ART / "feature_groups.json", FEATURE_GROUPS)
     write_json(ART / "feature_schema.json", {"version": "v1", "features": schema})
     table.to_parquet(ART / "features_v1.parquet", index=False, compression="zstd")

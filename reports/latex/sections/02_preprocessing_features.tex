@@ -1,22 +1,26 @@
 \section{预处理与特征工程}
 \label{sec:preprocess}
 \owner{A}
+\begingroup
+\setlength{\intextsep}{6pt plus 1pt minus 1pt}
 
-\subsection{样本筛选与适用范围}
+\subsection{数据清洗与研究范围}
 \label{sec:cleaning}
-为研究纽约及周边地区的常规载客行程，我们在划分前按固定规则界定样本范围。
-时长限于 30 至 7,200 秒，乘客数限于 1 至 6 人。
-下限减少立即结束的计时记录，上限限制超长记录对平方误差的影响。
-两端经度均须在 $[-74.30,-73.65]$ 内，纬度均须在 $[40.45,40.95]$ 内。
-这一矩形是研究区域的近似边界，可能排除真实跨城行程。
-起终点坐标完全一致时，直线位移无法区分原地结束与绕行返回，因此也予以排除。
+
+针对第~\ref{sec:intro-eda} 节发现的异常记录，我们在划分前固定筛选规则，研究纽约及周边地区的常规载客行程。
+
+\textbf{时长与乘客数。}
+保留时长为 30 至 7,200 秒、乘客数为 1 至 6 人的行程，包含上下限。时长下限减少刚开始计费就结束的记录，上限限制超长行程对平方误差的影响。乘客数范围覆盖常见的载客规模。
+
+\textbf{空间筛选。}
+起终点经度须在 \([-74.30^\circ,-73.65^\circ]\) 内，纬度须在 \([40.45^\circ,40.95^\circ]\) 内。矩形边界排除了远离研究区的记录，也会漏掉部分真实跨城订单。两端坐标完全重合时，无法区分原地结束计费与绕行返回，因此予以剔除。
 
 \begin{table}[H]
 \centering
-\caption{按执行顺序统计的过滤结果}
+\caption{各项清洗规则的命中数与按顺序移除的记录数}
 \label{tab:cleaning}
 \small
-\begin{tabular}{lrrr}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
 \toprule
 规则 & 原始命中数 & 本步移除数 & 剩余样本数 \\
 \midrule
@@ -27,92 +31,123 @@
 至少一端超出研究区域 & 892 & 805 & 1,450,778 \\
 起点与终点坐标完全相同 & 5,897 & 4,481 & 1,446,297 \\
 \bottomrule
-\end{tabular}
+\end{tabular*}
 \end{table}
 
-共排除 12,347 条记录，占原始样本的 0.85\%。
-按真实时长筛选会改变评价对象。出发时无法预知行程是否落在这一时长区间内，
-因此本报告的误差仅适用于上述条件下的样本，不能外推为全部线上订单的误差。
+表~\ref{tab:cleaning} 中每条记录只移除一次。乘客数异常的 65 条行程中，39 条已因时长异常而移除，本步再移除 26 条。最终保留 1,446,297 条行程，占原始样本的 99.15\%。
 
 \subsection{固定数据划分}
 \label{sec:split}
-按字符串编号升序排列保留记录，再用 NumPy 的 \texttt{default\_rng(42)}
-随机排列行号。前 144,629 条划入本地测试集，随后 144,629 条划入验证集，
-其余 1,157,039 条作为训练集，比例约为 $8:1:1$。
-排序使划分不受源文件行顺序影响。编号和集合的对应关系保存于
-\path{artifacts/split.parquet}。该设计评估同期新行程的预测表现，无法检验跨月外推能力。
 
-\subsection{特征设计与数据字典}
-\label{sec:features}
-特征矩阵包含 24 个数值输入，其中 6 个为原始字段，18 个由上车时间或起终点坐标推导。
-选择这些变换，是为了让线性模型也能利用时间周期、空间位移和时段差异。
-所有角度计算均先转换为弧度，距离单位为千米。
+对清洗后的 1,446,297 条行程按约 $8:1:1$ 的比例进行随机划分，随机种子设为 42，所有模型及消融实验共用这一划分（表~\ref{tab:split}）。
 
 \begin{table}[H]
 \centering
-\caption{特征版本 v1 的完整分组与定义}
+\caption{清洗后数据集的划分与实验用途}
+\label{tab:split}
+\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrl@{}}
+\toprule
+样本集合 & 行程数 & 近似占比 & 实验用途 \\
+\midrule
+训练集 & 1,157,039 & 80\% & 拟合预处理参数与模型，开展特征探索 \\
+验证集 & 144,629 & 10\% & 比较算法、选择超参数、评价消融结果 \\
+本地测试集 & 144,629 & 10\% & 最终模型确定后评价泛化性能 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+三个集合的平均球面距离为 3.441--3.454 千米，高峰行程占比为 22.21\%--22.33\%，样本构成较为接近。该划分主要考察模型对同期新行程的预测能力，检验跨月外推则需按时间先后划分。
+
+\clearpage
+\subsection{时间特征与周期编码}
+\label{sec:time-features}
+
+图~\ref{fig:eda-hour-duration} 中，周一至周五的行程时长在早高峰结束后仍有上升。我们保留月份、星期和小时，并按第~\ref{sec:intro-time-space} 节的时段定义构造高峰与周末标记。周末指周六和周日。
+
+23 时与次日 0 时只隔 1 小时，整数编码却相差 23。为保留午夜前后以及周日与周一的邻近关系，将周期位置 \(t\) 映射到单位圆上
+\[
+  \bm{c}(t;T)=
+  \left(\sin\frac{2\pi t}{T},\ \cos\frac{2\pi t}{T}\right).
+\]
+日内编码以午夜以来的秒数为 \(t\)，周期 \(T=86{,}400\) 秒，保留分钟和秒的信息。周内编码以星期编号为 \(t\)，周一为 0、周日为 6，周期 \(T=7\) 天。两对正弦、余弦特征让线性模型也能表示随时间周期起伏的趋势。
+
+\subsection{空间位置与距离特征}
+\label{sec:spatial-features}
+
+设起终点纬度为 \(\phi_1,\phi_2\)，经度为 \(\lambda_1,\lambda_2\)，均换算为弧度。记 \(\Delta\phi=\phi_2-\phi_1\)、\(\Delta\lambda=\lambda_2-\lambda_1\)。取地球半径 \(R=6{,}371.0088\) 千米，按 Haversine 公式计算球面距离 \(d\)
+\[
+ d=2R\arcsin\sqrt{\sin^2\!\frac{\Delta\phi}{2}
+       +\cos\phi_1\cos\phi_2\sin^2\!\frac{\Delta\lambda}{2}} .
+\]
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.91\linewidth]{../figures/eda/eda_feature_distribution.png}
+\caption{训练集各球面距离区间的行程时长（分钟）。圆点表示中位数，竖线表示四分位距范围。}
+\label{fig:feature-eda}
+\end{figure}
+
+图~\ref{fig:feature-eda} 中，不足 1 千米和至少 20 千米两组的时长中位数分别为 270 秒（4.5 分钟）和 2,731 秒（约 45.5 分钟）。在 \([3,5)\) 千米组内，时长中位数为 950 秒（约 15.8 分钟），中间一半的行程用时介于 734 至 1,234 秒之间。我们同时保留 \(d\) 和 \(\ln(1+d)\)，使线性模型可以拟合随距离变化的时长增幅。
+
+球面距离相同的行程，方向与位置也可能不同。用 \(E=R\Delta\lambda\cos((\phi_1+\phi_2)/2)\) 和 \(N=R\Delta\phi\) 近似东西、南北位移，向东和向北为正。以 \(|E|+|N|\) 表示沿经纬方向折行的曼哈顿距离。它忽略了道路走向、桥梁和绕行限制，不能直接代表实际行驶里程。
+
+保留两端经纬度，并计算两端到参考点（经度 \(-73.985^\circ\)、纬度 \(40.755^\circ\)）的球面距离，以区分距离相近但出发或到达区域不同的行程。
+
+\clearpage
+\subsection{订单类别、交互特征与特征汇总}
+\label{sec:features}
+
+\textbf{订单类别。}
+供应商编号取 1 或 2，在线性模型中对应固定偏移；乘客数按整数输入，线性模型赋予均匀斜率，树模型可按人数分段。
+
+\textbf{时段与距离的交互。}
+图~\ref{fig:eda-hour-duration} 显示，相近距离下的行程用时随出发时段变化。为允许时段差异随距离 \(d\) 改变，将距离分别乘以高峰和周末指示量，即 \(x_{\mathrm{peak}}=d\,I_{\mathrm{peak}}\)、\(x_{\mathrm{weekend}}=d\,I_{\mathrm{weekend}}\)。
+以 4 千米行程为例，周一早上 8 时两个乘积项为 \((4,0)\)，周六同一时刻为 \((0,4)\)，周一中午则为 \((0,0)\)。这使 Ridge 回归可分别调整高峰与周末的距离斜率；树模型能通过分裂学习交互，显式乘积项的额外收益由消融检验。
+
+\textbf{特征汇总。}
+原始输入为上车时间、两端经纬度、供应商编号和乘客数。保留 6 列原始数值，另构造 18 列派生特征，共 24 列，按表~\ref{tab:feature-list} 分组。
+
+\begin{table}[H]
+\centering
+\caption{特征版本 v1 的输入字段与分组（括号内为列数）}
 \label{tab:feature-list}
 \footnotesize
-\begin{tabularx}{\linewidth}{l l X}
+\renewcommand{\arraystretch}{0.96}
+\begin{tabularx}{\linewidth}{@{}l l >{\raggedright\arraybackslash}X@{}}
 \toprule
-组别 & 字段 & 定义 \\
+特征组 & 字段名 & 定义与单位 \\
 \midrule
-时间 & \texttt{pickup\_month} & 上车月份 \\
- & \texttt{pickup\_weekday} & 周一为 0，周日为 6 \\
- & \texttt{pickup\_hour} & 上车小时，取值 0 至 23 \\
- & \texttt{is\_weekend} & 周六、周日为 1 \\
- & \texttt{is\_peak} & 周一至周五 7 点至 10 点前、16 点至 19 点前为 1 \\
- & \texttt{hour\_sin}, \texttt{hour\_cos} & 当日已过秒数除以 86,400，乘 $2\pi$ 后取正弦、余弦 \\
- & \texttt{weekday\_sin}, \texttt{weekday\_cos} & 星期编号除以 7，乘 $2\pi$ 后取正弦、余弦 \\
-\midrule
-坐标 & \texttt{pickup\_longitude}, \texttt{pickup\_latitude} & 起点经度、纬度 \\
- & \texttt{dropoff\_longitude}, \texttt{dropoff\_latitude} & 目的地经度、纬度 \\
-\midrule
-距离 & \texttt{haversine\_distance} & 起终点的球面距离 $d$ \\
- & \texttt{log\_distance} & $\ln(1+d)$，压缩长距离取值 \\
- & \texttt{east\_km}, \texttt{north\_km} & 东西、南北位移，向东和向北取正 \\
- & \texttt{manhattan\_distance} & 两个方向位移的绝对值之和 \\
-\midrule
-订单 & \texttt{vendor\_id}, \texttt{passenger\_count} & 供应商编号、乘客数 \\
-空间 & \texttt{pickup\_center\_km} & 起点到固定参考点的球面距离 \\
- & \texttt{dropoff\_center\_km} & 目的地到同一参考点的球面距离 \\
-交互 & \texttt{peak\_distance} & $d$ 与高峰指示量的乘积 \\
- & \texttt{weekend\_distance} & $d$ 与周末指示量的乘积 \\
+时间（9） & \texttt{pickup\_month} & 上车月份，1 至 6 \\
+ & \texttt{pickup\_weekday} & 星期编号，0 至 6 \\
+ & \texttt{pickup\_hour} & 上车小时，0 至 23 \\
+ & \texttt{is\_weekend}, \texttt{is\_peak} & 周末、高峰指示量，取值 0 或 1 \\
+ & \texttt{hour\_sin}, \texttt{hour\_cos} & 日内周期编码，精确到秒 \\
+ & \texttt{weekday\_sin}, \texttt{weekday\_cos} & 周内周期编码 \\
+\addlinespace[3pt]
+坐标（4） & \texttt{pickup\_longitude}, \texttt{pickup\_latitude} & 起点经度、纬度（度） \\
+ & \texttt{dropoff\_longitude}, \texttt{dropoff\_latitude} & 目的地经度、纬度（度） \\
+\addlinespace[3pt]
+距离（5） & \texttt{haversine\_distance} & 起终点球面距离 \(d\)（千米） \\
+ & \texttt{log\_distance} & \(\ln(1+d)\)，\(d\) 以千米计 \\
+ & \texttt{east\_km}, \texttt{north\_km} & 有符号位移 \(E,N\)（千米） \\
+ & \texttt{manhattan\_distance} & \(|E|+|N|\)（千米） \\
+\addlinespace[3pt]
+订单类别（2） & \texttt{vendor\_id}, \texttt{passenger\_count} & 供应商编号、乘客数（人） \\
+\addlinespace[3pt]
+空间（2） & \texttt{pickup\_center\_km} & 起点到参考点的距离（千米） \\
+ & \texttt{dropoff\_center\_km} & 目的地到参考点的距离（千米） \\
+\addlinespace[3pt]
+交互（2） & \texttt{peak\_distance} & \(d\,I_{\mathrm{peak}}\)（千米） \\
+ & \texttt{weekend\_distance} & \(d\,I_{\mathrm{weekend}}\)（千米） \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-设起终点纬度为 $\phi_1,\phi_2$，纬度差与经度差分别为 $\Delta\phi,\Delta\lambda$，
-地球半径近似取 $R=6371.0088$ 千米。球面距离按下式计算：
-\[
-d=2R\arcsin\sqrt{\sin^2(\Delta\phi/2)
- +\cos\phi_1\cos\phi_2\sin^2(\Delta\lambda/2)} .
-\]
-东西位移近似为 $R\Delta\lambda\cos((\phi_1+\phi_2)/2)$，南北位移为 $R\Delta\phi$。
-固定参考点取经度 $-73.985^\circ$、纬度 $40.755^\circ$，
-用于区分相似距离下出发区域与目的区域的差别。上述几何量均无法直接表示路网里程。
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=.95\linewidth]{../figures/eda/eda_feature_distribution.png}
-\caption{不同距离分组的行程时长分布}
-\label{fig:feature-eda}
-\end{figure}
-
-图~\ref{fig:feature-eda} 中，不足 1 千米的行程时长中位数为 270 秒，
-3 至不足 5 千米时为 950 秒，20 千米及以上达到 2,731 秒。
-在 3 至不足 5 千米组内，中间一半的行程仍横跨 734 至 1,234 秒。
-距离解释了部分时长差异，同一距离区间内仍有明显波动。
-各区间样本数及四分位数见 \path{results/eda/duration_by_distance.csv}。
-
-\subsection{防止信息泄漏与一致性核验}
+\subsection{信息泄漏控制}
 \label{sec:leakage}
-构造函数仅读取上车时间、两端经纬度、供应商和乘客数。
-编号与划分用于对齐，行程时长仅作为标签，禁止使用下车时间、实际平均速度和缓存转发标志。
-各项变换按行完成，无需拟合全局统计量。模型若需要填补、标准化或编码，
-仅在训练集上拟合，随后原样应用至验证集与测试集。
 
-三份数据的全部输入均为有限数值。按训练、验证、本地测试的顺序，
-平均球面距离分别为 3.441、3.454 和 3.448 千米，平均乘客数分别为
-1.664、1.669 和 1.662。该检查只核验输入分布和文件完整性，
-未据此调整模型或使用本地测试标签评分。逐列统计见 \path{results/eda/feature_by_split.csv}。
+模型仅使用出发时能够获得的信息。下车时间与实际平均速度直接或间接包含真实行程时长，因此不作为输入；缓存转发标志（\texttt{store\_and\_fwd\_flag}）在出发时未必可知，同样予以排除。目的地坐标采用第~\ref{sec:intro-task} 节所述的近似方式。
+
+时间、距离和交互特征均由单条行程直接计算，参考点与周期长度预先固定。中位数填补与标准化所需的统计量仅在训练集上估计，再应用于验证集和本地测试集。由于第~\ref{sec:cleaning} 节按真实行程时长筛选了历史记录，后文的误差估计适用于筛选范围内的常规行程。
+\endgroup

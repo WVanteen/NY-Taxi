@@ -166,6 +166,7 @@ def main():
     joined = clean_df.merge(split, on="id", validate="one_to_one")
     train = joined.loc[joined.split == "train"]
     save_table(pd.DataFrame([target_stats(df[TARGET], "raw_before_split"),
+                             target_stats(clean_df[TARGET], "clean_all"),
                              target_stats(train[TARGET], "clean_train")]), "target_stats")
     save_table(split.split.value_counts().rename_axis("split").reset_index(name="n"),
                "split_counts")
