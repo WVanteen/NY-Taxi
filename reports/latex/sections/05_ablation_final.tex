@@ -6,19 +6,11 @@
 \subsection{消融实验设置}
 \label{sec:ablation-setup}
 
-消融实验严格按照第~\ref{sec:ablation-protocol} 节的单因素设计执行。基线模型采用冻结的 LightGBM 基线配置 \path{results/tuning/baseline_config.json}，数据使用固定版本 \texttt{v1}，训练集与验证集与第~\ref{sec:model-results} 章完全一致，本地测试集全程不参与。每次实验只改变一个因素：移除一个特征组、改变训练样本量比例，或切换 Ridge 的标准化开关；随机种子固定为 42，并记录每组实验的训练耗时与完整配置快照。
+本节采用单因素对照实验设计：在固定特征版本 \texttt{v1}、固定训练/验证划分（\(n_{\mathrm{train}}=1{,}157{,}039\)、\(n_{\mathrm{val}}=144{,}629\)）且本地测试集全程不参与的条件下，分别考察三类因素对模型性能的影响——逐一移除六组特征中的一组、改变训练样本量比例，以及切换 Ridge 的标准化开关。除被考察因素外，其余实验条件保持不变；随机种子固定为 42，所有指标统一调用 \texttt{evaluate} 在验证集上计算，并记录每组实验的训练耗时与配置。
 
-本次正式消融在 Windows 10（22 逻辑线程、31.52 GB 内存）上使用 Conda 环境 \texttt{ny-taxi} 完成，核心版本为 Python 3.11.17、NumPy 2.2.6、pandas 2.3.3、scikit-learn 1.7.2、LightGBM 4.6.0、PyArrow 21.0.0 与 Matplotlib 3.10.6。数据为特征版本 \texttt{v1}（24 列数值特征，共 6 个特征组），固定划分 \(n_{\mathrm{train}}=1{,}157{,}039\)、\(n_{\mathrm{val}}=144{,}629\)、\(n_{\mathrm{test}}=144{,}629\)。冻结的 LightGBM 基线配置为 \texttt{objective="regression"}\allowbreak、\texttt{n\_estimators=300}\allowbreak、\texttt{learning\_rate=0.1}\allowbreak、\texttt{num\_leaves=31}\allowbreak、\texttt{max\_depth=-1}\allowbreak、\texttt{min\_child\_samples=20}\allowbreak、\texttt{subsample=1.0}\allowbreak、\texttt{colsample\_bytree=1.0}\allowbreak、\texttt{reg\_alpha=0.0}\allowbreak、\texttt{reg\_lambda=0.0}\allowbreak、\texttt{deterministic=True}\allowbreak、\texttt{force\_col\_wise=True}\allowbreak、\texttt{n\_jobs=12}。特征组剔除与学习曲线在项目根目录通过以下命令一次运行生成：
+树模型消融采用冻结的 LightGBM 基线配置：回归目标、300 棵树、学习率 0.1、31 个叶节点、最小叶节点样本数 20、子采样与列采样比例均为 1.0、L1/L2 正则化系数为 0，随机种子固定为 42。Ridge 消融则以 \(\alpha=1\)、启用标准化且其余预处理流程不变的结果为基线，仅比较是否使用 \texttt{StandardScaler}。
 
-\begin{verbatim}
-python src/ablation.py \
-  --baseline-config results/tuning/baseline_config.json \
-  --drop-groups all --learning-curve 0.25,0.5 \
-  --output-dir results/ablation \
-  --figure-dir reports/figures/evaluation
-\end{verbatim}
-
-消融实验同批运行得到的全特征基线验证集指标为 RMSE 284.3018 秒、MAE 180.4616 秒、\(R^2=0.809217\)，与调参阶段记录的同配置基线快照（RMSE 284.4128 秒）相差 0.111 秒（约 0.04\%），可能来自特征产物重新生成后的细微数值差异或 LightGBM 多线程直方图构建的微小波动。为保持单因素对照的内部一致性，本节所有特征组消融与学习曲线的 \(\Delta\mathrm{RMSE}\) 均以本批实验的基线 284.3018 秒为统一参照；各组数据与完整配置字段记录于 \path{results/ablation/ablation.csv} 与 \path{results/ablation/ablation_config.json}。
+需要说明的是，本批实验的全特征基线验证集结果为 RMSE 284.3018 秒、MAE 180.4616 秒、\(R^2=0.809217\)，与调参阶段记录的同配置基线快照（RMSE 284.4128 秒）相差 0.111 秒（约 0.04\%），可能源于特征产物重新生成后的细微数值差异或 LightGBM 多线程直方图构建的波动。为保证单因素对照的内部一致性，本节特征组消融与学习曲线的 \(\Delta\mathrm{RMSE}\) 均以本批基线 284.3018 秒为统一参照。
 
 \subsection{特征组消融结果}
 \label{sec:feature-ablation}
@@ -160,7 +152,7 @@ python src/final_test.py \
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.8\textwidth]{pred_vs_true.png}
+  \includegraphics[width=0.7\textwidth]{pred_vs_true.png}
   \caption{测试集预测值与真实值对比}
   \label{fig:pred-vs-true}
 \end{figure}

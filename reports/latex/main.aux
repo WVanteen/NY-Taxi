@@ -3,178 +3,261 @@
 \providecommand*\HyPL@Entry[1]{}
 \HyPL@Entry{0<</S/D>>}
 \HyPL@Entry{1<</S/R>>}
+\def\@LN@column{1}
 \@writefile{toc}{\contentsline {section}{摘要}{I}{section*.1}\protected@file@percent }
+\def\@LN@column{1}
+\def\@LN@column{1}
 \citation{kaggle}
 \HyPL@Entry{4<</S/D>>}
+\def\@LN@column{1}
 \@writefile{toc}{\contentsline {section}{\numberline {1}问题与数据}{1}{section.1}\protected@file@percent }
 \newlabel{sec:intro}{{1}{1}{问题与数据}{section.1}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {1.1}问题背景与任务定义}{1}{subsection.1.1}\protected@file@percent }
-\newlabel{sec:intro-task}{{1.1}{1}{问题背景与任务定义}{subsection.1.1}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {1.2}数据来源与字段核验}{1}{subsection.1.2}\protected@file@percent }
-\newlabel{sec:intro-dataset}{{1.2}{1}{数据来源与字段核验}{subsection.1.2}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces 课程数据文件的实际规模}}{1}{table.caption.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.1}研究背景与任务定义}{1}{subsection.1.1}\protected@file@percent }
+\newlabel{sec:intro-task}{{1.1}{1}{研究背景与任务定义}{subsection.1.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.2}数据来源与字段说明}{1}{subsection.1.2}\protected@file@percent }
+\newlabel{sec:intro-dataset}{{1.2}{1}{数据来源与字段说明}{subsection.1.2}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces 课程数据文件的规模与用途}}{1}{table.caption.3}\protected@file@percent }
 \providecommand*\caption@xref[2]{\@setref\relax\@undefined{#1}}
-\newlabel{tab:data-files}{{1}{1}{课程数据文件的实际规模}{table.caption.3}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {1.3}数据探索结果}{1}{subsection.1.3}\protected@file@percent }
-\newlabel{sec:intro-eda}{{1.3}{1}{数据探索结果}{subsection.1.3}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces 原始有标签表的主要字段与取值}}{1}{table.caption.4}\protected@file@percent }
-\newlabel{tab:field-audit}{{2}{1}{原始有标签表的主要字段与取值}{table.caption.4}{}}
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {1.3.1}行程时长的右尾}{2}{subsubsection.1.3.1}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces 行程时长描述统计（秒）}}{2}{table.caption.5}\protected@file@percent }
-\newlabel{tab:target-stats}{{3}{2}{行程时长描述统计（秒）}{table.caption.5}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces 训练集行程时长分布}}{2}{figure.caption.6}\protected@file@percent }
-\newlabel{fig:target-dist}{{1}{2}{训练集行程时长分布}{figure.caption.6}{}}
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {1.3.2}出发时刻与地点}{2}{subsubsection.1.3.2}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces 训练集上车时间与空间分布}}{2}{figure.caption.7}\protected@file@percent }
-\newlabel{fig:eda-time-space}{{2}{2}{训练集上车时间与空间分布}{figure.caption.7}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {2}预处理与特征工程}{3}{section.2}\protected@file@percent }
-\newlabel{sec:preprocess}{{2}{3}{预处理与特征工程}{section.2}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {2.1}样本筛选与适用范围}{3}{subsection.2.1}\protected@file@percent }
-\newlabel{sec:cleaning}{{2.1}{3}{样本筛选与适用范围}{subsection.2.1}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces 按执行顺序统计的过滤结果}}{3}{table.caption.8}\protected@file@percent }
-\newlabel{tab:cleaning}{{4}{3}{按执行顺序统计的过滤结果}{table.caption.8}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {2.2}固定数据划分}{3}{subsection.2.2}\protected@file@percent }
-\newlabel{sec:split}{{2.2}{3}{固定数据划分}{subsection.2.2}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {2.3}特征设计与数据字典}{3}{subsection.2.3}\protected@file@percent }
-\newlabel{sec:features}{{2.3}{3}{特征设计与数据字典}{subsection.2.3}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {5}{\ignorespaces 特征版本 v1 的完整分组与定义}}{4}{table.caption.9}\protected@file@percent }
-\newlabel{tab:feature-list}{{5}{4}{特征版本 v1 的完整分组与定义}{table.caption.9}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces 不同距离分组的行程时长分布}}{5}{figure.caption.10}\protected@file@percent }
-\newlabel{fig:feature-eda}{{3}{5}{不同距离分组的行程时长分布}{figure.caption.10}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {2.4}防止信息泄漏与一致性核验}{5}{subsection.2.4}\protected@file@percent }
-\newlabel{sec:leakage}{{2.4}{5}{防止信息泄漏与一致性核验}{subsection.2.4}{}}
+\newlabel{tab:data-files}{{1}{1}{课程数据文件的规模与用途}{table.caption.3}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces 有标签行程的字段类型与建模用途}}{1}{table.caption.4}\protected@file@percent }
+\newlabel{tab:field-audit}{{2}{1}{有标签行程的字段类型与建模用途}{table.caption.4}{}}
+\def\@LN@column{1}
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.3}数据质量与行程时长分布}{2}{subsection.1.3}\protected@file@percent }
+\newlabel{sec:intro-eda}{{1.3}{2}{数据质量与行程时长分布}{subsection.1.3}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces 清洗前后及训练子集的行程时长统计（秒）}}{2}{table.caption.5}\protected@file@percent }
+\newlabel{tab:target-stats}{{3}{2}{清洗前后及训练子集的行程时长统计（秒）}{table.caption.5}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces 训练集行程时长的原始分布（左）与 \(\ln (1+y)\) 变换后的分布（右）}}{2}{figure.caption.6}\protected@file@percent }
+\newlabel{fig:target-dist}{{1}{2}{训练集行程时长的原始分布（左）与 \(\ln (1+y)\) 变换后的分布（右）}{figure.caption.6}{}}
+\def\@LN@column{1}
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.4}出发时段、空间分布与行程时长}{3}{subsection.1.4}\protected@file@percent }
+\newlabel{sec:intro-time-space}{{1.4}{3}{出发时段、空间分布与行程时长}{subsection.1.4}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces 训练集各星期与小时的上车次数（左）及核心区域上车点密度（右）}}{3}{figure.caption.7}\protected@file@percent }
+\newlabel{fig:eda-time-space}{{2}{3}{训练集各星期与小时的上车次数（左）及核心区域上车点密度（右）}{figure.caption.7}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces 球面距离在 \([3,5)\) 千米的行程时长中位数。阴影表示周一至周五的高峰时段（7--9 时、16--18 时）。}}{3}{figure.caption.8}\protected@file@percent }
+\newlabel{fig:eda-hour-duration}{{3}{3}{球面距离在 \([3,5)\) 千米的行程时长中位数。阴影表示周一至周五的高峰时段（7--9 时、16--18 时）。}{figure.caption.8}{}}
+\def\@LN@column{1}
+\@writefile{toc}{\contentsline {section}{\numberline {2}预处理与特征工程}{4}{section.2}\protected@file@percent }
+\newlabel{sec:preprocess}{{2}{4}{预处理与特征工程}{section.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.1}数据清洗与研究范围}{4}{subsection.2.1}\protected@file@percent }
+\newlabel{sec:cleaning}{{2.1}{4}{数据清洗与研究范围}{subsection.2.1}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces 各项清洗规则的命中数与按顺序移除的记录数}}{4}{table.caption.9}\protected@file@percent }
+\newlabel{tab:cleaning}{{4}{4}{各项清洗规则的命中数与按顺序移除的记录数}{table.caption.9}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.2}固定数据划分}{4}{subsection.2.2}\protected@file@percent }
+\newlabel{sec:split}{{2.2}{4}{固定数据划分}{subsection.2.2}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {5}{\ignorespaces 清洗后数据集的划分与实验用途}}{4}{table.caption.10}\protected@file@percent }
+\newlabel{tab:split}{{5}{4}{清洗后数据集的划分与实验用途}{table.caption.10}{}}
+\def\@LN@column{1}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.3}时间特征与周期编码}{5}{subsection.2.3}\protected@file@percent }
+\newlabel{sec:time-features}{{2.3}{5}{时间特征与周期编码}{subsection.2.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.4}空间位置与距离特征}{5}{subsection.2.4}\protected@file@percent }
+\newlabel{sec:spatial-features}{{2.4}{5}{空间位置与距离特征}{subsection.2.4}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces 训练集各球面距离区间的行程时长（分钟）。圆点表示中位数，竖线表示四分位距范围。}}{5}{figure.caption.11}\protected@file@percent }
+\newlabel{fig:feature-eda}{{4}{5}{训练集各球面距离区间的行程时长（分钟）。圆点表示中位数，竖线表示四分位距范围。}{figure.caption.11}{}}
+\def\@LN@column{1}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.5}订单类别、交互特征与特征汇总}{6}{subsection.2.5}\protected@file@percent }
+\newlabel{sec:features}{{2.5}{6}{订单类别、交互特征与特征汇总}{subsection.2.5}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {6}{\ignorespaces 特征版本 v1 的输入字段与分组（括号内为列数）}}{6}{table.caption.12}\protected@file@percent }
+\newlabel{tab:feature-list}{{6}{6}{特征版本 v1 的输入字段与分组（括号内为列数）}{table.caption.12}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.6}信息泄漏控制}{6}{subsection.2.6}\protected@file@percent }
+\newlabel{sec:leakage}{{2.6}{6}{信息泄漏控制}{subsection.2.6}{}}
+\def\@LN@column{1}
+\@writefile{toc}{\contentsline {section}{\numberline {3}方法与实验设计}{7}{section.3}\protected@file@percent }
+\newlabel{sec:methods}{{3}{7}{方法与实验设计}{section.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.1}总体实验框架}{7}{subsection.3.1}\protected@file@percent }
+\newlabel{sec:data-design}{{3.1}{7}{总体实验框架}{subsection.3.1}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces 模型选择、单因素消融与本地测试流程}}{7}{figure.caption.13}\protected@file@percent }
+\newlabel{fig:experiment-flow}{{5}{7}{模型选择、单因素消融与本地测试流程}{figure.caption.13}{}}
 \citation{hoerl1970ridge}
 \citation{sklearn}
 \citation{breiman2001rf}
-\@writefile{toc}{\contentsline {section}{\numberline {3}方法与实验设计}{6}{section.3}\protected@file@percent }
-\newlabel{sec:methods}{{3}{6}{方法与实验设计}{section.3}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.1}数据与特征方案}{6}{subsection.3.1}\protected@file@percent }
-\newlabel{sec:data-design}{{3.1}{6}{数据与特征方案}{subsection.3.1}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.2}模型原理与调参方案}{6}{subsection.3.2}\protected@file@percent }
-\newlabel{sec:model-design}{{3.2}{6}{模型原理与调参方案}{subsection.3.2}{}}
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.2.1}线性回归基线与 Ridge 回归}{6}{subsubsection.3.2.1}\protected@file@percent }
-\newlabel{sec:ridge-design}{{3.2.1}{6}{线性回归基线与 Ridge 回归}{subsubsection.3.2.1}{}}
-\newlabel{eq:ridge}{{1}{6}{线性回归基线与 Ridge 回归}{equation.1}{}}
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.2.2}RandomForest}{6}{subsubsection.3.2.2}\protected@file@percent }
-\newlabel{sec:rf-design}{{3.2.2}{6}{RandomForest}{subsubsection.3.2.2}{}}
-\citation{sklearn}
 \citation{friedman2001gbm}
 \citation{ke2017lightgbm}
-\newlabel{eq:rf}{{2}{7}{RandomForest}{equation.2}{}}
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.2.3}LightGBM}{7}{subsubsection.3.2.3}\protected@file@percent }
-\newlabel{sec:lgbm-design}{{3.2.3}{7}{LightGBM}{subsubsection.3.2.3}{}}
-\newlabel{eq:gbdt}{{3}{7}{LightGBM}{equation.3}{}}
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.2.4}超参数搜索方案}{8}{subsubsection.3.2.4}\protected@file@percent }
-\newlabel{sec:tuning-design}{{3.2.4}{8}{超参数搜索方案}{subsubsection.3.2.4}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {6}{\ignorespaces RandomForest 与 LightGBM 超参数搜索空间与搜索配置}}{9}{table.caption.11}\protected@file@percent }
-\newlabel{tab:search-space}{{6}{9}{RandomForest 与 LightGBM 超参数搜索空间与搜索配置}{table.caption.11}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.3}评价与消融设计}{10}{subsection.3.3}\protected@file@percent }
-\newlabel{sec:eval-design}{{3.3}{10}{评价与消融设计}{subsection.3.3}{}}
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.3.1}统一评价指标}{10}{subsubsection.3.3.1}\protected@file@percent }
-\newlabel{sec:metrics}{{3.3.1}{10}{统一评价指标}{subsubsection.3.3.1}{}}
-\newlabel{eq:rmse}{{4}{10}{统一评价指标}{equation.4}{}}
-\newlabel{eq:mae}{{5}{10}{统一评价指标}{equation.5}{}}
-\newlabel{eq:r2}{{6}{10}{统一评价指标}{equation.6}{}}
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.3.2}统一比较口径}{10}{subsubsection.3.3.2}\protected@file@percent }
-\newlabel{sec:fair-comparison}{{3.3.2}{10}{统一比较口径}{subsubsection.3.3.2}{}}
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.3.3}线性基线与标准化消融}{10}{subsubsection.3.3.3}\protected@file@percent }
-\newlabel{sec:ridge-protocol}{{3.3.3}{10}{线性基线与标准化消融}{subsubsection.3.3.3}{}}
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.3.4}单因素消融设计}{11}{subsubsection.3.3.4}\protected@file@percent }
-\newlabel{sec:ablation-protocol}{{3.3.4}{11}{单因素消融设计}{subsubsection.3.3.4}{}}
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.3.5}最终测试评价与误差分析方案}{11}{subsubsection.3.3.5}\protected@file@percent }
-\newlabel{sec:final-test-protocol}{{3.3.5}{11}{最终测试评价与误差分析方案}{subsubsection.3.3.5}{}}
+\def\@LN@column{1}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.2}模型原理与选取依据}{8}{subsection.3.2}\protected@file@percent }
+\newlabel{sec:model-design}{{3.2}{8}{模型原理与选取依据}{subsection.3.2}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.2.1}Ridge 回归}{8}{subsubsection.3.2.1}\protected@file@percent }
+\newlabel{sec:ridge-design}{{3.2.1}{8}{Ridge 回归}{subsubsection.3.2.1}{}}
+\newlabel{eq:ridge}{{1}{8}{Ridge 回归}{equation.1}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.2.2}随机森林（RandomForest）}{8}{subsubsection.3.2.2}\protected@file@percent }
+\newlabel{sec:rf-design}{{3.2.2}{8}{随机森林（RandomForest）}{subsubsection.3.2.2}{}}
+\newlabel{eq:rf}{{2}{8}{随机森林（RandomForest）}{equation.2}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.2.3}梯度提升树（LightGBM）}{8}{subsubsection.3.2.3}\protected@file@percent }
+\newlabel{sec:lgbm-design}{{3.2.3}{8}{梯度提升树（LightGBM）}{subsubsection.3.2.3}{}}
+\newlabel{eq:gbdt}{{3}{8}{梯度提升树（LightGBM）}{equation.3}{}}
+\def\@LN@column{1}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.3}评价指标与模型选择}{9}{subsection.3.3}\protected@file@percent }
+\newlabel{sec:eval-design}{{3.3}{9}{评价指标与模型选择}{subsection.3.3}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.3.1}统一评价指标}{9}{subsubsection.3.3.1}\protected@file@percent }
+\newlabel{sec:metrics}{{3.3.1}{9}{统一评价指标}{subsubsection.3.3.1}{}}
+\newlabel{eq:rmse}{{4}{9}{统一评价指标}{equation.4}{}}
+\newlabel{eq:mae}{{5}{9}{统一评价指标}{equation.5}{}}
+\newlabel{eq:r2}{{6}{9}{统一评价指标}{equation.6}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.3.2}验证集选模规则}{9}{subsubsection.3.3.2}\protected@file@percent }
+\newlabel{sec:fair-comparison}{{3.3.2}{9}{验证集选模规则}{subsubsection.3.3.2}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.3.3}最终测试与误差分析}{9}{subsubsection.3.3.3}\protected@file@percent }
+\newlabel{sec:final-test-protocol}{{3.3.3}{9}{最终测试与误差分析}{subsubsection.3.3.3}{}}
+\def\@LN@column{1}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.4}超参数搜索}{10}{subsection.3.4}\protected@file@percent }
+\newlabel{sec:tuning-design}{{3.4}{10}{超参数搜索}{subsection.3.4}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {7}{\ignorespaces 随机森林与 LightGBM 的超参数搜索范围}}{10}{table.caption.14}\protected@file@percent }
+\newlabel{tab:search-space}{{7}{10}{随机森林与 LightGBM 的超参数搜索范围}{table.caption.14}{}}
+\def\@LN@column{1}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.5}单因素消融设计}{11}{subsection.3.5}\protected@file@percent }
+\newlabel{sec:ablation-protocol}{{3.5}{11}{单因素消融设计}{subsection.3.5}{}}
+\newlabel{sec:ridge-protocol}{{3.5}{11}{单因素消融设计}{section*.15}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.6}运行环境与计时方法}{11}{subsection.3.6}\protected@file@percent }
+\newlabel{sec:env-results}{{3.6}{11}{运行环境与计时方法}{subsection.3.6}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {8}{\ignorespaces 树模型训练与调参环境}}{11}{table.caption.16}\protected@file@percent }
+\newlabel{tab:experiment-env}{{8}{11}{树模型训练与调参环境}{table.caption.16}{}}
+\def\@LN@column{1}
 \@writefile{toc}{\contentsline {section}{\numberline {4}模型对比与调参结果}{12}{section.4}\protected@file@percent }
 \newlabel{sec:model-results}{{4}{12}{模型对比与调参结果}{section.4}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.1}实验环境与统一设置}{12}{subsection.4.1}\protected@file@percent }
-\newlabel{sec:env-results}{{4.1}{12}{实验环境与统一设置}{subsection.4.1}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {7}{\ignorespaces 建模与调参实验环境与软件版本}}{12}{table.caption.12}\protected@file@percent }
-\newlabel{tab:experiment-env}{{7}{12}{建模与调参实验环境与软件版本}{table.caption.12}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.2}算法对比结果}{12}{subsection.4.2}\protected@file@percent }
-\newlabel{sec:algorithm-comparison}{{4.2}{12}{算法对比结果}{subsection.4.2}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {8}{\ignorespaces 不同算法在验证集上的性能与耗时对比（特征版本 \texttt  {v1}，24 列特征）}}{13}{table.caption.13}\protected@file@percent }
-\newlabel{tab:model-comparison}{{8}{13}{不同算法在验证集上的性能与耗时对比（特征版本 \texttt {v1}，24 列特征）}{table.caption.13}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces 不同算法的验证集性能与训练耗时对比}}{13}{figure.caption.14}\protected@file@percent }
-\newlabel{fig:model-comparison}{{4}{13}{不同算法的验证集性能与训练耗时对比}{figure.caption.14}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.3}超参数调优结果}{14}{subsection.4.3}\protected@file@percent }
-\newlabel{sec:tuning-results}{{4.3}{14}{超参数调优结果}{subsection.4.3}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {9}{\ignorespaces RandomForest 与 LightGBM 调参前后对比（验证集，\(n_{\mathrm  {val}}=144{,}629\)）}}{14}{table.caption.15}\protected@file@percent }
-\newlabel{tab:tuning-before-after}{{9}{14}{RandomForest 与 LightGBM 调参前后对比（验证集，\(n_{\mathrm {val}}=144{,}629\)）}{table.caption.15}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {10}{\ignorespaces RandomForest 与 LightGBM 最终最优超参数配置}}{15}{table.caption.16}\protected@file@percent }
-\newlabel{tab:best-params}{{10}{15}{RandomForest 与 LightGBM 最终最优超参数配置}{table.caption.16}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces 两阶段超参数搜索验证集 RMSE 变化}}{15}{figure.caption.17}\protected@file@percent }
-\newlabel{fig:tuning-curve}{{5}{15}{两阶段超参数搜索验证集 RMSE 变化}{figure.caption.17}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.4}模型分析}{15}{subsection.4.4}\protected@file@percent }
-\newlabel{sec:model-analysis}{{4.4}{15}{模型分析}{subsection.4.4}{}}
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {4.4.1}精度与耗时取舍及模型特性对比}{15}{subsubsection.4.4.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {4.4.2}特征重要性分析与业务解释}{16}{subsubsection.4.4.2}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {6}{\ignorespaces LightGBM 特征重要性分布}}{16}{figure.caption.18}\protected@file@percent }
-\newlabel{fig:feature-importance}{{6}{16}{LightGBM 特征重要性分布}{figure.caption.18}{}}
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {4.4.3}最终模型选择与预测边界讨论}{17}{subsubsection.4.4.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {5}消融实验与最终测试结果}{18}{section.5}\protected@file@percent }
-\newlabel{sec:ablation-final}{{5}{18}{消融实验与最终测试结果}{section.5}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.1}消融实验设置}{18}{subsection.5.1}\protected@file@percent }
-\newlabel{sec:ablation-setup}{{5.1}{18}{消融实验设置}{subsection.5.1}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.2}特征组消融结果}{18}{subsection.5.2}\protected@file@percent }
-\newlabel{sec:feature-ablation}{{5.2}{18}{特征组消融结果}{subsection.5.2}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {11}{\ignorespaces 特征组单因素消融结果（验证集，LightGBM 冻结基线，\(n_{\mathrm  {val}}=144{,}629\)）}}{19}{table.caption.19}\protected@file@percent }
-\newlabel{tab:ablation-feature}{{11}{19}{特征组单因素消融结果（验证集，LightGBM 冻结基线，\(n_{\mathrm {val}}=144{,}629\)）}{table.caption.19}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {7}{\ignorespaces 特征组消融对验证集 RMSE 的影响}}{19}{figure.caption.20}\protected@file@percent }
-\newlabel{fig:ablation-feature}{{7}{19}{特征组消融对验证集 RMSE 的影响}{figure.caption.20}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.3}训练样本量学习曲线}{20}{subsection.5.3}\protected@file@percent }
-\newlabel{sec:learning-curve}{{5.3}{20}{训练样本量学习曲线}{subsection.5.3}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {12}{\ignorespaces 训练样本量学习曲线（验证集，LightGBM 冻结基线）}}{20}{table.caption.21}\protected@file@percent }
-\newlabel{tab:learning-curve}{{12}{20}{训练样本量学习曲线（验证集，LightGBM 冻结基线）}{table.caption.21}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {8}{\ignorespaces 训练样本量学习曲线}}{21}{figure.caption.22}\protected@file@percent }
-\newlabel{fig:learning-curve}{{8}{21}{训练样本量学习曲线}{figure.caption.22}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.4}Ridge 标准化消融}{21}{subsection.5.4}\protected@file@percent }
-\newlabel{sec:standardization-ablation}{{5.4}{21}{Ridge 标准化消融}{subsection.5.4}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {13}{\ignorespaces Ridge 标准化开关单因素消融结果（验证集）}}{21}{table.caption.23}\protected@file@percent }
-\newlabel{tab:standardization}{{13}{21}{Ridge 标准化开关单因素消融结果（验证集）}{table.caption.23}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {9}{\ignorespaces Ridge 标准化消融对比}}{22}{figure.caption.24}\protected@file@percent }
-\newlabel{fig:standardization}{{9}{22}{Ridge 标准化消融对比}{figure.caption.24}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.5}最终测试集结果}{22}{subsection.5.5}\protected@file@percent }
-\newlabel{sec:final-test}{{5.5}{22}{最终测试集结果}{subsection.5.5}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {14}{\ignorespaces 最终模型在验证集与本地测试集上的正式评价结果}}{23}{table.caption.25}\protected@file@percent }
-\newlabel{tab:final-metrics}{{14}{23}{最终模型在验证集与本地测试集上的正式评价结果}{table.caption.25}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {10}{\ignorespaces 测试集预测值与真实值对比}}{23}{figure.caption.26}\protected@file@percent }
-\newlabel{fig:pred-vs-true}{{10}{23}{测试集预测值与真实值对比}{figure.caption.26}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {11}{\ignorespaces 测试集残差分布}}{24}{figure.caption.27}\protected@file@percent }
-\newlabel{fig:residual-hist}{{11}{24}{测试集残差分布}{figure.caption.27}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {6}误差分析}{25}{section.6}\protected@file@percent }
-\newlabel{sec:error-analysis}{{6}{25}{误差分析}{section.6}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {6.1}分组误差分析}{25}{subsection.6.1}\protected@file@percent }
-\newlabel{sec:error-by-group}{{6.1}{25}{分组误差分析}{subsection.6.1}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {15}{\ignorespaces 本地测试集分维度误差统计（\(n=144{,}629\)）}}{25}{table.caption.28}\protected@file@percent }
-\newlabel{tab:error-group}{{15}{25}{本地测试集分维度误差统计（\(n=144{,}629\)）}{table.caption.28}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {12}{\ignorespaces 本地测试集分组 RMSE 对比}}{26}{figure.caption.29}\protected@file@percent }
-\newlabel{fig:error-group}{{12}{26}{本地测试集分组 RMSE 对比}{figure.caption.29}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {6.2}典型失败样本分析}{27}{subsection.6.2}\protected@file@percent }
-\newlabel{sec:largest-errors}{{6.2}{27}{典型失败样本分析}{subsection.6.2}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {16}{\ignorespaces 本地测试集绝对误差最大的典型样本（前 5 条）}}{27}{table.caption.30}\protected@file@percent }
-\newlabel{tab:largest-errors}{{16}{27}{本地测试集绝对误差最大的典型样本（前 5 条）}{table.caption.30}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {6.3}误差来源与改进方向}{28}{subsection.6.3}\protected@file@percent }
-\newlabel{sec:error-sources}{{6.3}{28}{误差来源与改进方向}{subsection.6.3}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {7}结论}{30}{section.7}\protected@file@percent }
-\newlabel{sec:conclusion}{{7}{30}{结论}{section.7}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {7.1}主要发现}{30}{subsection.7.1}\protected@file@percent }
-\newlabel{sec:conclusion-main}{{7.1}{30}{主要发现}{subsection.7.1}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {7.2}研究局限与展望}{31}{subsection.7.2}\protected@file@percent }
-\newlabel{sec:conclusion-future}{{7.2}{31}{研究局限与展望}{subsection.7.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.1}算法对比结果}{12}{subsection.4.1}\protected@file@percent }
+\newlabel{sec:algorithm-comparison}{{4.1}{12}{算法对比结果}{subsection.4.1}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {9}{\ignorespaces 三种模型调参前后的验证集表现与计算成本}}{12}{table.caption.17}\protected@file@percent }
+\newlabel{tab:model-comparison}{{9}{12}{三种模型调参前后的验证集表现与计算成本}{table.caption.17}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {6}{\ignorespaces 各模型的验证集表现与训练成本。（a）RMSE 与 MAE 对比；（b）训练耗时与验证集 RMSE 的关系，横轴采用对数刻度。}}{12}{figure.caption.18}\protected@file@percent }
+\newlabel{fig:model-comparison}{{6}{12}{各模型的验证集表现与训练成本。（a）RMSE 与 MAE 对比；（b）训练耗时与验证集 RMSE 的关系，横轴采用对数刻度。}{figure.caption.18}{}}
+\def\@LN@column{1}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.2}超参数调优结果}{13}{subsection.4.2}\protected@file@percent }
+\newlabel{sec:tuning-results}{{4.2}{13}{超参数调优结果}{subsection.4.2}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {10}{\ignorespaces 两阶段搜索的验证集 RMSE 降幅与累计耗时}}{13}{table.caption.19}\protected@file@percent }
+\newlabel{tab:tuning-before-after}{{10}{13}{两阶段搜索的验证集 RMSE 降幅与累计耗时}{table.caption.19}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {7}{\ignorespaces 两阶段超参数搜索中的验证集 RMSE 变化。（a）随机森林；（b）LightGBM。阶梯线表示当前已取得的最低 RMSE。}}{13}{figure.caption.20}\protected@file@percent }
+\newlabel{fig:tuning-curve}{{7}{13}{两阶段超参数搜索中的验证集 RMSE 变化。（a）随机森林；（b）LightGBM。阶梯线表示当前已取得的最低 RMSE。}{figure.caption.20}{}}
+\def\@LN@column{1}
+\@writefile{lot}{\contentsline {table}{\numberline {11}{\ignorespaces 随机森林树数与单树抽样比例对验证误差及训练耗时的影响}}{14}{table.caption.21}\protected@file@percent }
+\newlabel{tab:rf-control}{{11}{14}{随机森林树数与单树抽样比例对验证误差及训练耗时的影响}{table.caption.21}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {12}{\ignorespaces 两种树模型按验证集 RMSE 选出的参数配置}}{14}{table.caption.22}\protected@file@percent }
+\newlabel{tab:best-params}{{12}{14}{两种树模型按验证集 RMSE 选出的参数配置}{table.caption.22}{}}
+\def\@LN@column{1}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.3}模型分析与选择}{15}{subsection.4.3}\protected@file@percent }
+\newlabel{sec:model-analysis}{{4.3}{15}{模型分析与选择}{subsection.4.3}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {4.3.1}特征重要性与消融结果的关系}{15}{subsubsection.4.3.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {8}{\ignorespaces 调参后 LightGBM 的特征重要性。（a）累计分裂增益占比最高的 18 个特征；（b）六个特征组的累计分裂增益占比。}}{15}{figure.caption.23}\protected@file@percent }
+\newlabel{fig:feature-importance}{{8}{15}{调参后 LightGBM 的特征重要性。（a）累计分裂增益占比最高的 18 个特征；（b）六个特征组的累计分裂增益占比。}{figure.caption.23}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {4.3.2}最终模型选择与预测下界}{15}{subsubsection.4.3.2}\protected@file@percent }
+\def\@LN@column{1}
+\@writefile{toc}{\contentsline {section}{\numberline {5}消融实验与最终测试结果}{16}{section.5}\protected@file@percent }
+\newlabel{sec:ablation-final}{{5}{16}{消融实验与最终测试结果}{section.5}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.1}消融实验设置}{16}{subsection.5.1}\protected@file@percent }
+\newlabel{sec:ablation-setup}{{5.1}{16}{消融实验设置}{subsection.5.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.2}特征组消融结果}{16}{subsection.5.2}\protected@file@percent }
+\newlabel{sec:feature-ablation}{{5.2}{16}{特征组消融结果}{subsection.5.2}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {13}{\ignorespaces 特征组单因素消融结果（验证集，LightGBM 冻结基线，\(n_{\mathrm  {val}}=144{,}629\)）}}{16}{table.caption.24}\protected@file@percent }
+\newlabel{tab:ablation-feature}{{13}{16}{特征组单因素消融结果（验证集，LightGBM 冻结基线，\(n_{\mathrm {val}}=144{,}629\)）}{table.caption.24}{}}
+\def\@LN@column{1}
+\@writefile{lof}{\contentsline {figure}{\numberline {9}{\ignorespaces 特征组消融对验证集 RMSE 的影响}}{17}{figure.caption.25}\protected@file@percent }
+\newlabel{fig:ablation-feature}{{9}{17}{特征组消融对验证集 RMSE 的影响}{figure.caption.25}{}}
+\def\@LN@column{1}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.3}训练样本量学习曲线}{18}{subsection.5.3}\protected@file@percent }
+\newlabel{sec:learning-curve}{{5.3}{18}{训练样本量学习曲线}{subsection.5.3}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {14}{\ignorespaces 训练样本量学习曲线（验证集，LightGBM 冻结基线）}}{18}{table.caption.26}\protected@file@percent }
+\newlabel{tab:learning-curve}{{14}{18}{训练样本量学习曲线（验证集，LightGBM 冻结基线）}{table.caption.26}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {10}{\ignorespaces 训练样本量学习曲线}}{18}{figure.caption.27}\protected@file@percent }
+\newlabel{fig:learning-curve}{{10}{18}{训练样本量学习曲线}{figure.caption.27}{}}
+\def\@LN@column{1}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.4}Ridge 标准化消融}{19}{subsection.5.4}\protected@file@percent }
+\newlabel{sec:standardization-ablation}{{5.4}{19}{Ridge 标准化消融}{subsection.5.4}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {15}{\ignorespaces Ridge 标准化开关单因素消融结果（验证集）}}{19}{table.caption.28}\protected@file@percent }
+\newlabel{tab:standardization}{{15}{19}{Ridge 标准化开关单因素消融结果（验证集）}{table.caption.28}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {11}{\ignorespaces Ridge 标准化消融对比}}{19}{figure.caption.29}\protected@file@percent }
+\newlabel{fig:standardization}{{11}{19}{Ridge 标准化消融对比}{figure.caption.29}{}}
+\def\@LN@column{1}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.5}最终测试集结果}{20}{subsection.5.5}\protected@file@percent }
+\newlabel{sec:final-test}{{5.5}{20}{最终测试集结果}{subsection.5.5}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {16}{\ignorespaces 最终模型在验证集与本地测试集上的正式评价结果}}{20}{table.caption.30}\protected@file@percent }
+\newlabel{tab:final-metrics}{{16}{20}{最终模型在验证集与本地测试集上的正式评价结果}{table.caption.30}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {12}{\ignorespaces 测试集预测值与真实值对比}}{20}{figure.caption.31}\protected@file@percent }
+\newlabel{fig:pred-vs-true}{{12}{20}{测试集预测值与真实值对比}{figure.caption.31}{}}
+\def\@LN@column{1}
+\@writefile{lof}{\contentsline {figure}{\numberline {13}{\ignorespaces 测试集残差分布}}{21}{figure.caption.32}\protected@file@percent }
+\newlabel{fig:residual-hist}{{13}{21}{测试集残差分布}{figure.caption.32}{}}
+\def\@LN@column{1}
+\@writefile{toc}{\contentsline {section}{\numberline {6}误差分析}{22}{section.6}\protected@file@percent }
+\newlabel{sec:error-analysis}{{6}{22}{误差分析}{section.6}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.1}分组误差分析}{22}{subsection.6.1}\protected@file@percent }
+\newlabel{sec:error-by-group}{{6.1}{22}{分组误差分析}{subsection.6.1}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {17}{\ignorespaces 本地测试集分维度误差统计（\(n=144{,}629\)）}}{22}{table.caption.33}\protected@file@percent }
+\newlabel{tab:error-group}{{17}{22}{本地测试集分维度误差统计（\(n=144{,}629\)）}{table.caption.33}{}}
+\def\@LN@column{1}
+\@writefile{lof}{\contentsline {figure}{\numberline {14}{\ignorespaces 本地测试集分组 RMSE 对比}}{23}{figure.caption.34}\protected@file@percent }
+\newlabel{fig:error-group}{{14}{23}{本地测试集分组 RMSE 对比}{figure.caption.34}{}}
+\def\@LN@column{1}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.2}典型失败样本分析}{24}{subsection.6.2}\protected@file@percent }
+\newlabel{sec:largest-errors}{{6.2}{24}{典型失败样本分析}{subsection.6.2}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {18}{\ignorespaces 本地测试集绝对误差最大的典型样本（前 5 条）}}{24}{table.caption.35}\protected@file@percent }
+\newlabel{tab:largest-errors}{{18}{24}{本地测试集绝对误差最大的典型样本（前 5 条）}{table.caption.35}{}}
+\def\@LN@column{1}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.3}误差来源与改进方向}{25}{subsection.6.3}\protected@file@percent }
+\newlabel{sec:error-sources}{{6.3}{25}{误差来源与改进方向}{subsection.6.3}{}}
+\def\@LN@column{1}
+\def\@LN@column{1}
+\@writefile{toc}{\contentsline {section}{\numberline {7}结论}{27}{section.7}\protected@file@percent }
+\newlabel{sec:conclusion}{{7}{27}{结论}{section.7}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {7.1}主要发现}{27}{subsection.7.1}\protected@file@percent }
+\newlabel{sec:conclusion-main}{{7.1}{27}{主要发现}{subsection.7.1}{}}
+\def\@LN@column{1}
+\@writefile{toc}{\contentsline {subsection}{\numberline {7.2}研究局限与展望}{28}{subsection.7.2}\protected@file@percent }
+\newlabel{sec:conclusion-future}{{7.2}{28}{研究局限与展望}{subsection.7.2}{}}
 \citation{kaggle}
-\@writefile{toc}{\contentsline {section}{\numberline {8}分工与复现说明}{32}{section.8}\protected@file@percent }
-\newlabel{sec:team-repro}{{8}{32}{分工与复现说明}{section.8}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {8.1}成员分工}{32}{subsection.8.1}\protected@file@percent }
-\newlabel{sec:team}{{8.1}{32}{成员分工}{subsection.8.1}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {17}{\ignorespaces 小组成员分工}}{32}{table.caption.31}\protected@file@percent }
-\newlabel{tab:team}{{17}{32}{小组成员分工}{table.caption.31}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {8.2}复现步骤}{32}{subsection.8.2}\protected@file@percent }
-\newlabel{sec:reproduction}{{8.2}{32}{复现步骤}{subsection.8.2}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {8.3}结果与代码对应关系}{35}{subsection.8.3}\protected@file@percent }
-\newlabel{sec:traceability}{{8.3}{35}{结果与代码对应关系}{subsection.8.3}{}}
+\def\@LN@column{1}
+\@writefile{toc}{\contentsline {section}{\numberline {8}分工与复现说明}{29}{section.8}\protected@file@percent }
+\newlabel{sec:team-repro}{{8}{29}{分工与复现说明}{section.8}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {8.1}成员分工}{29}{subsection.8.1}\protected@file@percent }
+\newlabel{sec:team}{{8.1}{29}{成员分工}{subsection.8.1}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {19}{\ignorespaces 小组成员分工}}{29}{table.caption.36}\protected@file@percent }
+\newlabel{tab:team}{{19}{29}{小组成员分工}{table.caption.36}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {8.2}复现步骤}{29}{subsection.8.2}\protected@file@percent }
+\newlabel{sec:reproduction}{{8.2}{29}{复现步骤}{subsection.8.2}{}}
+\def\@LN@column{1}
+\def\@LN@column{1}
+\def\@LN@column{1}
+\@writefile{toc}{\contentsline {subsection}{\numberline {8.3}结果与代码对应关系}{32}{subsection.8.3}\protected@file@percent }
+\newlabel{sec:traceability}{{8.3}{32}{结果与代码对应关系}{subsection.8.3}{}}
 \bibcite{kaggle}{1}
 \bibcite{hoerl1970ridge}{2}
 \bibcite{breiman2001rf}{3}
 \bibcite{friedman2001gbm}{4}
 \bibcite{ke2017lightgbm}{5}
 \bibcite{sklearn}{6}
-\gdef \@abspage@last{40}
+\def\@LN@column{1}
+\def\@LN@column{1}
+\@writefile{toc}{\contentsline {section}{\numberline {A}核心实验代码}{34}{appendix.A}\protected@file@percent }
+\newlabel{sec:appendix-code}{{A}{34}{核心实验代码}{appendix.A}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {A.1}环境配置（\texttt  {environment.yml}）}{34}{subsection.A.1}\protected@file@percent }
+\newlabel{sec:app-env}{{A.1}{34}{环境配置（\texttt {environment.yml}）}{subsection.A.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {A.2}数据清洗与固定划分（\texttt  {src/data\_prep.py}）}{34}{subsection.A.2}\protected@file@percent }
+\newlabel{sec:app-prep}{{A.2}{34}{数据清洗与固定划分（\texttt {src/data\_prep.py}）}{subsection.A.2}{}}
+\def\@LN@column{1}
+\@writefile{toc}{\contentsline {subsection}{\numberline {A.3}特征工程（\texttt  {src/features.py}）}{35}{subsection.A.3}\protected@file@percent }
+\newlabel{sec:app-features}{{A.3}{35}{特征工程（\texttt {src/features.py}）}{subsection.A.3}{}}
+\def\@LN@column{1}
+\@writefile{toc}{\contentsline {subsection}{\numberline {A.4}统一评价指标（\texttt  {src/metrics.py}）}{36}{subsection.A.4}\protected@file@percent }
+\newlabel{sec:app-metrics}{{A.4}{36}{统一评价指标（\texttt {src/metrics.py}）}{subsection.A.4}{}}
+\def\@LN@column{1}
+\@writefile{toc}{\contentsline {subsection}{\numberline {A.5}树模型注册与工厂（\texttt  {src/models.py}）}{37}{subsection.A.5}\protected@file@percent }
+\newlabel{sec:app-models}{{A.5}{37}{树模型注册与工厂（\texttt {src/models.py}）}{subsection.A.5}{}}
+\def\@LN@column{1}
+\def\@LN@column{1}
+\@writefile{toc}{\contentsline {subsection}{\numberline {A.6}Ridge 线性基线（\texttt  {src/linear\_model.py}）}{39}{subsection.A.6}\protected@file@percent }
+\newlabel{sec:app-ridge}{{A.6}{39}{Ridge 线性基线（\texttt {src/linear\_model.py}）}{subsection.A.6}{}}
+\def\@LN@column{1}
+\@writefile{toc}{\contentsline {subsection}{\numberline {A.7}树模型两阶段调参（\texttt  {src/tune.py}）}{40}{subsection.A.7}\protected@file@percent }
+\newlabel{sec:app-tune}{{A.7}{40}{树模型两阶段调参（\texttt {src/tune.py}）}{subsection.A.7}{}}
+\def\@LN@column{1}
+\def\@LN@column{1}
+\def\@LN@column{1}
+\@writefile{toc}{\contentsline {subsection}{\numberline {A.8}最终模型重训与预测（\texttt  {src/train\_final.py}）}{43}{subsection.A.8}\protected@file@percent }
+\newlabel{sec:app-train-final}{{A.8}{43}{最终模型重训与预测（\texttt {src/train\_final.py}）}{subsection.A.8}{}}
+\def\@LN@column{1}
+\@writefile{toc}{\contentsline {subsection}{\numberline {A.9}单因素消融（\texttt  {src/ablation.py}）}{44}{subsection.A.9}\protected@file@percent }
+\newlabel{sec:app-ablation}{{A.9}{44}{单因素消融（\texttt {src/ablation.py}）}{subsection.A.9}{}}
+\def\@LN@column{1}
+\def\@LN@column{1}
+\def\@LN@column{1}
+\@writefile{toc}{\contentsline {subsection}{\numberline {A.10}最终测试与误差分析（\texttt  {src/final\_test.py}）}{47}{subsection.A.10}\protected@file@percent }
+\newlabel{sec:app-final-test}{{A.10}{47}{最终测试与误差分析（\texttt {src/final\_test.py}）}{subsection.A.10}{}}
+\def\@LN@column{1}
+\def\@LN@column{1}
+\gdef \@abspage@last{53}

@@ -1,4 +1,4 @@
-This is XeTeX, Version 3.141592653-2.6-0.999998 (TeX Live 2026) (preloaded format=xelatex 2026.6.4)  28 DEC 2026 20:23
+This is XeTeX, Version 3.141592653-2.6-0.999998 (TeX Live 2026) (preloaded format=xelatex 2026.6.4)  1 JAN 2027 15:11
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -627,134 +627,100 @@ File: xetex.def 2025/11/01 v5.0p Graphics/color driver for xetex
 ))
 \Gin@req@height=\dimen199
 \Gin@req@width=\dimen256
-) (d:/Application/Profession/texlive/2026/texmf-dist/tex/latex/float/float.sty
-Package: float 2001/11/08 v1.3d Float enhancements (AL)
-\c@float@type=\count325
-\float@exts=\toks24
-\float@box=\box58
-\@float@everytoks=\toks25
-\@floatcapt=\box59
 )
-(d:/Application/Profession/texlive/2026/texmf-dist/tex/latex/booktabs/booktabs.
-sty
-Package: booktabs 2020/01/12 v1.61803398 Publication quality tables
-\heavyrulewidth=\dimen257
-\lightrulewidth=\dimen258
-\cmidrulewidth=\dimen259
-\belowrulesep=\dimen260
-\belowbottomsep=\dimen261
-\aboverulesep=\dimen262
-\abovetopsep=\dimen263
-\cmidrulesep=\dimen264
-\cmidrulekern=\dimen265
-\defaultaddspace=\dimen266
-\@cmidla=\count326
-\@cmidlb=\count327
-\@aboverulesep=\dimen267
-\@belowrulesep=\dimen268
-\@thisruleclass=\count328
-\@lastruleclass=\count329
-\@thisrulewidth=\dimen269
-)
-(d:/Application/Profession/texlive/2026/texmf-dist/tex/latex/tools/longtable.st
-y
-Package: longtable 2025-10-13 v4.24 Multi-page Table package (DPC)
-\LTleft=\skip63
-\LTright=\skip64
-\LTpre=\skip65
-\LTpost=\skip66
-\LTchunksize=\count330
-\LTcapwidth=\dimen270
-\LT@head=\box60
-\LT@firsthead=\box61
-\LT@foot=\box62
-\LT@lastfoot=\box63
-\LT@gbox=\box64
-\LT@cols=\count331
-\LT@rows=\count332
-\c@LT@tables=\count333
-\c@LT@chunks=\count334
-\LT@p@ftn=\toks26
-) (d:/Application/Profession/texlive/2026/texmf-dist/tex/latex/tools/array.sty
-Package: array 2025/09/25 v2.6n Tabular extension package (FMi)
-\col@sep=\dimen271
-\ar@mcellbox=\box65
-\extrarowheight=\dimen272
-\NC@list=\toks27
-\extratabsurround=\skip67
-\backup@length=\skip68
-\ar@cellbox=\box66
-)
-(d:/Application/Profession/texlive/2026/texmf-dist/tex/latex/tools/tabularx.sty
-Package: tabularx 2023/12/11 v2.12a `tabularx' package (DPC)
-\TX@col@width=\dimen273
-\TX@old@table=\dimen274
-\TX@old@col=\dimen275
-\TX@target=\dimen276
-\TX@delta=\dimen277
-\TX@cols=\count335
-\TX@ftn=\toks28
-)
-(d:/Application/Profession/texlive/2026/texmf-dist/tex/latex/multirow/multirow.
-sty
-Package: multirow 2024/11/12 v2.9 Span multiple rows of a table
-\multirow@colwidth=\skip69
-\multirow@cntb=\count336
-\multirow@dima=\skip70
-\bigstrutjot=\dimen278
-)
-(d:/Application/Profession/texlive/2026/texmf-dist/tex/latex/makecell/makecell.
-sty
-Package: makecell 2009/08/03 V0.1e Managing of Tab Column Heads and Cells
-\rotheadsize=\dimen279
-\c@nlinenum=\count337
-\TeXr@lab=\toks29
-)
-(d:/Application/Profession/texlive/2026/texmf-dist/tex/latex/caption/caption.st
-y
-Package: caption 2023/08/05 v3.6o Customizing captions (AR)
-
-(d:/Application/Profession/texlive/2026/texmf-dist/tex/latex/caption/caption3.s
-ty
-Package: caption3 2023/07/31 v2.4d caption3 kernel (AR)
-\caption@tempdima=\dimen280
-\captionmargin=\dimen281
-\caption@leftmargin=\dimen282
-\caption@rightmargin=\dimen283
-\caption@width=\dimen284
-\caption@indent=\dimen285
-\caption@parindent=\dimen286
-\caption@hangindent=\dimen287
-Package caption Info: Standard document class detected.
-)
-\c@caption@flags=\count338
-\c@continuedfloat=\count339
-Package caption Info: float package is loaded.
-Package caption Info: longtable package is loaded.
-
-(d:/Application/Profession/texlive/2026/texmf-dist/tex/latex/caption/ltcaption.
-sty
-Package: ltcaption 2021/01/08 v1.4c longtable captions (AR)
-))
-(d:/Application/Profession/texlive/2026/texmf-dist/tex/latex/caption/subcaption
+(d:/Application/Profession/texlive/2026/texmf-dist/tex/latex/pgf/frontendlayer/
+tikz.sty
+(d:/Application/Profession/texlive/2026/texmf-dist/tex/latex/pgf/basiclayer/pgf
 .sty
-Package: subcaption 2023/07/28 v1.6b Sub-captions (AR)
-Package caption Info: New subtype `subfigure' on input line 238.
-\c@subfigure=\count340
-Package caption Info: New subtype `subtable' on input line 238.
-\c@subtable=\count341
+(d:/Application/Profession/texlive/2026/texmf-dist/tex/latex/pgf/utilities/pgfr
+cs.sty
+(d:/Application/Profession/texlive/2026/texmf-dist/tex/generic/pgf/utilities/pg
+futil-common.tex
+\pgfutil@everybye=\toks24
+\pgfutil@tempdima=\dimen257
+\pgfutil@tempdimb=\dimen258
 )
-(d:/Application/Profession/texlive/2026/texmf-dist/tex/latex/enumitem/enumitem.
-sty
-Package: enumitem 2025/02/06 v3.11 Customized lists
-\labelindent=\skip71
-\enit@outerparindent=\dimen288
-\enit@toks=\toks30
-\enit@inbox=\box67
-\enit@count@id=\count342
-\enitdp@description=\count343
-) (d:/Application/Profession/texlive/2026/texmf-dist/tex/latex/xcolor/xcolor.st
-y
+(d:/Application/Profession/texlive/2026/texmf-dist/tex/generic/pgf/utilities/pg
+futil-latex.def
+\pgfutil@abb=\box58
+)
+(d:/Application/Profession/texlive/2026/texmf-dist/tex/generic/pgf/utilities/pg
+frcs.code.tex
+(d:/Application/Profession/texlive/2026/texmf-dist/tex/generic/pgf/pgf.revision
+.tex)
+Package: pgfrcs 2025-08-29 v3.1.11a (3.1.11a)
+))
+Package: pgf 2025-08-29 v3.1.11a (3.1.11a)
+
+(d:/Application/Profession/texlive/2026/texmf-dist/tex/latex/pgf/basiclayer/pgf
+core.sty
+(d:/Application/Profession/texlive/2026/texmf-dist/tex/latex/pgf/systemlayer/pg
+fsys.sty
+(d:/Application/Profession/texlive/2026/texmf-dist/tex/generic/pgf/systemlayer/
+pgfsys.code.tex
+Package: pgfsys 2025-08-29 v3.1.11a (3.1.11a)
+
+(d:/Application/Profession/texlive/2026/texmf-dist/tex/generic/pgf/utilities/pg
+fkeys.code.tex
+\pgfkeys@pathtoks=\toks25
+\pgfkeys@temptoks=\toks26
+
+(d:/Application/Profession/texlive/2026/texmf-dist/tex/generic/pgf/utilities/pg
+fkeyslibraryfiltered.code.tex
+\pgfkeys@tmptoks=\toks27
+))
+\pgf@x=\dimen259
+\pgf@y=\dimen260
+\pgf@xa=\dimen261
+\pgf@ya=\dimen262
+\pgf@xb=\dimen263
+\pgf@yb=\dimen264
+\pgf@xc=\dimen265
+\pgf@yc=\dimen266
+\pgf@xd=\dimen267
+\pgf@yd=\dimen268
+\w@pgf@writea=\write3
+\r@pgf@reada=\read2
+\c@pgf@counta=\count325
+\c@pgf@countb=\count326
+\c@pgf@countc=\count327
+\c@pgf@countd=\count328
+\t@pgf@toka=\toks28
+\t@pgf@tokb=\toks29
+\t@pgf@tokc=\toks30
+\pgf@sys@id@count=\count329
+
+(d:/Application/Profession/texlive/2026/texmf-dist/tex/generic/pgf/systemlayer/
+pgf.cfg
+File: pgf.cfg 2025-08-29 v3.1.11a (3.1.11a)
+)
+Driver file for pgf: pgfsys-xetex.def
+
+(d:/Application/Profession/texlive/2026/texmf-dist/tex/generic/pgf/systemlayer/
+pgfsys-xetex.def
+File: pgfsys-xetex.def 2025-08-29 v3.1.11a (3.1.11a)
+
+(d:/Application/Profession/texlive/2026/texmf-dist/tex/generic/pgf/systemlayer/
+pgfsys-dvipdfmx.def
+File: pgfsys-dvipdfmx.def 2025-08-29 v3.1.11a (3.1.11a)
+
+(d:/Application/Profession/texlive/2026/texmf-dist/tex/generic/pgf/systemlayer/
+pgfsys-common-pdf.def
+File: pgfsys-common-pdf.def 2025-08-29 v3.1.11a (3.1.11a)
+)
+\pgfsys@objnum=\count330
+)))
+(d:/Application/Profession/texlive/2026/texmf-dist/tex/generic/pgf/systemlayer/
+pgfsyssoftpath.code.tex
+File: pgfsyssoftpath.code.tex 2025-08-29 v3.1.11a (3.1.11a)
+\pgfsyssoftpath@smallbuffer@items=\count331
+\pgfsyssoftpath@bigbuffer@items=\count332
+)
+(d:/Application/Profession/texlive/2026/texmf-dist/tex/generic/pgf/systemlayer/
+pgfsysprotocol.code.tex
+File: pgfsysprotocol.code.tex 2025-08-29 v3.1.11a (3.1.11a)
+)) (d:/Application/Profession/texlive/2026/texmf-dist/tex/latex/xcolor/xcolor.s
+ty
 Package: xcolor 2024/09/29 v3.02 LaTeX color extensions (UK)
 
 (d:/Application/Profession/texlive/2026/texmf-dist/tex/latex/graphics-cfg/color
@@ -774,34 +740,461 @@ Package xcolor Info: Model `HSB' substituted by `hsb' on input line 1370.
 Package xcolor Info: Model `Gray' substituted by `gray' on input line 1371.
 Package xcolor Info: Model `wave' substituted by `hsb' on input line 1372.
 )
+(d:/Application/Profession/texlive/2026/texmf-dist/tex/generic/pgf/basiclayer/p
+gfcore.code.tex
+Package: pgfcore 2025-08-29 v3.1.11a (3.1.11a)
+
+(d:/Application/Profession/texlive/2026/texmf-dist/tex/generic/pgf/math/pgfmath
+.code.tex
+(d:/Application/Profession/texlive/2026/texmf-dist/tex/generic/pgf/math/pgfmath
+util.code.tex)
+(d:/Application/Profession/texlive/2026/texmf-dist/tex/generic/pgf/math/pgfmath
+parser.code.tex
+\pgfmath@dimen=\dimen269
+\pgfmath@count=\count333
+\pgfmath@box=\box59
+\pgfmath@toks=\toks31
+\pgfmath@stack@operand=\toks32
+\pgfmath@stack@operation=\toks33
+)
+(d:/Application/Profession/texlive/2026/texmf-dist/tex/generic/pgf/math/pgfmath
+functions.code.tex)
+(d:/Application/Profession/texlive/2026/texmf-dist/tex/generic/pgf/math/pgfmath
+functions.basic.code.tex)
+(d:/Application/Profession/texlive/2026/texmf-dist/tex/generic/pgf/math/pgfmath
+functions.trigonometric.code.tex)
+(d:/Application/Profession/texlive/2026/texmf-dist/tex/generic/pgf/math/pgfmath
+functions.random.code.tex)
+(d:/Application/Profession/texlive/2026/texmf-dist/tex/generic/pgf/math/pgfmath
+functions.comparison.code.tex)
+(d:/Application/Profession/texlive/2026/texmf-dist/tex/generic/pgf/math/pgfmath
+functions.base.code.tex)
+(d:/Application/Profession/texlive/2026/texmf-dist/tex/generic/pgf/math/pgfmath
+functions.round.code.tex)
+(d:/Application/Profession/texlive/2026/texmf-dist/tex/generic/pgf/math/pgfmath
+functions.misc.code.tex)
+(d:/Application/Profession/texlive/2026/texmf-dist/tex/generic/pgf/math/pgfmath
+functions.integerarithmetics.code.tex)
+(d:/Application/Profession/texlive/2026/texmf-dist/tex/generic/pgf/math/pgfmath
+calc.code.tex)
+(d:/Application/Profession/texlive/2026/texmf-dist/tex/generic/pgf/math/pgfmath
+float.code.tex
+\c@pgfmathroundto@lastzeros=\count334
+))
+(d:/Application/Profession/texlive/2026/texmf-dist/tex/generic/pgf/math/pgfint.
+code.tex)
+(d:/Application/Profession/texlive/2026/texmf-dist/tex/generic/pgf/basiclayer/p
+gfcorepoints.code.tex
+File: pgfcorepoints.code.tex 2025-08-29 v3.1.11a (3.1.11a)
+\pgf@picminx=\dimen270
+\pgf@picmaxx=\dimen271
+\pgf@picminy=\dimen272
+\pgf@picmaxy=\dimen273
+\pgf@pathminx=\dimen274
+\pgf@pathmaxx=\dimen275
+\pgf@pathminy=\dimen276
+\pgf@pathmaxy=\dimen277
+\pgf@xx=\dimen278
+\pgf@xy=\dimen279
+\pgf@yx=\dimen280
+\pgf@yy=\dimen281
+\pgf@zx=\dimen282
+\pgf@zy=\dimen283
+)
+(d:/Application/Profession/texlive/2026/texmf-dist/tex/generic/pgf/basiclayer/p
+gfcorepathconstruct.code.tex
+File: pgfcorepathconstruct.code.tex 2025-08-29 v3.1.11a (3.1.11a)
+\pgf@path@lastx=\dimen284
+\pgf@path@lasty=\dimen285
+)
+(d:/Application/Profession/texlive/2026/texmf-dist/tex/generic/pgf/basiclayer/p
+gfcorepathusage.code.tex
+File: pgfcorepathusage.code.tex 2025-08-29 v3.1.11a (3.1.11a)
+\pgf@shorten@end@additional=\dimen286
+\pgf@shorten@start@additional=\dimen287
+)
+(d:/Application/Profession/texlive/2026/texmf-dist/tex/generic/pgf/basiclayer/p
+gfcorescopes.code.tex
+File: pgfcorescopes.code.tex 2025-08-29 v3.1.11a (3.1.11a)
+\pgfpic=\box60
+\pgf@hbox=\box61
+\pgf@layerbox@main=\box62
+\pgf@picture@serial@count=\count335
+)
+(d:/Application/Profession/texlive/2026/texmf-dist/tex/generic/pgf/basiclayer/p
+gfcoregraphicstate.code.tex
+File: pgfcoregraphicstate.code.tex 2025-08-29 v3.1.11a (3.1.11a)
+\pgflinewidth=\dimen288
+)
+(d:/Application/Profession/texlive/2026/texmf-dist/tex/generic/pgf/basiclayer/p
+gfcoretransformations.code.tex
+File: pgfcoretransformations.code.tex 2025-08-29 v3.1.11a (3.1.11a)
+\pgf@pt@x=\dimen289
+\pgf@pt@y=\dimen290
+\pgf@pt@temp=\dimen291
+)
+(d:/Application/Profession/texlive/2026/texmf-dist/tex/generic/pgf/basiclayer/p
+gfcorequick.code.tex
+File: pgfcorequick.code.tex 2025-08-29 v3.1.11a (3.1.11a)
+)
+(d:/Application/Profession/texlive/2026/texmf-dist/tex/generic/pgf/basiclayer/p
+gfcoreobjects.code.tex
+File: pgfcoreobjects.code.tex 2025-08-29 v3.1.11a (3.1.11a)
+)
+(d:/Application/Profession/texlive/2026/texmf-dist/tex/generic/pgf/basiclayer/p
+gfcorepathprocessing.code.tex
+File: pgfcorepathprocessing.code.tex 2025-08-29 v3.1.11a (3.1.11a)
+)
+(d:/Application/Profession/texlive/2026/texmf-dist/tex/generic/pgf/basiclayer/p
+gfcorearrows.code.tex
+File: pgfcorearrows.code.tex 2025-08-29 v3.1.11a (3.1.11a)
+\pgfarrowsep=\dimen292
+)
+(d:/Application/Profession/texlive/2026/texmf-dist/tex/generic/pgf/basiclayer/p
+gfcoreshade.code.tex
+File: pgfcoreshade.code.tex 2025-08-29 v3.1.11a (3.1.11a)
+\pgf@max=\dimen293
+\pgf@sys@shading@range@num=\count336
+\pgf@shadingcount=\count337
+)
+(d:/Application/Profession/texlive/2026/texmf-dist/tex/generic/pgf/basiclayer/p
+gfcoreimage.code.tex
+File: pgfcoreimage.code.tex 2025-08-29 v3.1.11a (3.1.11a)
+)
+(d:/Application/Profession/texlive/2026/texmf-dist/tex/generic/pgf/basiclayer/p
+gfcoreexternal.code.tex
+File: pgfcoreexternal.code.tex 2025-08-29 v3.1.11a (3.1.11a)
+\pgfexternal@startupbox=\box63
+)
+(d:/Application/Profession/texlive/2026/texmf-dist/tex/generic/pgf/basiclayer/p
+gfcorelayers.code.tex
+File: pgfcorelayers.code.tex 2025-08-29 v3.1.11a (3.1.11a)
+)
+(d:/Application/Profession/texlive/2026/texmf-dist/tex/generic/pgf/basiclayer/p
+gfcoretransparency.code.tex
+File: pgfcoretransparency.code.tex 2025-08-29 v3.1.11a (3.1.11a)
+)
+(d:/Application/Profession/texlive/2026/texmf-dist/tex/generic/pgf/basiclayer/p
+gfcorepatterns.code.tex
+File: pgfcorepatterns.code.tex 2025-08-29 v3.1.11a (3.1.11a)
+)
+(d:/Application/Profession/texlive/2026/texmf-dist/tex/generic/pgf/basiclayer/p
+gfcorerdf.code.tex
+File: pgfcorerdf.code.tex 2025-08-29 v3.1.11a (3.1.11a)
+)))
+(d:/Application/Profession/texlive/2026/texmf-dist/tex/generic/pgf/modules/pgfm
+oduleshapes.code.tex
+File: pgfmoduleshapes.code.tex 2025-08-29 v3.1.11a (3.1.11a)
+\pgfnodeparttextbox=\box64
+)
+(d:/Application/Profession/texlive/2026/texmf-dist/tex/generic/pgf/modules/pgfm
+oduleplot.code.tex
+File: pgfmoduleplot.code.tex 2025-08-29 v3.1.11a (3.1.11a)
+)
+(d:/Application/Profession/texlive/2026/texmf-dist/tex/latex/pgf/compatibility/
+pgfcomp-version-0-65.sty
+Package: pgfcomp-version-0-65 2025-08-29 v3.1.11a (3.1.11a)
+\pgf@nodesepstart=\dimen294
+\pgf@nodesepend=\dimen295
+)
+(d:/Application/Profession/texlive/2026/texmf-dist/tex/latex/pgf/compatibility/
+pgfcomp-version-1-18.sty
+Package: pgfcomp-version-1-18 2025-08-29 v3.1.11a (3.1.11a)
+))
+(d:/Application/Profession/texlive/2026/texmf-dist/tex/latex/pgf/utilities/pgff
+or.sty
+(d:/Application/Profession/texlive/2026/texmf-dist/tex/latex/pgf/utilities/pgfk
+eys.sty
+(d:/Application/Profession/texlive/2026/texmf-dist/tex/generic/pgf/utilities/pg
+fkeys.code.tex))
+(d:/Application/Profession/texlive/2026/texmf-dist/tex/latex/pgf/math/pgfmath.s
+ty
+(d:/Application/Profession/texlive/2026/texmf-dist/tex/generic/pgf/math/pgfmath
+.code.tex))
+(d:/Application/Profession/texlive/2026/texmf-dist/tex/generic/pgf/utilities/pg
+ffor.code.tex
+Package: pgffor 2025-08-29 v3.1.11a (3.1.11a)
+\pgffor@iter=\dimen296
+\pgffor@skip=\dimen297
+\pgffor@stack=\toks34
+\pgffor@toks=\toks35
+))
+(d:/Application/Profession/texlive/2026/texmf-dist/tex/generic/pgf/frontendlaye
+r/tikz/tikz.code.tex
+Package: tikz 2025-08-29 v3.1.11a (3.1.11a)
+
+(d:/Application/Profession/texlive/2026/texmf-dist/tex/generic/pgf/libraries/pg
+flibraryplothandlers.code.tex
+File: pgflibraryplothandlers.code.tex 2025-08-29 v3.1.11a (3.1.11a)
+\pgf@plot@mark@count=\count338
+\pgfplotmarksize=\dimen298
+)
+\tikz@lastx=\dimen299
+\tikz@lasty=\dimen300
+\tikz@lastxsaved=\dimen301
+\tikz@lastysaved=\dimen302
+\tikz@lastmovetox=\dimen303
+\tikz@lastmovetoy=\dimen304
+\tikzleveldistance=\dimen305
+\tikzsiblingdistance=\dimen306
+\tikz@figbox=\box65
+\tikz@figbox@bg=\box66
+\tikz@tempbox=\box67
+\tikz@tempbox@bg=\box68
+\tikztreelevel=\count339
+\tikznumberofchildren=\count340
+\tikznumberofcurrentchild=\count341
+\tikz@fig@count=\count342
+
+(d:/Application/Profession/texlive/2026/texmf-dist/tex/generic/pgf/modules/pgfm
+odulematrix.code.tex
+File: pgfmodulematrix.code.tex 2025-08-29 v3.1.11a (3.1.11a)
+\pgfmatrixcurrentrow=\count343
+\pgfmatrixcurrentcolumn=\count344
+\pgf@matrix@numberofcolumns=\count345
+)
+\tikz@expandcount=\count346
+
+(d:/Application/Profession/texlive/2026/texmf-dist/tex/generic/pgf/frontendlaye
+r/tikz/libraries/tikzlibrarytopaths.code.tex
+File: tikzlibrarytopaths.code.tex 2025-08-29 v3.1.11a (3.1.11a)
+))) (d:/Application/Profession/texlive/2026/texmf-dist/tex/latex/float/float.st
+y
+Package: float 2001/11/08 v1.3d Float enhancements (AL)
+\c@float@type=\count347
+\float@exts=\toks36
+\float@box=\box69
+\@float@everytoks=\toks37
+\@floatcapt=\box70
+)
+(d:/Application/Profession/texlive/2026/texmf-dist/tex/latex/booktabs/booktabs.
+sty
+Package: booktabs 2020/01/12 v1.61803398 Publication quality tables
+\heavyrulewidth=\dimen307
+\lightrulewidth=\dimen308
+\cmidrulewidth=\dimen309
+\belowrulesep=\dimen310
+\belowbottomsep=\dimen311
+\aboverulesep=\dimen312
+\abovetopsep=\dimen313
+\cmidrulesep=\dimen314
+\cmidrulekern=\dimen315
+\defaultaddspace=\dimen316
+\@cmidla=\count348
+\@cmidlb=\count349
+\@aboverulesep=\dimen317
+\@belowrulesep=\dimen318
+\@thisruleclass=\count350
+\@lastruleclass=\count351
+\@thisrulewidth=\dimen319
+)
+(d:/Application/Profession/texlive/2026/texmf-dist/tex/latex/tools/longtable.st
+y
+Package: longtable 2025-10-13 v4.24 Multi-page Table package (DPC)
+\LTleft=\skip63
+\LTright=\skip64
+\LTpre=\skip65
+\LTpost=\skip66
+\LTchunksize=\count352
+\LTcapwidth=\dimen320
+\LT@head=\box71
+\LT@firsthead=\box72
+\LT@foot=\box73
+\LT@lastfoot=\box74
+\LT@gbox=\box75
+\LT@cols=\count353
+\LT@rows=\count354
+\c@LT@tables=\count355
+\c@LT@chunks=\count356
+\LT@p@ftn=\toks38
+) (d:/Application/Profession/texlive/2026/texmf-dist/tex/latex/tools/array.sty
+Package: array 2025/09/25 v2.6n Tabular extension package (FMi)
+\col@sep=\dimen321
+\ar@mcellbox=\box76
+\extrarowheight=\dimen322
+\NC@list=\toks39
+\extratabsurround=\skip67
+\backup@length=\skip68
+\ar@cellbox=\box77
+)
+(d:/Application/Profession/texlive/2026/texmf-dist/tex/latex/tools/tabularx.sty
+Package: tabularx 2023/12/11 v2.12a `tabularx' package (DPC)
+\TX@col@width=\dimen323
+\TX@old@table=\dimen324
+\TX@old@col=\dimen325
+\TX@target=\dimen326
+\TX@delta=\dimen327
+\TX@cols=\count357
+\TX@ftn=\toks40
+)
+(d:/Application/Profession/texlive/2026/texmf-dist/tex/latex/multirow/multirow.
+sty
+Package: multirow 2024/11/12 v2.9 Span multiple rows of a table
+\multirow@colwidth=\skip69
+\multirow@cntb=\count358
+\multirow@dima=\skip70
+\bigstrutjot=\dimen328
+)
+(d:/Application/Profession/texlive/2026/texmf-dist/tex/latex/makecell/makecell.
+sty
+Package: makecell 2009/08/03 V0.1e Managing of Tab Column Heads and Cells
+\rotheadsize=\dimen329
+\c@nlinenum=\count359
+\TeXr@lab=\toks41
+)
+(d:/Application/Profession/texlive/2026/texmf-dist/tex/latex/caption/caption.st
+y
+Package: caption 2023/08/05 v3.6o Customizing captions (AR)
+
+(d:/Application/Profession/texlive/2026/texmf-dist/tex/latex/caption/caption3.s
+ty
+Package: caption3 2023/07/31 v2.4d caption3 kernel (AR)
+\caption@tempdima=\dimen330
+\captionmargin=\dimen331
+\caption@leftmargin=\dimen332
+\caption@rightmargin=\dimen333
+\caption@width=\dimen334
+\caption@indent=\dimen335
+\caption@parindent=\dimen336
+\caption@hangindent=\dimen337
+Package caption Info: Standard document class detected.
+)
+\c@caption@flags=\count360
+\c@continuedfloat=\count361
+Package caption Info: float package is loaded.
+Package caption Info: longtable package is loaded.
+
+(d:/Application/Profession/texlive/2026/texmf-dist/tex/latex/caption/ltcaption.
+sty
+Package: ltcaption 2021/01/08 v1.4c longtable captions (AR)
+))
+(d:/Application/Profession/texlive/2026/texmf-dist/tex/latex/caption/subcaption
+.sty
+Package: subcaption 2023/07/28 v1.6b Sub-captions (AR)
+Package caption Info: New subtype `subfigure' on input line 238.
+\c@subfigure=\count362
+Package caption Info: New subtype `subtable' on input line 238.
+\c@subtable=\count363
+)
+(d:/Application/Profession/texlive/2026/texmf-dist/tex/latex/enumitem/enumitem.
+sty
+Package: enumitem 2025/02/06 v3.11 Customized lists
+\labelindent=\skip71
+\enit@outerparindent=\dimen338
+\enit@toks=\toks42
+\enit@inbox=\box78
+\enit@count@id=\count364
+\enitdp@description=\count365
+)
+(d:/Application/Profession/texlive/2026/texmf-dist/tex/latex/fvextra/fvextra.st
+y
+Package: fvextra 2026/02/25 v1.14.0 fvextra - extensions and patches for fancyv
+rb
+
+(d:/Application/Profession/texlive/2026/texmf-dist/tex/latex/etoolbox/etoolbox.
+sty
+Package: etoolbox 2025/10/02 v2.5m e-TeX tools for LaTeX (JAW)
+\etb@tempcnta=\count366
+)
+(d:/Application/Profession/texlive/2026/texmf-dist/tex/latex/fancyvrb/fancyvrb.
+sty
+Package: fancyvrb 2025/07/28 4.6 verbatim text (tvz,hv)
+\FV@CodeLineNo=\count367
+\FV@InFile=\read3
+\FV@TabBox=\box79
+\c@FancyVerbLine=\count368
+\FV@StepNumber=\count369
+\FV@OutFile=\write4
+)
+(d:/Application/Profession/texlive/2026/texmf-dist/tex/latex/upquote/upquote.st
+y
+Package: upquote 2012/04/19 v1.3 upright-quote and grave-accent glyphs in verba
+tim
+(d:/Application/Profession/texlive/2026/texmf-dist/tex/latex/base/textcomp.sty
+Package: textcomp 2024/04/24 v2.1b Standard LaTeX package
+)) (d:/Application/Profession/texlive/2026/texmf-dist/tex/latex/lineno/lineno.s
+ty
+Package: lineno 2026/02/16 line numbers on paragraphs v5.7
+
+(d:/Application/Profession/texlive/2026/texmf-dist/tex/latex/kvoptions/kvoption
+s.sty
+Package: kvoptions 2022-06-15 v3.15 Key value format for package options (HO)
+
+(d:/Application/Profession/texlive/2026/texmf-dist/tex/generic/ltxcmds/ltxcmds.
+sty
+Package: ltxcmds 2023-12-04 v1.26 LaTeX kernel commands for general use (HO)
+)
+(d:/Application/Profession/texlive/2026/texmf-dist/tex/latex/kvsetkeys/kvsetkey
+s.sty
+Package: kvsetkeys 2022-10-05 v1.19 Key value parser (HO)
+))
+\linenopenalty=\count370
+\output=\toks43
+\linenoprevgraf=\count371
+\linenumbersep=\dimen339
+\linenumberwidth=\dimen340
+\c@linenumber=\count372
+\c@pagewiselinenumber=\count373
+\c@LN@truepage=\count374
+\c@internallinenumber=\count375
+\c@internallinenumbers=\count376
+\quotelinenumbersep=\dimen341
+\bframerule=\dimen342
+\bframesep=\dimen343
+\bframebox=\box80
+\@LN@amsmath@ams@eqpen=\count377
+)
+\c@FancyVerbWriteLine=\count378
+\c@FancyVerbBufferLine=\count379
+\c@FV@TrueTabGroupLevel=\count380
+\c@FV@TrueTabCounter=\count381
+\FV@TabBox@Group=\box81
+\FV@bgcolorstructbox=\box82
+\FV@TmpLength=\skip72
+\c@FV@HighlightLinesStart=\count382
+\c@FV@HighlightLinesStop=\count383
+\FV@LoopCount=\count384
+\FV@NCharsBox=\box83
+\FV@BreakIndent=\dimen344
+\FV@BreakIndentNChars=\count385
+\FV@BreakSymbolSepLeft=\dimen345
+\FV@BreakSymbolSepLeftNChars=\count386
+\FV@BreakSymbolSepRight=\dimen346
+\FV@BreakSymbolSepRightNChars=\count387
+\FV@BreakSymbolIndentLeft=\dimen347
+\FV@BreakSymbolIndentLeftNChars=\count388
+\FV@BreakSymbolIndentRight=\dimen348
+\FV@BreakSymbolIndentRightNChars=\count389
+\c@FancyVerbLineBreakLast=\count390
+\FV@LineBox=\box84
+\FV@LineIndentBox=\box85
+\c@FV@BreakBufferDepth=\count391
+\FV@LineWidth=\dimen349
+)
 (d:/Application/Profession/texlive/2026/texmf-dist/tex/latex/fancyhdr/fancyhdr.
 sty
 Package: fancyhdr 2025/02/07 v5.2 Extensive control of page headers and footers
 
-\f@nch@headwidth=\skip72
-\f@nch@offset@elh=\skip73
-\f@nch@offset@erh=\skip74
-\f@nch@offset@olh=\skip75
-\f@nch@offset@orh=\skip76
-\f@nch@offset@elf=\skip77
-\f@nch@offset@erf=\skip78
-\f@nch@offset@olf=\skip79
-\f@nch@offset@orf=\skip80
-\f@nch@height=\skip81
-\f@nch@footalignment=\skip82
-\f@nch@widthL=\skip83
-\f@nch@widthC=\skip84
-\f@nch@widthR=\skip85
-\@temptokenb=\toks31
+\f@nch@headwidth=\skip73
+\f@nch@offset@elh=\skip74
+\f@nch@offset@erh=\skip75
+\f@nch@offset@olh=\skip76
+\f@nch@offset@orh=\skip77
+\f@nch@offset@elf=\skip78
+\f@nch@offset@erf=\skip79
+\f@nch@offset@olf=\skip80
+\f@nch@offset@orf=\skip81
+\f@nch@height=\skip82
+\f@nch@footalignment=\skip83
+\f@nch@widthL=\skip84
+\f@nch@widthC=\skip85
+\f@nch@widthR=\skip86
+\@temptokenb=\toks44
 )
 (d:/Application/Profession/texlive/2026/texmf-dist/tex/latex/hyperref/hyperref.
 sty
 Package: hyperref 2026-01-29 v7.01p Hypertext links for LaTeX
 
-(d:/Application/Profession/texlive/2026/texmf-dist/tex/latex/kvsetkeys/kvsetkey
-s.sty
-Package: kvsetkeys 2022-10-05 v1.19 Key value parser (HO)
-)
 (d:/Application/Profession/texlive/2026/texmf-dist/tex/generic/kvdefinekeys/kvd
 efinekeys.sty
 Package: kvdefinekeys 2019-12-19 v1.6 Define keys (HO)
@@ -810,10 +1203,6 @@ Package: kvdefinekeys 2019-12-19 v1.6 Define keys (HO)
 ape.sty
 Package: pdfescape 2019/12/09 v1.15 Implements pdfTeX's escape features (HO)
 
-(d:/Application/Profession/texlive/2026/texmf-dist/tex/generic/ltxcmds/ltxcmds.
-sty
-Package: ltxcmds 2023-12-04 v1.26 LaTeX kernel commands for general use (HO)
-)
 (d:/Application/Profession/texlive/2026/texmf-dist/tex/generic/pdftexcmds/pdfte
 xcmds.sty
 Package: pdftexcmds 2020-06-27 v0.33 Utility functions of pdfTeX for LuaTeX (HO
@@ -842,26 +1231,17 @@ Package: refcount 2019/12/15 v3.6 Data extraction from label references (HO)
 (d:/Application/Profession/texlive/2026/texmf-dist/tex/generic/gettitlestring/g
 ettitlestring.sty
 Package: gettitlestring 2019/12/15 v1.6 Cleanup title references (HO)
-
-(d:/Application/Profession/texlive/2026/texmf-dist/tex/latex/kvoptions/kvoption
-s.sty
-Package: kvoptions 2022-06-15 v3.15 Key value format for package options (HO)
-))
-\c@section@level=\count344
 )
-(d:/Application/Profession/texlive/2026/texmf-dist/tex/latex/etoolbox/etoolbox.
-sty
-Package: etoolbox 2025/10/02 v2.5m e-TeX tools for LaTeX (JAW)
-\etb@tempcnta=\count345
+\c@section@level=\count392
 )
 (d:/Application/Profession/texlive/2026/texmf-dist/tex/generic/stringenc/string
 enc.sty
 Package: stringenc 2019/11/29 v1.12 Convert strings between diff. encodings (HO
 )
 )
-\@linkdim=\dimen289
-\Hy@linkcounter=\count346
-\Hy@pagecounter=\count347
+\@linkdim=\dimen350
+\Hy@linkcounter=\count393
+\Hy@pagecounter=\count394
 
 (d:/Application/Profession/texlive/2026/texmf-dist/tex/latex/hyperref/pd1enc.de
 f
@@ -871,7 +1251,7 @@ File: pd1enc.def 2026-01-29 v7.01p Hyperref: PDFDocEncoding definition (HO)
 sty
 Package: intcalc 2019/12/15 v1.3 Expandable calculations with integers (HO)
 )
-\Hy@SavedSpaceFactor=\count348
+\Hy@SavedSpaceFactor=\count395
 
 (d:/Application/Profession/texlive/2026/texmf-dist/tex/latex/hyperref/puenc.def
 File: puenc.def 2026-01-29 v7.01p Hyperref: PDF Unicode definition (HO)
@@ -887,13 +1267,13 @@ Package hyperref Info: Plain pages OFF on input line 4216.
 Package hyperref Info: Backreferencing OFF on input line 4221.
 Package hyperref Info: Implicit mode ON; LaTeX internals redefined.
 Package hyperref Info: Bookmarks ON on input line 4468.
-\c@Hy@tempcnt=\count349
+\c@Hy@tempcnt=\count396
 (d:/Application/Profession/texlive/2026/texmf-dist/tex/latex/url/url.sty
 \Urlmuskip=\muskip18
 Package: url 2013/09/16  ver 3.4  Verb mode for urls, etc.
 )
 LaTeX Info: Redefining \url on input line 4807.
-\XeTeXLinkMargin=\dimen290
+\XeTeXLinkMargin=\dimen351
 
 (d:/Application/Profession/texlive/2026/texmf-dist/tex/generic/bitset/bitset.st
 y
@@ -904,9 +1284,9 @@ tcalc.sty
 Package: bigintcalc 2019/12/15 v1.5 Expandable calculations on big integers (HO
 )
 ))
-\Fld@menulength=\count350
-\Field@Width=\dimen291
-\Fld@charsize=\dimen292
+\Fld@menulength=\count397
+\Field@Width=\dimen352
+\Fld@charsize=\dimen353
 Package hyperref Info: Hyper figures OFF on input line 6084.
 Package hyperref Info: Link nesting OFF on input line 6089.
 Package hyperref Info: Hyper index ON on input line 6092.
@@ -914,20 +1294,20 @@ Package hyperref Info: backreferencing OFF on input line 6099.
 Package hyperref Info: Link coloring ON on input line 6102.
 Package hyperref Info: Link coloring with OCG OFF on input line 6109.
 Package hyperref Info: PDF/A mode OFF on input line 6114.
-\Hy@abspage=\count351
-\c@Item=\count352
-\c@Hfootnote=\count353
+\Hy@abspage=\count398
+\c@Item=\count399
+\c@Hfootnote=\count400
 )
 Package hyperref Info: Driver (autodetected): hxetex.
 
 (d:/Application/Profession/texlive/2026/texmf-dist/tex/latex/hyperref/hxetex.de
 f
 File: hxetex.def 2026-01-29 v7.01p Hyperref driver for XeTeX
-\pdfm@box=\box68
-\c@Hy@AnnotLevel=\count354
-\HyField@AnnotCount=\count355
-\Fld@listcount=\count356
-\c@bookmark@seq@number=\count357
+\pdfm@box=\box86
+\c@Hy@AnnotLevel=\count401
+\HyField@AnnotCount=\count402
+\Fld@listcount=\count403
+\c@bookmark@seq@number=\count404
 
 (d:/Application/Profession/texlive/2026/texmf-dist/tex/latex/rerunfilecheck/rer
 unfilecheck.sty
@@ -940,7 +1320,7 @@ Package: uniquecounter 2019/12/15 v1.4 Provide unlimited unique counter (HO)
 Package uniquecounter Info: New unique counter `rerunfilecheck' on input line 2
 84.
 )
-\Hy@SectionHShift=\skip86
+\Hy@SectionHShift=\skip87
 )) (./main.aux)
 \openout1 = `main.aux'.
 
@@ -1060,8 +1440,8 @@ Package caption Info: hyperref package is loaded.
 Package caption Info: End \AtBeginDocument code.
 Package hyperref Info: Link coloring ON on input line 8.
 (./main.out) (./main.out)
-\@outlinefile=\write3
-\openout3 = `main.out'.
+\@outlinefile=\write5
+\openout5 = `main.out'.
 
 (./sections/cover.tex
 LaTeX Font Info:    Trying to load font information for U+msa on input line 20.
@@ -1105,178 +1485,89 @@ Package fontspec Info:
 ]) (./sections/abstract.tex [1]) (./main.toc [2
 
 ])
-\tf@toc=\write4
-\openout4 = `main.toc'.
+\tf@toc=\write6
+\openout6 = `main.toc'.
 
 [3] (./sections/01_intro_data.tex [1
 
 ]
 File: ../figures/eda/eda_target_distribution.png Graphic file (type bmp)
 <../figures/eda/eda_target_distribution.png>
+[2]
 File: ../figures/eda/eda_time_coordinate.png Graphic file (type bmp)
 <../figures/eda/eda_time_coordinate.png>
-) [2] (./sections/02_preprocessing_features.tex [3
+File: ../figures/eda/eda_duration_by_hour.png Graphic file (type bmp)
+<../figures/eda/eda_duration_by_hour.png>
+) [3
+
+] (./sections/02_preprocessing_features.tex [4
 
 ]
 File: ../figures/eda/eda_feature_distribution.png Graphic file (type bmp)
 <../figures/eda/eda_feature_distribution.png>
-[4]) [5] (./sections/03_methods_design.tex [6
+[5
 
-]
-Overfull \hbox (40.06808pt too wide) in paragraph at lines 60--61
-[]\TU/SimSun(0)/m/n/12 本 组 在 $[][][] [] [][][][][][] [] [][]$ 中 统 一 封 装 \TU/lmt
-t/m/n/12 LGBMRegressor\TU/SimSun(0)/m/n/12 ，|  默 认 开 启 \TU/lmtt/m/n/12 objectiv
-e="regression"\TU/SimSun(0)/m/n/12 、|
- []
+]) [6
 
+] (./sections/03_methods_design.tex [7
 
-Underfull \hbox (badness 10000) in paragraph at lines 60--61
-\TU/lmtt/m/n/12 max_depth=-1\TU/SimSun(0)/m/n/12 、| \TU/lmtt/m/n/12 min_child_s
-amples=20\TU/SimSun(0)/m/n/12 、| \TU/lmtt/m/n/12 subsample=1.0\TU/SimSun(0)/m/n
-/12 、| \TU/lmtt/m/n/12 colsample_bytree=1.0\TU/SimSun(0)/m/n/12 、|
- []
+] [8
 
-[7]
-Overfull \hbox (32.95686pt too wide) in paragraph at lines 96--96
-[]|$\OMS/cmsy/m/n/10 f\OT1/cmr/m/n/10 (1\OML/cmm/m/it/10 :\OT1/cmr/m/n/10 0\OML
-/cmm/m/it/10 ; \OT1/cmr/m/n/10 0)\OML/cmm/m/it/10 ; \OT1/cmr/m/n/10 (0\OML/cmm/
-m/it/10 :\OT1/cmr/m/n/10 9\OML/cmm/m/it/10 ; \OT1/cmr/m/n/10 1)\OML/cmm/m/it/10
- ; \OT1/cmr/m/n/10 (0\OML/cmm/m/it/10 :\OT1/cmr/m/n/10 8\OML/cmm/m/it/10 ; \OT1
-/cmr/m/n/10 1)\OML/cmm/m/it/10 ; \OT1/cmr/m/n/10 (0\OML/cmm/m/it/10 :\OT1/cmr/m
-/n/10 8\OML/cmm/m/it/10 ; \OT1/cmr/m/n/10 5)\OMS/cmsy/m/n/10 g$|  
- []
+] [9
 
-[8] [9]
-Overfull \hbox (1.7149pt too wide) in paragraph at lines 120--121
-[]\TU/SimSun(0)/b/n/12 数 据 口 径\TU/SimSun(0)/m/n/12 ：|  所 有 模 型 使 用 同 一 份 $[][][
-][][][][][][] [] [][][][][][][][] [] [][] [] [][][][][][][]$ 与 $[][][][][][][][
-][] []
- []
+] [10
 
-[10]) [11] (./sections/04_model_results.tex [12
-
-]
+]) [11] (./sections/04_model_results.tex
 File: ../figures/modeling/model_comparison.png Graphic file (type bmp)
 <../figures/modeling/model_comparison.png>
-[13]
-Underfull \hbox (badness 1406) in paragraph at lines 80--81
-[]\TU/SimSun(0)/b/n/12 干 净 重 训 核 验 与 基 线 冻 结\TU/SimSun(0)/m/n/12 ：|  将 \TU/lmr/
-m/n/12 LightGBM \TU/SimSun(0)/m/n/12 第 \TU/lmr/m/n/12 #22 \TU/SimSun(0)/m/n/12 
-轮 的 最 优 参 数 固 定 为
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 117--117
-[]|\TU/lmtt/m/n/10.95 n_estimators=160\TU/lmr/m/n/10.95 , \TU/lmtt/m/n/10.95 ma
-x_depth=20\TU/lmr/m/n/10.95 ,
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 117--117
-\TU/lmtt/m/n/10.95 min_samples_leaf=5\TU/lmr/m/n/10.95 , \TU/lmtt/m/n/10.95 max
-_features=1.0\TU/lmr/m/n/10.95 ,
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 117--117
-[]|\TU/lmtt/m/n/10.95 objective="regression"\TU/lmr/m/n/10.95 , \TU/lmtt/m/n/10
-.95 n_estimators=2651\TU/lmr/m/n/10.95 ,
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 117--117
-\TU/lmtt/m/n/10.95 learning_rate=0.03\TU/lmr/m/n/10.95 , \TU/lmtt/m/n/10.95 num
-_leaves=255\TU/lmr/m/n/10.95 ,
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 117--117
-\TU/lmtt/m/n/10.95 max_depth=-1\TU/lmr/m/n/10.95 , \TU/lmtt/m/n/10.95 min_child
-_samples=100\TU/lmr/m/n/10.95 ,
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 117--117
-\TU/lmtt/m/n/10.95 subsample=1.0\TU/lmr/m/n/10.95 , \TU/lmtt/m/n/10.95 subsampl
-e_freq=0\TU/lmr/m/n/10.95 ,
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 117--117
-\TU/lmtt/m/n/10.95 colsample_bytree=1.0\TU/lmr/m/n/10.95 , \TU/lmtt/m/n/10.95 r
-eg_alpha=0.0\TU/lmr/m/n/10.95 ,
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 117--117
-\TU/lmtt/m/n/10.95 reg_lambda=5.0\TU/lmr/m/n/10.95 , \TU/lmtt/m/n/10.95 determi
-nistic=True\TU/lmr/m/n/10.95 ,
- []
-
-[14]
-File: ../figures/modeling/tuning_curve.png Graphic file (type bmp)
-<../figures/modeling/tuning_curve.png>
-[15]
-File: ../figures/modeling/feature_importance.png Graphic file (type bmp)
-<../figures/modeling/feature_importance.png>
-[16]
-LaTeX Font Info:    Font shape `TU/lmtt/bx/n' in size <12> not available
-(Font)              Font shape `TU/lmtt/b/n' tried instead on input line 153.
-) [17] (./sections/05_ablation_final.tex
-Underfull \hbox (badness 3746) in paragraph at lines 11--12
-\TU/SimSun(0)/m/n/12 冻 结 的 \TU/lmr/m/n/12 LightGBM \TU/SimSun(0)/m/n/12 基 线 配 置
- 为 \TU/lmtt/m/n/12 objective="regression"\TU/SimSun(0)/m/n/12 、| \TU/lmtt/m/n/1
-2 n_estimators=300
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 11--12
-\TU/SimSun(0)/m/n/12 、| \TU/lmtt/m/n/12 learning_rate=0.1\TU/SimSun(0)/m/n/12 、
-| \TU/lmtt/m/n/12 num_leaves=31\TU/SimSun(0)/m/n/12 、| \TU/lmtt/m/n/12 max_dept
-h=-1\TU/SimSun(0)/m/n/12 、| \TU/lmtt/m/n/12 min_child_samples=20
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 11--12
-\TU/SimSun(0)/m/n/12 、| \TU/lmtt/m/n/12 subsample=1.0\TU/SimSun(0)/m/n/12 、| \T
-U/lmtt/m/n/12 colsample_bytree=1.0\TU/SimSun(0)/m/n/12 、| \TU/lmtt/m/n/12 reg_a
-lpha=0.0\TU/SimSun(0)/m/n/12 、| \TU/lmtt/m/n/12 reg_lambda=0.0\TU/SimSun(0)/m/n
-/12 、|
- []
-
-[18
+[12
 
 ]
+File: ../figures/modeling/tuning_curve.png Graphic file (type bmp)
+<../figures/modeling/tuning_curve.png>
+[13
+
+] [14
+
+]
+File: ../figures/modeling/feature_importance.png Graphic file (type bmp)
+<../figures/modeling/feature_importance.png>
+) [15
+
+] (./sections/05_ablation_final.tex
 File: ../figures/evaluation/ablation_feature_groups.png Graphic file (type bmp)
 
 <../figures/evaluation/ablation_feature_groups.png>
+[16
 
-Underfull \hbox (badness 4886) in paragraph at lines 59--60
+]
+Underfull \hbox (badness 4886) in paragraph at lines 51--52
 []\TU/SimSun(0)/b/n/12 时 间 特 征 是 绝 对 核 心\TU/SimSun(0)/m/n/12 ：|  移 除 \TU/lmtt/m
 /n/12 time \TU/SimSun(0)/m/n/12 组  |（\TU/lmtt/m/n/12 pickup_month\TU/SimSun(0)/
 m/n/12 、| \TU/lmtt/m/n/12 pickup_weekday\TU/SimSun(0)/m/n/12 、|
  []
 
-[19]
-Underfull \hbox (badness 2753) in paragraph at lines 61--62
+
+Underfull \hbox (badness 2753) in paragraph at lines 53--54
 []\TU/SimSun(0)/b/n/12 派 生 空 间 与 交 互 特 征 贡 献 有 限\TU/SimSun(0)/m/n/12 ：|  移 除 \T
 U/lmtt/m/n/12 interaction \TU/SimSun(0)/m/n/12 组  |（\TU/lmtt/m/n/12 peak_distan
 ce\TU/SimSun(0)/m/n/12 、|
  []
 
+[17]
 File: ../figures/evaluation/ablation_learning_curve.png Graphic file (type bmp)
 
 <../figures/evaluation/ablation_learning_curve.png>
-[20]
+[18]
 File: ../figures/evaluation/ablation_standardization.png Graphic file (type bmp
 )
 <../figures/evaluation/ablation_standardization.png>
-[21] [22]
+[19]
 File: ../figures/evaluation/pred_vs_true.png Graphic file (type bmp)
 <../figures/evaluation/pred_vs_true.png>
 File: ../figures/evaluation/residual_hist.png Graphic file (type bmp)
 <../figures/evaluation/residual_hist.png>
-[23]) [24] (./sections/06_error_analysis.tex
+[20]) [21] (./sections/06_error_analysis.tex
 File: ../figures/evaluation/rmse_by_hour.png Graphic file (type bmp)
 <../figures/evaluation/rmse_by_hour.png>
 File: ../figures/evaluation/rmse_by_distance.png Graphic file (type bmp)
@@ -1284,11 +1575,11 @@ File: ../figures/evaluation/rmse_by_distance.png Graphic file (type bmp)
 File: ../figures/evaluation/rmse_by_passenger_count.png Graphic file (type bmp)
 
 <../figures/evaluation/rmse_by_passenger_count.png>
-[25
+[22
 
-] [26] [27] [28]) [29] (./sections/07_conclusion.tex [30
+] [23] [24] [25]) [26] (./sections/07_conclusion.tex [27
 
-]) [31] (./sections/08_team_reproduction.tex
+]) [28] (./sections/08_team_reproduction.tex
 Underfull \hbox (badness 10000) in paragraph at lines 18--18
 []|\TU/SimSun(0)/m/n/10.95 郭 骏 臣 \TU/lmr/m/n/10.95 /
  []
@@ -1338,77 +1629,95 @@ Underfull \hbox (badness 10000) in paragraph at lines 22--22
 \TU/lmtt/m/n/10.95 ablation.py\TU/SimSun(0)/m/n/10.95 、|
  []
 
-[32
+[29
 
-] [33]
-Underfull \hbox (badness 2600) in paragraph at lines 119--125
+]
+Underfull \hbox (badness 4792) in paragraph at lines 71--72
+\TU/SimSun(0)/m/n/12 若 $[][][][][][][] [] [][][][][][] [] [][][][][][][][] [] [
+][][][][][] [] [][][][]$ 已 存 在 于 工 作 目 录，|  执 行 含
+ []
+
+
+Underfull \hbox (badness 1596) in paragraph at lines 71--72
+\TU/lmtt/m/n/12 --include-standardization \TU/SimSun(0)/m/n/12 的 $[][][] [] [][
+][][][][][][] [] [][]$ 会 同 时 触 发 主 消 融；|  仅
+ []
+
+[30]
+Underfull \hbox (badness 2600) in paragraph at lines 120--126
 []\TU/SimSun(0)/m/n/12 主 消 融 命 令 中 的 \TU/lmtt/m/n/12 --baseline-config \TU/SimS
 un(0)/m/n/12 必 须 指 向 冻 结 的 $[][][][][][][] [] [][][][][][] []
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 119--125
+Underfull \hbox (badness 10000) in paragraph at lines 120--126
 [][][][][][][][] [] [][][][][][] [] [][][][]$\TU/SimSun(0)/m/n/12 ，| \TU/lmtt/m
 /n/12 --drop-groups all \TU/SimSun(0)/m/n/12 表 示 依 次 剔 除 $[][][][][][][][][] []
 
  []
 
-[34]
-Underfull \hbox (badness 6775) in paragraph at lines 148--153
+[31]
+Underfull \hbox (badness 6775) in paragraph at lines 149--154
 []\TU/SimSun(0)/b/n/12 模 型 对 比、|  调 参 与 特 征 重 要 性\TU/SimSun(0)/m/n/12 ：| $[][][
 ][][][][] [] [][][][][][] [] [][][][][] [] [][][][][][][][][][] [] [][][]$、|
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 148--153
+Underfull \hbox (badness 10000) in paragraph at lines 149--154
 [][][][][][][] [] [][][][][][] [] [][][][][][] [] [][][][][][] [] [][][][][] []
  [][][]$\TU/SimSun(0)/m/n/12 、| $[][][][][][][] [] [][][][][][] [] [][][][] [] 
 [][][][][][] []
  []
 
 
-Underfull \hbox (badness 2564) in paragraph at lines 148--153
+Underfull \hbox (badness 2564) in paragraph at lines 149--154
 [][][][]$ \TU/SimSun(0)/m/n/12 与 $[][][][][][][] [] [][][][][][] [] [][][][][][
 ][] [] [][][][][][][][][][] [] [][][]$ 由 $[][][] [] [][][][] [] [][]$ 调 用
  []
 
 
-Underfull \hbox (badness 5696) in paragraph at lines 153--156
+Underfull \hbox (badness 5696) in paragraph at lines 154--157
 []\TU/SimSun(0)/b/n/12 特 征 组 消 融 与 学 习 曲 线\TU/SimSun(0)/m/n/12 ：| $[][][][][][]
 [] [] [][][][][][][][] [] [][][][][][][][] [] [][][]$ 及 $[][][][][][][] []
  []
 
 
-Underfull \hbox (badness 2790) in paragraph at lines 153--156
+Underfull \hbox (badness 2790) in paragraph at lines 154--157
 [][][][][][][][] [] [][][][][][][][] [] [][][][][][] [] [][][][]$ \TU/SimSun(0)
 /m/n/12 由 $[][][] [] [][][][][][][][] [] [][]$ 生 成，|  对 应 表 [][]\TU/lmr/m/n/12 
-11[][]\TU/SimSun(0)/m/n/12 、|
+13[][]\TU/SimSun(0)/m/n/12 、|
  []
 
 
-Underfull \hbox (badness 4569) in paragraph at lines 156--161
+Underfull \hbox (badness 4569) in paragraph at lines 157--162
 [][][][][] [] [][][][][] [] [][]$ \TU/SimSun(0)/m/n/12 生 成；| $[][][][][][][] []
  [][][][][] [] [][][][] [] [][][][][] [] [][][][][][][] [] [][][]$、| $[][][][][
 ][][] []
  []
 
-) [35] (./sections/references.tex) [36
+) [32] (./sections/references.tex) [33
 
-] (./main.aux)
+] (./sections/appendix_code.tex
+LaTeX Font Info:    Font shape `TU/lmtt/bx/n' in size <14.4> not available
+(Font)              Font shape `TU/lmtt/b/n' tried instead on input line 7.
+[34
+
+] [35] [36] [37] [38] [39] [40] [41] [42] [43] [44] [45] [46] [47] [48]) [49] (
+./main.aux)
  ***********
 LaTeX2e <2025-11-01>
 L3 programming layer <2022/07/14>
  ***********
 Package rerunfilecheck Info: File `main.out' has not changed.
-(rerunfilecheck)             Checksum: 1D36928CC1D8B86343BEE2B7EFFCD868;7147.
+(rerunfilecheck)             Checksum: 0EE1B614FBA43764DBBB60326412DF01;9384.
  ) 
 Here is how much of TeX's memory you used:
- 19990 strings out of 470139
- 444033 string characters out of 5475303
- 851360 words of memory out of 5000000
- 48230 multiletter control sequences out of 15000+600000
- 646898 words of font info for 152 fonts, out of 8000000 for 9000
+ 31955 strings out of 470139
+ 712693 string characters out of 5475303
+ 1078181 words of memory out of 5000000
+ 59957 multiletter control sequences out of 15000+600000
+ 646946 words of font info for 158 fonts, out of 8000000 for 9000
  36 hyphenation exceptions out of 8191
- 98i,15n,114p,1215b,639s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 98i,18n,114p,1215b,1348s stack positions out of 10000i,1000n,20000p,200000b,200000s
 
-Output written on main.xdv (40 pages, 634060 bytes).
+Output written on main.xdv (53 pages, 995420 bytes).
