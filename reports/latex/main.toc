@@ -42,19 +42,19 @@
 \contentsline {subsection}{\numberline {6.3}误差来源与改进方向}{25}{subsection.6.3}%
 \contentsline {section}{\numberline {7}结论}{27}{section.7}%
 \contentsline {subsection}{\numberline {7.1}主要发现}{27}{subsection.7.1}%
-\contentsline {subsection}{\numberline {7.2}研究局限与展望}{28}{subsection.7.2}%
+\contentsline {subsection}{\numberline {7.2}研究局限与展望}{27}{subsection.7.2}%
 \contentsline {section}{\numberline {8}分工与复现说明}{29}{section.8}%
 \contentsline {subsection}{\numberline {8.1}成员分工}{29}{subsection.8.1}%
 \contentsline {subsection}{\numberline {8.2}复现步骤}{29}{subsection.8.2}%
-\contentsline {subsection}{\numberline {8.3}结果与代码对应关系}{32}{subsection.8.3}%
-\contentsline {section}{\numberline {A}核心实验代码}{34}{appendix.A}%
-\contentsline {subsection}{\numberline {A.1}环境配置（\texttt {environment.yml}）}{34}{subsection.A.1}%
-\contentsline {subsection}{\numberline {A.2}数据清洗与固定划分（\texttt {src/data\_prep.py}）}{34}{subsection.A.2}%
-\contentsline {subsection}{\numberline {A.3}特征工程（\texttt {src/features.py}）}{35}{subsection.A.3}%
-\contentsline {subsection}{\numberline {A.4}统一评价指标（\texttt {src/metrics.py}）}{36}{subsection.A.4}%
-\contentsline {subsection}{\numberline {A.5}树模型注册与工厂（\texttt {src/models.py}）}{37}{subsection.A.5}%
-\contentsline {subsection}{\numberline {A.6}Ridge 线性基线（\texttt {src/linear\_model.py}）}{39}{subsection.A.6}%
-\contentsline {subsection}{\numberline {A.7}树模型两阶段调参（\texttt {src/tune.py}）}{40}{subsection.A.7}%
-\contentsline {subsection}{\numberline {A.8}最终模型重训与预测（\texttt {src/train\_final.py}）}{43}{subsection.A.8}%
-\contentsline {subsection}{\numberline {A.9}单因素消融（\texttt {src/ablation.py}）}{44}{subsection.A.9}%
-\contentsline {subsection}{\numberline {A.10}最终测试与误差分析（\texttt {src/final\_test.py}）}{47}{subsection.A.10}%
+\contentsline {subsection}{\numberline {8.3}结果与代码对应关系}{31}{subsection.8.3}%
+\contentsline {section}{\numberline {A}核心实验代码}{33}{appendix.A}%
+\contentsline {subsection}{\numberline {A.1}环境配置（\texttt {environment.yml}）}{33}{subsection.A.1}%
+\contentsline {subsection}{\numberline {A.2}数据清洗与固定划分（\texttt {src/data\_prep.py}）}{33}{subsection.A.2}%
+\contentsline {subsection}{\numberline {A.3}特征工程（\texttt {src/features.py}）}{34}{subsection.A.3}%
+\contentsline {subsection}{\numberline {A.4}统一评价指标（\texttt {src/metrics.py}）}{35}{subsection.A.4}%
+\contentsline {subsection}{\numberline {A.5}树模型注册与工厂（\texttt {src/models.py}）}{36}{subsection.A.5}%
+\contentsline {subsection}{\numberline {A.6}Ridge 线性基线（\texttt {src/linear\_model.py}）}{38}{subsection.A.6}%
+\contentsline {subsection}{\numberline {A.7}树模型两阶段调参（\texttt {src/tune.py}）}{39}{subsection.A.7}%
+\contentsline {subsection}{\numberline {A.8}最终模型重训与预测（\texttt {src/train\_final.py}）}{42}{subsection.A.8}%
+\contentsline {subsection}{\numberline {A.9}单因素消融（\texttt {src/ablation.py}）}{43}{subsection.A.9}%
+\contentsline {subsection}{\numberline {A.10}最终测试与误差分析（\texttt {src/final\_test.py}）}{46}{subsection.A.10}%

@@ -8,7 +8,7 @@
 \subsection{分组误差分析}
 \label{sec:error-by-group}
 
-按上车时段、行程距离分箱、乘客人数等维度对绝对误差与 RMSE 进行分组统计，结果见表~\ref{tab:error-group} 与图~\ref{fig:error-group}。分组边界与字段来源由 \path{src/final_test.py} 统一定义并记录在 \texttt{error\_by\_group.csv} 中。其中距离分箱对测试集的 \texttt{haversine\_distance} 按五分位切分（每箱约 28{,}926 条），各箱边界依次约为 1.10、1.72、2.60 与 4.63 km。
+按上车时段、行程距离分箱、乘客人数等维度对误差进行分组统计，结果见表~\ref{tab:error-group} 与图~\ref{fig:error-group}。其中，距离分箱按测试集 \texttt{haversine\_distance} 的五分位切分（每箱约 28{,}926 条），各箱边界依次约为 1.10、1.72、2.60 与 4.63 km；表~\ref{tab:error-group} 中最后一列“绝对误差占比”指各分组绝对误差之和占测试集总绝对误差的比例。
 
 \begin{table}[H]
   \centering
@@ -18,7 +18,7 @@
   \resizebox{\textwidth}{!}{%
   \begin{tabular}{llccccc}
     \toprule
-    维度 & 分组 & 样本数 & RMSE（秒） & MAE（秒） & 平均残差（秒） & 误差占比 \\
+    维度 & 分组 & 样本数 & RMSE（秒） & MAE（秒） & 平均残差（秒） & 绝对误差占比 \\
     \midrule
     上车时段 & 高峰（\texttt{is\_peak}=1） & 32{,}129 & 291.70 & 184.15 & $-0.02$ & 24.49\% \\
              & 非高峰（\texttt{is\_peak}=0） & 112{,}500 & 266.19 & 162.13 & $+0.70$ & 75.51\% \\
@@ -65,7 +65,7 @@
 \subsection{典型失败样本分析}
 \label{sec:largest-errors}
 
-表~\ref{tab:largest-errors} 列出本地测试集上绝对误差最大的 5 条典型样本，数据来自 \path{results/final_test/largest_errors.csv}。这些样本均对应 1.7 小时以上的极端行程时长（6{,}261--6{,}978 秒），而模型预测仅 692--1{,}831 秒，绝对误差在 5{,}026--5{,}860 秒之间。
+表~\ref{tab:largest-errors} 列出了本地测试集上绝对误差最大的 5 条典型样本。这些样本均对应 1.7 小时以上的极端行程时长（6{,}261--6{,}978 秒），而模型预测仅 692--1{,}831 秒，绝对误差在 5{,}026--5{,}860 秒之间。
 
 \begin{table}[H]
   \centering

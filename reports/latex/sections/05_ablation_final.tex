@@ -10,12 +10,12 @@
 
 树模型消融采用冻结的 LightGBM 基线配置：回归目标、300 棵树、学习率 0.1、31 个叶节点、最小叶节点样本数 20、子采样与列采样比例均为 1.0、L1/L2 正则化系数为 0，随机种子固定为 42。Ridge 消融则以 \(\alpha=1\)、启用标准化且其余预处理流程不变的结果为基线，仅比较是否使用 \texttt{StandardScaler}。
 
-需要说明的是，本批实验的全特征基线验证集结果为 RMSE 284.3018 秒、MAE 180.4616 秒、\(R^2=0.809217\)，与调参阶段记录的同配置基线快照（RMSE 284.4128 秒）相差 0.111 秒（约 0.04\%），可能源于特征产物重新生成后的细微数值差异或 LightGBM 多线程直方图构建的波动。为保证单因素对照的内部一致性，本节特征组消融与学习曲线的 \(\Delta\mathrm{RMSE}\) 均以本批基线 284.3018 秒为统一参照。
+需要说明的是，本批消融实验的全特征基线验证集结果（RMSE 284.3018 秒、MAE 180.4616 秒、\(R^2=0.809217\)）与调参阶段的同配置基线（RMSE 284.4128 秒）存在 0.1110 秒（约 0.04\%）的细微差异，这主要源于不同批次特征产物生成及运行环境的微小波动。为保证单因素对照的内部一致性，本节所有 \(\Delta\mathrm{RMSE}\) 均以本批基线 284.3018 秒为统一参照。
 
 \subsection{特征组消融结果}
 \label{sec:feature-ablation}
 
-表~\ref{tab:ablation-feature} 汇总了以全特征基线为对照的特征组剔除实验结果，数据来自 \path{results/ablation/ablation.csv}。其中 \(\Delta\mathrm{RMSE}\) 定义为“对照组 RMSE 减基线 RMSE”：正值表示移除该组后误差上升（该组特征有贡献），负值表示误差反而下降（该组特征可能带来噪声或冗余）。
+表~\ref{tab:ablation-feature} 汇总了以全特征基线为对照的特征组剔除实验结果（复现路径见第~\ref{sec:traceability} 节）。其中 \(\Delta\mathrm{RMSE}\) 定义为对照组 RMSE 减去基线 RMSE：正值表示移除该组后误差上升（该组特征有贡献），负值表示误差反而下降（该组特征可能带来噪声或冗余）。
 
 \begin{table}[H]
   \centering
@@ -51,7 +51,7 @@
   \item \textbf{时间特征是绝对核心}：移除 \texttt{time} 组（\texttt{pickup\_month}、\texttt{pickup\_weekday}、\texttt{pickup\_hour}、\texttt{is\_weekend}、\texttt{is\_peak} 及四列周期编码，共 9 列）后，验证集 RMSE 从 284.3018 秒骤升至 341.7913 秒，\(\Delta\mathrm{RMSE}=+57.4895\) 秒（相对变差 20.22\%），MAE 上升 42.1264 秒，\(R^2\) 从 0.809217 降至 0.724258。这说明出发时段、星期与高峰标识直接刻画了路况与需求模式，是树模型区分“同样距离为何耗时不同”的首要信息源。
   \item \textbf{距离与坐标构成第二梯队}：移除 \texttt{distance} 组（5 列，含球面距离、对数距离、曼哈顿距离与东西/南北位移）使 RMSE 上升 13.2662 秒（+4.67\%），MAE 上升 14.7039 秒；移除 \texttt{coord} 组（4 列起终点经纬度）使 RMSE 上升 7.3366 秒（+2.58\%），MAE 上升 6.5706 秒。两者并非冗余：\texttt{distance} 组提供直接的行程尺度度量，而 \texttt{coord} 组保留起终点具体地理位置的差异（即使距离相同，不同区域的道路密度与拥堵程度也不同）。
   \item \textbf{派生空间与交互特征贡献有限}：移除 \texttt{interaction} 组（\texttt{peak\_distance}、\texttt{weekend\_distance}）与 \texttt{spatial} 组（\texttt{pickup\_center\_km}、\texttt{dropoff\_center\_km}）分别仅使 RMSE 上升 0.43 秒（+0.15\%）与 0.40 秒（+0.14\%），MAE 变化分别为 +0.1463 秒与 +0.3030 秒。原因在于这些列均由原始坐标、距离与时间特征通过固定公式派生，LightGBM 的深层树本身已能自动学习时间与距离的非线性交互，市中心距离的额外信息也大部分已被经纬度覆盖。
-  \item \textbf{类别特征未带来可测增益}：移除 \texttt{category} 组（\texttt{vendor\_id}、\texttt{passenger\_count}）后 RMSE 反而下降 0.0273 秒（\(-0.01\%\)），MAE 下降 0.0538 秒，\(R^2\) 微升约 \(3.7\times10^{-5}\)。该变化幅度远小于一次运行内的噪声量级，实际可视为“无显著影响”；这说明在已知时间、坐标与距离的条件下，供应商与乘客人数对行程时长的边际预测价值很低，甚至可能引入轻微噪声。
+  \item \textbf{类别特征未带来可测增益}：移除 \texttt{category} 组（\texttt{vendor\_id}、\texttt{passenger\_count}）后 RMSE 反而下降 0.0273 秒（\(-0.01\%\)），MAE 下降 0.0538 秒，\(R^2\) 微升约 \(3.7\times10^{-5}\)。该变化幅度远小于单次运行的随机波动量级，可视为无显著影响，说明在已知时间、坐标与距离的条件下，供应商编号与乘客人数对行程时长的边际预测价值极低。
 \end{enumerate}
 
 总体而言，特征构造的价值高度集中在“时间 + 距离/坐标”三类基础信息上；后续 \texttt{v2} 特征工程应优先补充更细粒度的时间模式（如节假日、上下班通勤细分）、路网距离与热点区域编码，而非继续堆叠由现有字段简单相乘得到的派生列。
@@ -122,16 +122,7 @@
 \subsection{最终测试集结果}
 \label{sec:final-test}
 
-在完成模型选择与调参后，仅使用一次本地测试集进行最终评价：将最终模型输出的本地测试集预测 \path{results/tuning/final_test_predictions.csv} 按 \texttt{id} 与 \path{artifacts/features_v1.parquet} 中 \texttt{split == "test"} 的带标签样本对齐，调用 \texttt{evaluate} 计算正式指标，结果见表~\ref{tab:final-metrics}。经核验，预测文件包含 144{,}629 条唯一 \texttt{id}，与测试集 ID 集合完全一致且无缺失值；测试集未参与任何调参、模型选择或消融决策。最终评价命令为：
-
-\begin{verbatim}
-python src/final_test.py \
-  --features artifacts/features_v1.parquet \
-  --predictions results/tuning/final_test_predictions.csv \
-  --model-name lightgbm_tuned \
-  --output-dir results/final_test \
-  --figure-dir reports/figures/evaluation
-\end{verbatim}
+在完成模型选择与调参后，仅使用本地测试集执行一次最终评价。经核验，最终模型输出的 144{,}629 条测试集预测结果与划分集中 \texttt{split == "test"} 的样本 ID 完全一致且无缺失值；测试集全程未参与调参、模型选择或消融决策（具体评价命令与文件对应关系见第~\ref{sec:reproduction}--\ref{sec:traceability} 节）。正式指标汇总于表~\ref{tab:final-metrics}。
 
 \begin{table}[H]
   \centering

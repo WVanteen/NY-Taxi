@@ -37,103 +37,73 @@ NumPy、pandas、SciPy、scikit-learn、LightGBM、PyArrow 与 Matplotlib 等开
 \subsection{复现步骤}
 \label{sec:reproduction}
 
-项目使用 Conda 管理环境，依赖清单见根目录 \texttt{environment.yml}。下文多行命令以 Bash 反斜杠（\texttt{\textbackslash}）续行展示；在 Windows PowerShell 中执行时请合并为单行或将续行符替换为反引号（\texttt{`}）。通用复现流程如下：
+项目采用 Conda 管理运行环境，依赖清单见根目录 \texttt{environment.yml}。以下多行命令以 Bash 反斜杠（\texttt{\textbackslash}）续行展示；在 Windows PowerShell 中执行时，合并为单行或将续行符替换为反引号（\texttt{`}）即可。所有相对路径均以项目根目录为基准。
 
-\begin{enumerate}
-  \item \textbf{创建并激活环境}：
-\begin{verbatim}
-conda env create -f environment.yml
-conda activate ny-taxi
-\end{verbatim}
-  \item \textbf{生成数据划分与特征}：
-\begin{verbatim}
-python src/data_prep.py
-python src/features.py
-python -m unittest discover -s tests -v
-\end{verbatim}
-将课程包中课题一的三个 CSV 分别放入 \path{dataset/train/}、
-\path{dataset/test/} 和 \path{dataset/sample_submission/}。
-数据准备脚本校验已有划分，随后特征脚本按编号合并并生成 v1。
-复现时可用 \path{results/eda/data_files.csv} 核对原始文件摘要。
-测试覆盖清洗边界、划分稳定性、特征与标签隔离，以及与评估模块的接口。
-  \item \textbf{训练 Ridge 线性基线与标准化消融}：
-\begin{verbatim}
-python src/linear_model.py \
-  --features artifacts/features_v1.parquet \
-  --schema artifacts/feature_schema.json \
-  --output results/linear/ridge_validation.csv
-
-python src/ablation.py \
-  --include-standardization \
-  --output-dir results/ablation \
-  --figure-dir reports/figures/evaluation
-\end{verbatim}
-若 \path{results/tuning/baseline_config.json} 已存在于工作目录，执行含 \texttt{--include-standardization} 的 \path{src/ablation.py} 会同时触发主消融；仅需单独重跑标准化消融时，可将 \texttt{--baseline-config} 指向不存在的占位路径以跳过主消融。
-  \item \textbf{树模型基线冻结、两阶段调参与绘图}：
-\begin{verbatim}
-python src/tune.py
-\end{verbatim}
-该命令在固定 \texttt{train/validation} 划分上评估并立即冻结 LightGBM 基线快照
-（\path{results/tuning/baseline_config.json}，供主消融实验使用），随后依次完成
-RandomForest（14 组）与 LightGBM（24 组）两阶段调参、最优 LightGBM 固定树数干净重训，
-并生成对比表、调参日志、特征重要性与 \path{reports/figures/modeling/} 下的 3 张图表。
-同批实验中断后可用 \texttt{--resume} 恢复，\texttt{--plot-only} 仅重绘图表。
-\texttt{--mode quick} 在临时目录运行小样本自测。
-\texttt{--only-baseline} 仅复核基线，结果写入输出目录下的 \path{baseline_only/}，保留正式调参记录。
-  \item \textbf{主消融实验：特征组剔除与训练样本量学习曲线}（依赖 \path{src/models.py} 与 \path{baseline_config.json}）：
-\begin{verbatim}
-python src/ablation.py \
-  --baseline-config results/tuning/baseline_config.json \
-  --drop-groups all \
-  --learning-curve 0.25,0.5 \
-  --output-dir results/ablation \
-  --figure-dir reports/figures/evaluation
-\end{verbatim}
-  \item \textbf{训练最终模型并导出本地测试集预测}：
-\begin{verbatim}
-python src/train_final.py
-\end{verbatim}
-读取 \path{results/tuning/best_params.json}，仅在训练集上重训最终模型，核验验证集 RMSE
-一致性后通过 Parquet 列投影导出 144{,}629 条本地测试集预测至
-\path{results/tuning/final_test_predictions.csv}（不读取测试标签）。
-\path{results/tuning/final_model_summary.json} 记录验证集预测下界为 0 秒和 30 秒时的样本改动数与 RMSE，测试集预测保留原值。
-  \item \textbf{最终测试评价与误差分析}（本地测试集仅运行一次）：
-\begin{verbatim}
-python src/final_test.py \
-  --features artifacts/features_v1.parquet \
-  --predictions results/tuning/final_test_predictions.csv \
-  --model-name lightgbm_tuned \
-  --output-dir results/final_test \
-  --figure-dir reports/figures/evaluation
-\end{verbatim}
-  \item \textbf{编译报告}：
-\begin{verbatim}
-cd reports/latex
-latexmk -xelatex main.tex
-\end{verbatim}
-\end{enumerate}
-
-上述命令中的相对路径均以项目根目录为基准，关键参数约定如下：
-\begin{itemize}
-  \item \texttt{--features}、\texttt{--schema} 分别指定特征 Parquet 文件与特征字典 JSON，
-  \texttt{--output}、\texttt{--output-dir}、\texttt{--figure-dir} 分别控制结果文件、结果目录与图表输出目录；
-  \item 主消融命令中的 \texttt{--baseline-config} 必须指向冻结的
-  \path{results/tuning/baseline_config.json}，\texttt{--drop-groups all} 表示依次剔除
-  \path{artifacts/feature_groups.json} 中的全部六组特征（\texttt{time}、\texttt{coord}、
-  \texttt{distance}、\texttt{category}、\texttt{spatial}、\texttt{interaction}），
-  \texttt{--learning-curve 0.25,0.5} 指定在 100\% 全量基线之外额外训练 25\% 与 50\% 样本量，
-  全部比例均只对训练集抽样并固定随机种子 42；
-  \item 最终测试命令中的 \texttt{--model-name lightgbm\_tuned} 会写入
-  \path{results/final_test/final_metrics.csv} 的 \texttt{model} 字段；
-  该命令驱动 \path{src/final_test.py} 对本地测试集进行一次性正式评价，重复运行前须确认实验纪律，
-  正常复现流程只应成功执行一次。
-\end{itemize}
-第 3--7 步中的 \path{linear_model.py}、\path{ablation.py}、\path{tune.py}、
-\path{train_final.py} 与 \path{final_test.py} 均通过
-\texttt{argparse} 解析参数，可在项目根目录运行对应命令并附加 \texttt{--help} 查看完整参数列表；
-\path{data_prep.py} 与 \path{features.py} 为固定入口流程，直接按第 2 步执行即可。
-若仅需复核 Ridge 标准化消融，建议按第 3 步说明将 \texttt{--baseline-config} 指向不存在的占位路径，
-以仅执行标准化消融而不再触发主消融。
+{\small
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.8cm} >{\raggedright\arraybackslash}p{1.45cm} >{\raggedright\arraybackslash}p{8.95cm} >{\raggedright\arraybackslash}p{3.1cm}@{}}
+\toprule
+步骤 & 目标 & 核心命令 & 关键说明 \\
+\midrule
+\endfirsthead
+\toprule
+步骤 & 目标 & 核心命令 & 关键说明 \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+1 & 创建并激活环境 &
+{\ttfamily\footnotesize conda env create -f environment.yml\newline conda activate ny-taxi} &
+安装 NumPy、pandas、scikit-learn、LightGBM 等依赖 \\
+2 & 数据准备与特征生成 &
+{\ttfamily\footnotesize python src/data\_prep.py\newline python src/features.py\newline python -m unittest discover -s tests -v} &
+需提前将三个原始 CSV 放入 \texttt{dataset/} 对应子目录；同步运行单元测试核验清洗边界与泄漏隔离 \\
+3 & Ridge 基线与标准化消融 &
+{\ttfamily\footnotesize python src/linear\_model.py \textbackslash\newline
+\hspace*{1.5em}--features \textbackslash\newline
+\hspace*{2em}artifacts/features\_v1.parquet \textbackslash\newline
+\hspace*{1.5em}--schema \textbackslash\newline
+\hspace*{2em}artifacts/feature\_schema.json \textbackslash\newline
+\hspace*{1.5em}--output \textbackslash\newline
+\hspace*{2em}results/linear/ridge\_validation.csv\newline
+python src/ablation.py \textbackslash\newline
+\hspace*{1.5em}--include-standardization \textbackslash\newline
+\hspace*{1.5em}--output-dir results/ablation \textbackslash\newline
+\hspace*{1.5em}--figure-dir \textbackslash\newline
+\hspace*{2em}reports/figures/evaluation} &
+评估带 StandardScaler 的线性基线及关闭标准化后的对比结果 \\
+4 & 树模型冻结、调参与绘图 &
+{\ttfamily\footnotesize python src/tune.py} &
+冻结 LightGBM 基线快照，依次完成 RF（14 组）与 LightGBM（24 组）两阶段调参及固定树数重训 \\
+5 & 主消融与学习曲线 &
+{\ttfamily\footnotesize python src/ablation.py \textbackslash\newline
+\hspace*{1.5em}--baseline-config \textbackslash\newline
+\hspace*{2em}results/tuning/baseline\_config.json \textbackslash\newline
+\hspace*{1.5em}--drop-groups all \textbackslash\newline
+\hspace*{1.5em}--learning-curve 0.25,0.5 \textbackslash\newline
+\hspace*{1.5em}--output-dir results/ablation \textbackslash\newline
+\hspace*{1.5em}--figure-dir \textbackslash\newline
+\hspace*{2em}reports/figures/evaluation} &
+依赖第 4 步冻结的基线快照；依次剔除全部 6 组特征，并在训练集上额外评估 25\% 与 50\% 样本比例 \\
+6 & 最终模型重训与预测 &
+{\ttfamily\footnotesize python src/train\_final.py} &
+读取 \texttt{\footnotesize best\_params.json}，仅用训练集重训并导出 144{,}629 条本地测试集预测（不读取测试标签） \\
+7 & 最终测试与误差分析 &
+{\ttfamily\footnotesize python src/final\_test.py \textbackslash\newline
+\hspace*{1.5em}--features \textbackslash\newline
+\hspace*{2em}artifacts/features\_v1.parquet \textbackslash\newline
+\hspace*{1.5em}--predictions \textbackslash\newline
+\hspace*{2em}results/tuning/final\_test\_predictions.csv \textbackslash\newline
+\hspace*{1.5em}--model-name lightgbm\_tuned \textbackslash\newline
+\hspace*{1.5em}--output-dir results/final\_test \textbackslash\newline
+\hspace*{1.5em}--figure-dir \textbackslash\newline
+\hspace*{2em}reports/figures/evaluation} &
+严格遵循一次性评价纪律，正常复现流程仅执行一次 \\
+8 & 编译实验报告 &
+{\ttfamily\footnotesize cd reports/latex \&\& latexmk -xelatex main.tex} &
+生成最终 PDF 报告 \\
+\end{longtable}
+}
 
 \subsection{结果与代码对应关系}
 \label{sec:traceability}
@@ -147,7 +117,8 @@ latexmk -xelatex main.tex
   \path{src/linear_model.py} 生成，\path{results/ablation/ablation_standardization.csv} 由
   \path{src/ablation.py} 生成，对应表~\ref{tab:model-comparison} 与表~\ref{tab:standardization}；
   \item \textbf{模型对比、调参与特征重要性}：\path{results/tuning/model_comparison.csv}、
-  \path{results/tuning/tuning_before_after.csv}、\path{results/tuning/best_params.json} 与
+  \path{results/tuning/tuning_before_after.csv}、\path{results/tuning/baseline_config.json}
+  （冻结的 LightGBM 基线快照，供主消融实验使用）、\path{results/tuning/best_params.json} 与
   \path{results/tuning/feature_importance.csv} 由 \path{src/tune.py} 调用 \path{src/models.py} 生成，
   对应表~\ref{tab:model-comparison}、表~\ref{tab:tuning-before-after}、表~\ref{tab:best-params}
   与图~\ref{fig:feature-importance}；
