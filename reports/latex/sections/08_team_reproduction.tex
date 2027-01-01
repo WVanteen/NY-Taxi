@@ -40,24 +40,24 @@ NumPy、pandas、SciPy、scikit-learn、LightGBM、PyArrow 与 Matplotlib 等开
 项目采用 Conda 管理运行环境，依赖清单见根目录 \texttt{environment.yml}。以下多行命令以 Bash 反斜杠（\texttt{\textbackslash}）续行展示；在 Windows PowerShell 中执行时，合并为单行或将续行符替换为反引号（\texttt{`}）即可。所有相对路径均以项目根目录为基准。
 
 {\small
-\setlength{\tabcolsep}{4pt}
-\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.8cm} >{\raggedright\arraybackslash}p{1.45cm} >{\raggedright\arraybackslash}p{8.95cm} >{\raggedright\arraybackslash}p{3.1cm}@{}}
-\toprule
+\linespread{0.95}\selectfont
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{0.9}
+\begin{longtable}{|>{\centering\arraybackslash}m{0.8cm}|>{\centering\arraybackslash}m{1.45cm}|>{\raggedright\arraybackslash}m{8.95cm}|>{\centering\arraybackslash}m{3.1cm}|}
+\hline
 步骤 & 目标 & 核心命令 & 关键说明 \\
-\midrule
+\hline
 \endfirsthead
-\toprule
+\hline
 步骤 & 目标 & 核心命令 & 关键说明 \\
-\midrule
+\hline
 \endhead
-\bottomrule
-\endfoot
 1 & 创建并激活环境 &
 {\ttfamily\footnotesize conda env create -f environment.yml\newline conda activate ny-taxi} &
-安装 NumPy、pandas、scikit-learn、LightGBM 等依赖 \\
+安装 NumPy、pandas、scikit-learn、LightGBM 等依赖 \\ \hline
 2 & 数据准备与特征生成 &
 {\ttfamily\footnotesize python src/data\_prep.py\newline python src/features.py\newline python -m unittest discover -s tests -v} &
-需提前将三个原始 CSV 放入 \texttt{dataset/} 对应子目录；同步运行单元测试核验清洗边界与泄漏隔离 \\
+需提前将三个原始 CSV 放入 \texttt{dataset/} 对应子目录；同步运行单元测试核验清洗边界与泄漏隔离 \\ \hline
 3 & Ridge 基线与标准化消融 &
 {\ttfamily\footnotesize python src/linear\_model.py \textbackslash\newline
 \hspace*{1.5em}--features \textbackslash\newline
@@ -71,10 +71,10 @@ python src/ablation.py \textbackslash\newline
 \hspace*{1.5em}--output-dir results/ablation \textbackslash\newline
 \hspace*{1.5em}--figure-dir \textbackslash\newline
 \hspace*{2em}reports/figures/evaluation} &
-评估带 StandardScaler 的线性基线及关闭标准化后的对比结果 \\
+评估带 StandardScaler 的线性基线及关闭标准化后的对比结果 \\ \hline
 4 & 树模型冻结、调参与绘图 &
 {\ttfamily\footnotesize python src/tune.py} &
-冻结 LightGBM 基线快照，依次完成 RF（14 组）与 LightGBM（24 组）两阶段调参及固定树数重训 \\
+冻结 LightGBM 基线快照，依次完成 RF（14 组）与 LightGBM（24 组）两阶段调参及固定树数重训 \\ \hline
 5 & 主消融与学习曲线 &
 {\ttfamily\footnotesize python src/ablation.py \textbackslash\newline
 \hspace*{1.5em}--baseline-config \textbackslash\newline
@@ -84,10 +84,10 @@ python src/ablation.py \textbackslash\newline
 \hspace*{1.5em}--output-dir results/ablation \textbackslash\newline
 \hspace*{1.5em}--figure-dir \textbackslash\newline
 \hspace*{2em}reports/figures/evaluation} &
-依赖第 4 步冻结的基线快照；依次剔除全部 6 组特征，并在训练集上额外评估 25\% 与 50\% 样本比例 \\
+依赖第 4 步冻结的基线快照；依次剔除全部 6 组特征，并在训练集上额外评估 25\% 与 50\% 样本比例 \\ \hline
 6 & 最终模型重训与预测 &
 {\ttfamily\footnotesize python src/train\_final.py} &
-读取 \texttt{\footnotesize best\_params.json}，仅用训练集重训并导出 144{,}629 条本地测试集预测（不读取测试标签） \\
+读取 \texttt{\footnotesize best\_params.json}，仅用训练集重训并导出 144{,}629 条本地测试集预测（不读取测试标签） \\ \hline
 7 & 最终测试与误差分析 &
 {\ttfamily\footnotesize python src/final\_test.py \textbackslash\newline
 \hspace*{1.5em}--features \textbackslash\newline
@@ -98,10 +98,10 @@ python src/ablation.py \textbackslash\newline
 \hspace*{1.5em}--output-dir results/final\_test \textbackslash\newline
 \hspace*{1.5em}--figure-dir \textbackslash\newline
 \hspace*{2em}reports/figures/evaluation} &
-严格遵循一次性评价纪律，正常复现流程仅执行一次 \\
+严格遵循一次性评价纪律，正常复现流程仅执行一次 \\ \hline
 8 & 编译实验报告 &
 {\ttfamily\footnotesize cd reports/latex \&\& latexmk -xelatex main.tex} &
-生成最终 PDF 报告 \\
+生成最终 PDF 报告 \\ \hline
 \end{longtable}
 }
 
