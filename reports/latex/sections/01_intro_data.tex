@@ -1,102 +1,128 @@
 \section{问题与数据}
 \label{sec:intro}
 \owner{A}
+\begingroup
+\setlength{\intextsep}{9pt plus 1pt minus 1pt}
 
-\subsection{问题背景与任务定义}
+\subsection{研究背景与任务定义}
 \label{sec:intro-task}
-乘客给出目的地后，司机可以根据当前时间、出发地点和目的地估算行程用时。
-我们将一次行程作为一个样本，以秒为单位预测 \texttt{trip\_duration}。
-原始数据记录的是实际下车坐标，本研究将其作为乘客预报目的地的近似值。
-如果乘客中途改变目的地，或实际停车点与预报位置相距较远，离线评价可能偏乐观。
 
-\subsection{数据来源与字段核验}
+乘客根据预计到达时间安排后续行程，平台据此估计车辆何时能接下一单。即使距离相近，行程用时也会随出发时段、区域和路线变化。
+
+本研究以纽约市及周边地区的单次出租车行程为样本。设实际行程时长为 \(y_i\)（\texttt{trip\_duration}，单位为秒），模型根据出发时的特征向量 \(\bm{x}_i\) 预测行程时长
+\[
+  \hat{y}_i=f(\bm{x}_i).
+\]
+输入包括上车时刻、出发地、目的地、乘客人数和供应商编号。我们用实际下车坐标近似乘客预报的目的地。若乘客中途更改目的地，离线评价可能偏乐观。
+
+为考察非线性模型能否更好地刻画这些差异，我们以 Ridge 回归为基线，比较随机森林和 LightGBM 的预测误差及计算成本，并通过消融实验分析各组特征的贡献。
+
+\subsection{数据来源与字段说明}
 \label{sec:intro-dataset}
-使用课程提供的 NYC Taxi Trip Duration 数据集\cite{kaggle}。
-有标签记录的上车时间从 2016 年 1 月 1 日到 6 月 30 日。
-本地训练、验证与最终评价均来自这半年内的有标签记录。
-竞赛无标签文件仅用于核对输入字段，提交样例中的数值不是真实行程时长。
+
+课程提供的 NYC Taxi Trip Duration 数据集来自 Kaggle 同名竞赛\cite{kaggle}。有标签行程的上车日期覆盖 2016 年 1 月 1 日至 6 月 30 日。
 
 \begin{table}[H]
 \centering
-\caption{课程数据文件的实际规模}
+\caption{课程数据文件的规模与用途}
 \label{tab:data-files}
 \small
 \begin{tabular}{lrrl}
 \toprule
 文件 & 行数 & 列数 & 用途 \\
 \midrule
-\path{train.csv} & 1,458,644 & 11 & 有标签样本池 \\
-\path{test.csv} & 625,134 & 9 & 不含下车时间和时长 \\
-\path{sample_submission.csv} & 625,134 & 2 & \texttt{id} 与 \texttt{trip\_duration} \\
+\path{train.csv} & 1,458,644 & 11 & 提供有标签的行程记录 \\
+\path{test.csv} & 625,134 & 9 & 核对预测时可用的字段 \\
+\path{sample_submission.csv} & 625,134 & 2 & 核对编号与预测值的提交格式 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\subsection{数据探索结果}
-\label{sec:intro-eda}
-有标签表的 11 个字段均无缺失，行程编号没有重复，完全重复行数也为零。
-逐条核对发现，下车时间减去上车时间与标签完全一致。
-这说明下车时间足以还原答案，因此只能用于审计。
-字段完整仍可能伴随异常记录，例如原始上车经度最小值为 $-121.93^\circ$，
-远离研究区域。另有 60 条记录的乘客数为零，5 条超过 6 人。
+与训练数据相比，竞赛测试集缺少下车时间（\texttt{dropoff\_datetime}）和行程时长（\texttt{trip\_duration}），无法直接用于模型评价（表~\ref{tab:data-files}）。因此，我们从有标签行程中划分训练集、验证集和本地测试集。表~\ref{tab:field-audit} 列出了原始字段的用途。
 
 \begin{table}[H]
 \centering
-\caption{原始有标签表的主要字段与取值}
+\caption{有标签行程的字段类型与建模用途}
 \label{tab:field-audit}
 \small
 \begin{tabularx}{\linewidth}{l l X}
 \toprule
-字段 & 解析类型 & 审计结果与处理方式 \\
+字段 & 解析类型 & 取值与用途 \\
 \midrule
-行程编号 & 字符串 & 1,458,644 个唯一值，保留前缀，按编号对齐 \\
-供应商、乘客数 & 整数 & 供应商为 1 或 2，乘客数为 0 至 9 \\
-上车、下车时间 & 日期时间 & 仅上车时间参与特征计算 \\
-两端经纬度 & 浮点数 & 5,897 条记录的两端坐标完全相同 \\
-缓存转发标志 & 字符串 & 取值 Y 或 N，出发时未必可知，因此排除 \\
-行程时长 & 整数 & 7,417 个不同取值，仅作为回归目标 \\
+行程编号 & 字符串 & 唯一标识行程，不参与建模 \\
+供应商、乘客数 & 整数 & 供应商编号为 1 或 2，原始乘客数为 0 至 9 \\
+上车、下车时间 & 日期时间 & 上车时间用于构造特征，下车时间仅用于核验标签 \\
+两端经纬度 & 浮点数 & 共 4 列，用于描述位置并计算距离和方向 \\
+缓存转发标志 & 字符串 & 取值为 Y 或 N，出发时未必可知，建模时排除 \\
+行程时长 & 整数 & 共 7,417 个不同取值，用于筛选样本并作为回归目标 \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\subsubsection{行程时长的右尾}
-原始样本的时长中位数约为 11 分钟，最长记录却超过 40 天。
-由于平方误差会放大极端记录的影响，我们在划分前明确研究范围，
-并在表~\ref{tab:target-stats} 中区分原始样本池与清洗后的训练子集。
-两者的中位数只差 2 秒，标准差则相差约 8 倍。
-图~\ref{fig:target-dist} 的对数坐标用于观察分布形态，交付的标签始终以秒计。
+\subsection{数据质量与行程时长分布}
+\label{sec:intro-eda}
+
+\textbf{完整性与时间一致性。}
+有标签表的 11 个字段均无缺失，行程编号全部唯一，无完全重复行。每条行程的下车时间减去上车时间都恰好等于时长标签，时间记录一致。
+
+\textbf{乘客数与坐标异常。}
+有 60 条行程的乘客数为零，5 条超过 6 人。上车经度最小值为 \(-121.93^\circ\)，远离纽约。另有 5,897 条行程的起终点坐标完全相同，原因可能是绕行返回、定位误差或原地结束计费。各项筛选结果见第~\ref{sec:cleaning} 节。
+
+\textbf{极端时长对统计量的影响。}
+原始时长中位数约为 11 分钟，最长记录却超过 40 天。少量超长行程会抬高均值和标准差，并在平方误差中占较大权重。表~\ref{tab:target-stats} 将清洗前后的全表与训练子集分别列出。
 
 \begin{table}[H]
 \centering
-\caption{行程时长描述统计（秒）}
+\caption{清洗前后及训练子集的行程时长统计（秒）}
 \label{tab:target-stats}
 \small
 \begin{tabular}{lrrrrrr}
 \toprule
-范围 & 样本数 & 均值 & 标准差 & 中位数 & 95\% 分位 & 最大值 \\
+样本范围 & 样本数 & 均值 & 标准差 & 中位数 & 95\% 分位 & 最大值 \\
 \midrule
 原始全表 & 1,458,644 & 959.5 & 5,237.4 & 662 & 2,104 & 3,526,282 \\
+清洗后全表 & 1,446,297 & 838.6 & 652.1 & 664 & 2,084 & 7,191 \\
 清洗后训练集 & 1,157,039 & 838.5 & 652.0 & 664 & 2,084 & 7,191 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
+清洗移除 12,347 条行程（0.85\%）。全表中位数仅增加 2 秒，均值却下降约 121 秒，标准差降至原来的约八分之一。清洗后全表与训练集的中位数、95\% 分位数一致。以下探索均限于训练集。
+
 \begin{figure}[H]
 \centering
 \includegraphics[width=\linewidth]{../figures/eda/eda_target_distribution.png}
-\caption{训练集行程时长分布}
+\caption{训练集行程时长的原始分布（左）与 \(\ln(1+y)\) 变换后的分布（右）}
 \label{fig:target-dist}
 \end{figure}
 
-\subsubsection{出发时刻与地点}
-将训练样本按上车小时汇总，18 时的记录最多（71,885 条），
-5 时最少（11,891 条）。按星期与小时交叉统计，周五 19 时的记录最多（11,310 条）。
-图~\ref{fig:eda-time-space} 展示了上车点的空间集中现象。
-这些计数反映样本中的出行频率，仅凭频率无法判断交通拥堵程度。
+图~\ref{fig:target-dist} 左图显示，清洗后的时长分布仍明显右偏。训练集中一半的行程在约 11 分钟内结束，但时长排在前 5\% 的行程至少需要约 35 分钟。右图用对数变换压缩长尾，便于观察分布主体。三个模型训练和评价时均使用以秒计的原始时长。
+
+\clearpage
+\subsection{出发时段、空间分布与行程时长}
+\label{sec:intro-time-space}
+
+\textbf{上车时段与地点。}
+训练集在 18 时的上车记录最多（71,885 条），5 时最少（11,891 条）。按星期和小时细分，周五 19 时最多（11,310 条）。图~\ref{fig:eda-time-space} 还显示，上车点集中在核心城区。
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=.97\linewidth]{../figures/eda/eda_time_coordinate.png}
-\caption{训练集上车时间与空间分布}
+\includegraphics[width=.94\linewidth]{../figures/eda/eda_time_coordinate.png}
+\caption{训练集各星期与小时的上车次数（左）及核心区域上车点密度（右）}
 \label{fig:eda-time-space}
 \end{figure}
+
+\textbf{相近距离下的时长差异。}
+为减小行程长短对时段比较的影响，我们选取球面距离在 \([3,5)\) 千米的 186,560 条训练记录，按小时比较周一至周五与周末的时长分布。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.94\linewidth]{../figures/eda/eda_duration_by_hour.png}
+\caption{球面距离在 \([3,5)\) 千米的行程时长中位数。阴影表示周一至周五的高峰时段（7--9 时、16--18 时）。}
+\label{fig:eda-hour-duration}
+\end{figure}
+
+本研究将周一至周五上车小时为 7--9 时或 16--18 时的行程定义为高峰行程。在 \([3,5)\) 千米区间内，工作日高峰行程的时长中位数为 1,100 秒（37,598 条），比非高峰行程的 945 秒（91,461 条）高 155 秒（16.4\%）；周末行程的中位数为 878 秒（57,501 条）。
+
+进一步按小时观察可见，周一至周五 11 时的时长中位数达到 1,255 秒（5,065 条），超过早高峰 9 时的 1,218 秒（5,898 条）。仅靠高峰标记难以反映这种日内变化，因此第~\ref{sec:preprocess} 章同时引入小时、星期及周期编码。各时段的起终点与路线构成差异也会影响行程用时。
+\endgroup

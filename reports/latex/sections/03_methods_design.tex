@@ -1,159 +1,226 @@
 % 第 3 章：方法与实验设计
 \section{方法与实验设计}
 \label{sec:methods}
+\begingroup
+\setlength{\intextsep}{8pt plus 1pt minus 1pt}
 
-\subsection{数据与特征方案}
+\subsection{总体实验框架}
 \label{sec:data-design}
 \owner{A}
 
-三个模型共用 \path{artifacts/features_v1.parquet} 的 24 列输入和固定划分。
-以 \path{feature_schema.json} 的列顺序读取数据，使用同一验证集的 RMSE 选择参数。
-特征组消融按 \path{feature_groups.json} 每次剔除一组，保持其他列和样本不变。
-例如移除距离组后，坐标与交互项仍包含部分距离信息，因此误差变化衡量的是该组在
-其余特征已知条件下的增量贡献。训练集与验证集不参与重新划分，
-本地测试集留至最终模型确定后统一评分。
-数据文件摘要、软件版本和随机种子见 \path{results/eda/data_files.csv} 与
-\path{results/eda/run.json}。
+第~\ref{sec:intro-time-space} 节显示，即使行程距离相近，出发时段不同，行程时长也有明显差异。我们先比较 Ridge、随机森林和 LightGBM 利用这些信息预测时长的能力，再通过单因素消融考察特征、样本量和预处理的影响。图~\ref{fig:experiment-flow} 展示两类实验的流程。
 
-\subsection{模型原理与调参方案}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw=blue!42!black,fill=blue!4,rounded corners=2pt,
+              line width=.6pt,align=center,font=\small,inner sep=3pt,minimum height=1.39cm},
+  check/.style={box,draw=teal!68!black,fill=teal!6},
+  hold/.style={box,draw=black!55,fill=black!4},
+  flow/.style={->,>=stealth,line width=.75pt,draw=black!65}]
+  \node[box,minimum width=14.6cm] (data) at (0,0)
+    {\textbf{清洗与特征构造}\\1,446,297 条行程，24 列数值特征};
+  \node[box,minimum width=9.9cm] (dev) at (-2.35,-2.1)
+    {\textbf{训练集拟合，验证集比较}\\训练集 1,157,039 条，验证集 144,629 条};
+  \node[hold,minimum width=4.1cm] (test) at (5.25,-2.1)
+    {\textbf{留出本地测试集}\\144,629 条};
+  \node[check,minimum width=4.65cm] (control) at (-4.975,-4.2)
+    {\textbf{固定消融基线}\\Ridge 或 LightGBM};
+  \node[box,minimum width=4.65cm] (compare) at (.275,-4.2)
+    {\textbf{比较三种基线}\\以 Ridge 为线性参照};
+  \node[check,minimum width=4.65cm] (change) at (-4.975,-6.3)
+    {\textbf{每次改变一个因素}\\特征组、样本量或标准化};
+  \node[box,minimum width=4.65cm] (select) at (.275,-6.3)
+    {\textbf{两种树模型分别调参}\\按验证集 RMSE 选优};
+  \node[check,minimum width=4.65cm] (delta) at (-4.975,-8.4)
+    {\textbf{报告验证集指标差值}\\与对应基线比较};
+  \node[box,minimum width=4.65cm] (fit) at (.275,-8.4)
+    {\textbf{固定最优配置}\\仅用训练集重训};
+  \node[hold,minimum width=4.1cm] (score) at (5.25,-8.4)
+    {\textbf{最终测试}\\评分与误差分析};
+  \draw[flow] (data.south -| dev) -- (dev);
+  \draw[flow] (data.south -| test) -- (test);
+  \draw[flow] (dev.south -| control) -- (control);
+  \draw[flow] (dev.south -| compare) -- (compare);
+  \draw[flow] (control) -- (change);
+  \draw[flow] (change) -- (delta);
+  \draw[flow] (compare) -- (select);
+  \draw[flow] (select) -- (fit);
+  \draw[flow] (fit) -- (score);
+  \draw[flow] (test) -- node[midway,fill=white,align=center,font=\small]{模型确定后\\用于评价} (score);
+\end{tikzpicture}
+\caption{模型选择、单因素消融与本地测试流程}
+\label{fig:experiment-flow}
+\end{figure}
+
+\textbf{固定验证集。}
+每组候选均需在约 116 万条行程上训练。采用固定留出法，各候选只需拟合一次即可在相同的 144,629 条验证行程上比较误差，相比多折交叉验证减少了重复训练开销，从而能够探索更多参数组合。
+
+\textbf{统一预测目标。}
+三个模型均直接预测以秒计的行程时长，采用平方误差损失。对同一组行程，均方误差与其平方根给出的模型排序一致，因此以验证集 RMSE 选模。
+
+\textbf{区分选模与消融。}
+Ridge 提供固定的线性参照，便于在标准化实验中保持正则化强度不变。调参集中在两种树模型上，考察树的规模、抽样方式和学习率对误差的影响。消融实验固定基线参数，每次只改变一个因素。
+
+\clearpage
+\subsection{模型原理与选取依据}
 \label{sec:model-design}
 \owner{B}
 
-本组所有回归模型均直接以原始行程时长 \texttt{trip\_duration}（单位：秒）为目标变量，在平方误差（\(L_2\)/MSE）损失下拟合条件期望 \(\mathbb{E}[Y\mid \bm{x}]\)。该目标与本组主评价指标验证集 RMSE（秒）在优化方向上严格一致，避免了先对目标做 \(\ln(1+y)\) 变换再反变换时由 Jensen 不等式引入的系统性低估偏差，同时也与线性基线及消融框架保持统一口径。
+表~\ref{tab:feature-list} 中已包含距离与高峰时段的交互项，线性模型也能利用这种预先指定的关系；而树模型可根据数据学习分段规律，在不同区域与时段对同一距离采用不同的时长估计。本文以带 \(L_2\) 正则化的 Ridge 回归作为线性参照，比较随机森林与梯度提升树（LightGBM）两类集成树模型的预测能力与计算成本。
 
-\subsubsection{线性回归基线与 Ridge 回归}
+\subsubsection{Ridge 回归}
 \label{sec:ridge-design}
 
-Ridge 回归在普通最小二乘目标上加入 \(L_2\) 正则项\cite{hoerl1970ridge}：
+经纬度、距离及其衍生变量可能相关。Ridge 通过惩罚系数的平方和限制系数幅度\cite{hoerl1970ridge}。设 \(\bm{z}_i\) 为预处理后的输入，\(y_i\) 为真实时长，截距 \(\beta_0\) 不受惩罚。训练目标为
 \begin{equation}
-  \hat{\bm{\beta}} = \arg\min_{\bm{\beta}}
-  \sum_{i=1}^{n}\left(y_i - \bm{x}_i^\top\bm{\beta}\right)^2
-  + \alpha \lVert \bm{\beta}\rVert_2^2 ,
+  (\hat\beta_0,\hat{\bm{\beta}})=
+  \arg\min_{\beta_0,\bm{\beta}}
+  \left\{\sum_{i=1}^{n}(y_i-\beta_0-\bm{z}_i^{\mathsf T}\bm{\beta})^2
+  +\alpha\lVert\bm{\beta}\rVert_2^2\right\}.
   \label{eq:ridge}
 \end{equation}
-其中 \(\alpha \ge 0\) 为正则化强度，可通过收缩相关特征的回归系数抑制多重共线性并降低估计方差。
+基线固定 \(\alpha=1\)。在 scikit-learn\cite{sklearn} 流程中，24 列输入均按数值处理，依次进行中位数填补与标准化，所需统计量仅从训练集估计。供应商编号和乘客人数保留数值形式。
 
-在本项目中，Ridge 线性基线由成员 C 维护的 \path{src/linear_model.py} 基于 scikit-learn\cite{sklearn} 的 \texttt{Pipeline} 实现，用于衡量树模型带来的非线性收益，并作为标准化开关消融的参照。由于 \texttt{v1} 特征表的全部 24 列均为数值型字段（其中 \texttt{vendor\_id} 与 \texttt{passenger\_count} 已编码为整数），\texttt{ColumnTransformer} 按列类型仅启用数值预处理分支，即在训练集上拟合中位数填补（\texttt{SimpleImputer(strategy="median")}）与可选的零均值单位方差标准化（\texttt{StandardScaler}），未额外引入独热编码。正式线性基线采用固定正则化强度 \(\alpha = 1.0\)、启用标准化、随机种子 42，结果记录于 \path{results/linear/ridge_validation.csv}。
-
-\subsubsection{RandomForest}
+\subsubsection{随机森林（RandomForest）}
 \label{sec:rf-design}
 
-RandomForest（随机森林）是一种基于 Bagging 思想的并行树集成算法\cite{breiman2001rf}。其核心流程为：（1）对训练集进行有放回的 Bootstrap 重采样生成多份训练子集；（2）在每棵 CART 回归树的每个候选分裂节点上，仅从全部 \(p\) 个特征中随机抽取比例为 \texttt{max\_features} 的子集，选择使节点平方误差（MSE/方差）下降最大的特征与切分阈值进行递归划分；（3）最终预测为全部 \(B\) 棵回归树输出值的算术平均：
+随机森林对训练样本进行有放回抽样，并在节点分裂时随机选取候选特征，以减弱树之间的相关性\cite{breiman2001rf}。设第 \(b\) 棵树的预测为 \(T_b(\bm{x})\)，则 \(B\) 棵树的平均预测为
 \begin{equation}
-  \hat{f}_{\mathrm{RF}}(\bm{x}) = \frac{1}{B}\sum_{b=1}^{B} T_b(\bm{x}).
+  \hat f_{\mathrm{RF}}(\bm{x})=\frac{1}{B}\sum_{b=1}^{B}T_b(\bm{x}).
   \label{eq:rf}
 \end{equation}
-通过样本重采样与特征随机子空间双重扰动，RandomForest 能够显著降低单棵深层决策树的高方差，并天然刻画空间坐标、距离与时段之间的非线性交互；其主要局限在于当样本量达到百万级时，若不约束树深、叶节点最小样本数或单树抽样规模，训练耗时与内存开销会急剧上升。
+为控制训练开销，基线设 100 棵树，最大深度为 14，叶节点至少含 20 条样本，每次分裂考察一半特征。每棵树从完整训练集中抽取约 289,260 次（25\%），同一行程可重复抽中。
 
-本组在 \path{src/models.py} 中通过 \texttt{make\_model("random\_forest", **params)} 与 \texttt{MODEL\_REGISTRY} 统一封装 scikit-learn 的 \texttt{RandomForestRegressor}\cite{sklearn}。鉴于训练集高达 \(1{,}157{,}039\) 条，全量无约束默认配置（不限深度、\texttt{min\_samples\_leaf=1}、全量 Bootstrap）在本机资源下难以高效完成多轮对照，因此本组为 RandomForest 设定了\textbf{预设资源约束基线}：\texttt{n\_estimators=100}、\texttt{max\_depth=14}、\texttt{min\_samples\_leaf=20}、\texttt{max\_features=0.5}、\texttt{max\_samples=0.25}、\texttt{n\_jobs=12}、\texttt{random\_state=42}。需注意，该配置仍在完整 \(1{,}157{,}039\) 条训练样本池上运行，只是每棵树有放回抽取其中 25\%（约 \(289{,}260\) 条）样本构造，以在保证完整样本池一致的前提下控制单次训练耗时与内存峰值。
-
-\subsubsection{LightGBM}
+\subsubsection{梯度提升树（LightGBM）}
 \label{sec:lgbm-design}
 
-LightGBM 是基于梯度提升决策树（GBDT）框架的高效实现\cite{friedman2001gbm, ke2017lightgbm}。GBDT 以加性模型方式串行迭代构造回归树：
+LightGBM 用直方图搜索分裂点，优先分裂增益最大的叶节点\cite{friedman2001gbm,ke2017lightgbm}。在平方损失下，第 \(m\) 轮沿当前残差方向拟合一棵新树 \(h_m\)，按学习率 \(\eta\) 更新预测
 \begin{equation}
-  \hat{f}^{(m)}(\bm{x}) = \hat{f}^{(m-1)}(\bm{x}) + \eta \cdot h_m(\bm{x}),
+  \hat f_m(\bm{x})=\hat f_{m-1}(\bm{x})+\eta h_m(\bm{x}).
   \label{eq:gbdt}
 \end{equation}
-其中 \(\eta \in (0,1]\) 为学习率（\texttt{learning\_rate}），第 \(m\) 棵树 \(h_m\) 在平方损失下拟合当前残差（负梯度）方向，并配合 \(L_1/L_2\) 叶权重正则（\texttt{reg\_alpha}、\texttt{reg\_lambda}）抑制过拟合。相比传统按层生长（Level-wise）的精确贪心分裂，LightGBM 引入直方图算法将连续特征离散化为有限分桶，大幅降低分裂点搜索复杂度与内存占用，同时采用带最大叶子数约束（\texttt{num\_leaves}）的按叶生长（Leaf-wise）策略，在同等分裂次数下往往能够获得更低的训练与验证误差，非常适合百万级表格回归任务；其主要注意事项是需合理控制 \texttt{num\_leaves}、\texttt{max\_depth}、\texttt{min\_child\_samples} 与迭代轮数以防过拟合。
+基线设 300 棵树，学习率为 0.1，每棵树至多有 31 个叶节点，每个叶节点至少含 20 条样本。树深不限，使用全部样本和特征，\(L_1\) 与 \(L_2\) 正则系数均为 0。
 
-本组在 \path{src/models.py} 中统一封装 \texttt{LGBMRegressor}，默认开启 \texttt{objective="regression"}、\texttt{force\_col\_wise=True}、\texttt{deterministic=True}、\texttt{n\_jobs=12} 与 \texttt{random\_state=42}，且不在模型内部硬编码任何特定特征列名（如 \texttt{categorical\_feature}），确保成员 C 在 \path{src/ablation.py} 中移除任意特征组时均可直接调用。冻结的 LightGBM 基线采用常规参数组合：\texttt{n\_estimators=300}、\texttt{learning\_rate=0.1}、\texttt{num\_leaves=31}、\texttt{max\_depth=-1}、\texttt{min\_child\_samples=20}、\texttt{subsample=1.0}、\texttt{colsample\_bytree=1.0}、\texttt{reg\_alpha=0.0}、\texttt{reg\_lambda=0.0}。
-
-\subsubsection{超参数搜索方案}
-\label{sec:tuning-design}
-
-本组由 \path{src/tune.py} 对 RandomForest 与 LightGBM 分别开展确定性的\textbf{两阶段超参数搜索}（阶段 1 广泛探索 + 阶段 2 围绕 Top-2 的局部细化）。实验统一采用主随机种子 42，其中 RandomForest 与 LightGBM 的候选采样器分别使用种子 42 与 142，两类模型内部的 \texttt{random\_state} 均固定为 42；外层候选串行执行以避免与模型内部 12 线程并发产生资源争用，具体设计如下：
-\begin{itemize}
-  \item \textbf{RandomForest 两阶段搜索（共 14 组候选）}：阶段 1 固定 \texttt{n\_estimators=80}，在合法搜索空间内随机采样 10 组不重复树结构配置（为防止高特征比例与大抽样比例叠加导致单轮超时，阶段 1 约束 \(\texttt{max\_features}\times\texttt{max\_samples}\le 0.42\)）；阶段 2 按显式配额围绕阶段 1 验证集 RMSE 排名前 2 的结构扩展树数至 \(\{160, 200\}\) 并微调 \texttt{max\_samples}、\texttt{min\_samples\_leaf} 与 \texttt{max\_depth}（共 4 组）。基线配置（第 0 轮）同步纳入最终排名池，保证调参结果不会劣于基线。
-  \item \textbf{LightGBM 两阶段搜索（共 24 组候选）}：阶段 1 随机采样 16 组不重复配置，阶段 2 交替围绕阶段 1 前 2 名配置在邻域内细化 8 组。搜索中施加两项参数联动约束：（1）\(\texttt{subsample}<1.0\) 必须搭配 \(\texttt{subsample\_freq}>0\)（否则行采样不生效）；（2）当 \(\texttt{max\_depth}>0\) 时强制满足 \(\texttt{num\_leaves}\le 2^{\texttt{max\_depth}}\)。每轮搜索上限为 3{,}000 棵树，启用验证集 RMSE 早停（\(\texttt{learning\_rate}\ge 0.05\) 时耐心值 50 轮，\(\texttt{learning\_rate}\le 0.03\) 时耐心值 100 轮），并分别记录最佳迭代轮次 \texttt{best\_iteration}、实际执行轮次 \texttt{actual\_iterations} 及是否触顶 \texttt{hit\_max\_iter}。
-  \item \textbf{早停后干净重训与选模准则}：所有模型统一调用 \path{src/metrics.py} 中的 \texttt{evaluate}，严格以验证集 RMSE 最小作为主选优准则，MAE 与 \(R^2\) 作为辅助参考。选出最优 LightGBM 配置后，提取固定整数 \texttt{n\_estimators = best\_iteration}，移除早停回调并在纯训练集上重新拟合一次，校验验证集 RMSE 差值不超过 \(10^{-3}\) 秒后记录干净的单次训练耗时与验证预测耗时（均采用 \texttt{time.perf\_counter()} 单独计时，不包含数据读取），同时累计所有搜索轮次（不含基线）的训练与预测耗时作为搜索总耗时。
-  \item \textbf{冻结基线快照与最终训练隔离}：\path{src/tune.py} 在完成 LightGBM 基线评估后立即将完整参数与验证元信息冻结写入 \path{results/tuning/baseline_config.json} 供成员 C 执行主消融，同一实验批次的后续搜索不再修改该基线快照。最终阶段 \path{src/train_final.py} 读取 \path{results/tuning/best_params.json}，\textbf{仅在训练集（1,157,039 条）上}重训最优模型（不合并验证集，保证第~\ref{sec:final-test} 节验证集与测试集的泛化对比基于同一模型实例），并通过 Parquet 列投影仅读取本地测试集的 \texttt{id} 与 24 列特征，使测试集标签全程不进入内存。
-\end{itemize}
-
-\begin{table}[H]
-  \centering
-  \caption{RandomForest 与 LightGBM 超参数搜索空间与搜索配置}
-  \label{tab:search-space}
-  \footnotesize
-  \begin{tabularx}{\textwidth}{l l >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
-    \toprule
-    模型 & 超参数 & 搜索范围 / 候选集合 & 搜索策略与约束 \\
-    \midrule
-    RandomForest & \texttt{n\_estimators} & \(\{80, 100, 160, 200\}\) & 阶段 1 固定 80；阶段 2 扩展至 160/200 \\
-                 & \texttt{max\_depth} & \(\{12, 16, 20, 24\}\) & 阶段 1 采样 10 组 + 阶段 2 Top-2 细化 4 组 \\
-                 & \texttt{min\_samples\_leaf} & \(\{5, 10, 20, 40\}\) & 阶段 1 约束 \(\texttt{max\_features}\times\texttt{max\_samples}\le 0.42\) \\
-                 & \texttt{max\_features} & \(\{0.4, 0.6, 0.8, 1.0\}\) & 全部试验均在 1{,}157{,}039 训练样本池上运行 \\
-                 & \texttt{max\_samples} & \(\{0.2, 0.3, 0.4, 0.5\}\) & 采样种子 42，模型种子 42，\texttt{n\_jobs=12}，串行评估 \\
-    \midrule
-    LightGBM & \texttt{num\_leaves} & \(\{31, 63, 127, 255\}\) & 阶段 1 广泛探索 16 组 + 阶段 2 局部细化 8 组（采样种子 142） \\
-             & \texttt{max\_depth} & \(\{-1, 8, 10, 12\}\) & 联动约束：\(\texttt{max\_depth}>0\) 时 \(\texttt{num\_leaves}\le 2^{\texttt{max\_depth}}\) \\
-             & \texttt{learning\_rate} & \(\{0.03, 0.05, 0.08, 0.1\}\) & 联动早停耐心：0.03 配 100 轮，其余配 50 轮 \\
-             & \texttt{min\_child\_samples} & \(\{20, 50, 100, 200\}\) & \texttt{n\_estimators} 上限 3{,}000，按验证集 RMSE 早停 \\
-             & \texttt{(subsample, freq)} & \(\{(1.0,0),(0.9,1),(0.8,1),(0.8,5)\}\) & 联动约束：\(\texttt{subsample}<1\) 必配 \(\texttt{subsample\_freq}>0\) \\
-             & \texttt{colsample\_bytree} & \(\{0.8, 0.9, 1.0\}\) & 列采样正则化 \\
-             & \texttt{reg\_alpha} / \texttt{reg\_lambda} & \(\{0, 0.1, 1.0\}\) / \(\{0, 1, 5, 10\}\) & \(L_1 / L_2\) 叶权重正则；最优配置无早停干净重训 \\
-    \bottomrule
-  \end{tabularx}
-\end{table}
-
-\subsection{评价与消融设计}
+\clearpage
+\subsection{评价指标与模型选择}
 \label{sec:eval-design}
 \owner{C}
 
 \subsubsection{统一评价指标}
 \label{sec:metrics}
 
-所有模型统一调用 \path{src/metrics.py} 中的 \texttt{evaluate(y\_true, y\_pred)}，返回样本数 \(n\) 及以下三个指标（其中 RMSE 与 MAE 的单位为秒，\(R^2\) 无量纲）：
+设评价集含 \(n\) 条行程，\(y_i\) 和 \(\hat y_i\) 分别为第 \(i\) 条行程的真实时长与预测时长，\(\bar y\) 为该评价集的真实时长均值。所有实验统一计算均方根误差（RMSE）、平均绝对误差（MAE）和决定系数（\(R^2\)）：
 \begin{align}
-  \mathrm{RMSE} &= \sqrt{\frac{1}{n}\sum_{i=1}^{n}\left(y_i-\hat{y}_i\right)^2}, \label{eq:rmse}\\
-  \mathrm{MAE}  &= \frac{1}{n}\sum_{i=1}^{n}\left|y_i-\hat{y}_i\right|, \label{eq:mae}\\
-  R^2 &= 1-\frac{\sum_{i=1}^{n}\left(y_i-\hat{y}_i\right)^2}
-               {\sum_{i=1}^{n}\left(y_i-\bar{y}\right)^2}. \label{eq:r2}
+  \mathrm{RMSE} &= \sqrt{\frac{1}{n}\sum_{i=1}^{n}(y_i-\hat y_i)^2}, \label{eq:rmse}\\
+  \mathrm{MAE} &= \frac{1}{n}\sum_{i=1}^{n}|y_i-\hat y_i|, \label{eq:mae}\\
+  R^2 &= 1-\frac{\sum_{i=1}^{n}(y_i-\hat y_i)^2}
+                 {\sum_{i=1}^{n}(y_i-\bar y)^2}. \label{eq:r2}
 \end{align}
-其中 RMSE 对大误差更敏感，是本组调参与模型选择的主要指标；MAE 反映平均绝对偏差；\(R^2\) 衡量模型对目标方差的解释比例。评价函数同时校验输入为一维、长度一致、非空且全部为有限值，保证各模型评价口径一致。
 
-\subsubsection{统一比较口径}
+RMSE 和 MAE 的单位均为秒，越小越好。一次 600 秒的偏差与十次 60 秒的偏差对绝对误差总和的贡献相同，但前者对平方误差总和的贡献是后者的 10 倍。因此，RMSE 对大误差更敏感，MAE 则表示每次预测平均相差多少秒。
+
+\(R^2\) 无量纲，越大越好。若始终以评价集的真实时长均值预测，则 \(R^2=0\)。在同一评价集上，式~\eqref{eq:r2} 的分母固定，RMSE 越小，\(R^2\) 越大，二者给出的模型排序相同。
+
+\subsubsection{验证集选模规则}
 \label{sec:fair-comparison}
 
-为保证算法比较、调参与消融结果公平可比，本组固定以下口径：
-\begin{enumerate}
-  \item \textbf{数据口径}：所有模型使用同一份 \path{artifacts/features_v1.parquet} 与 \path{artifacts/split.parquet}，训练/验证样本完全一致。
-  \item \textbf{预处理口径}：缺失值填补、标准化、类别编码等只在训练集上拟合；Ridge 通过 Pipeline 封装，避免验证集信息泄漏。
-  \item \textbf{指标口径}：统一调用 \texttt{evaluate}；调参、模型选择与消融均以验证集 RMSE 为主。
-  \item \textbf{测试集锁定}：本地测试集（\texttt{split == "test"}）不参与任何调参、模型选择或消融决策，只在最终阶段使用一次。
-  \item \textbf{可追溯性}：每个结果保存数据版本、特征版本、随机种子、模型参数、样本量与运行耗时。
-\end{enumerate}
+三种模型均在第~\ref{sec:split} 节的验证集上评价原始预测值。随机森林和 LightGBM 各自将调参前的基线记为第 0 组，与后续候选共同排名。
 
-\subsubsection{线性基线与标准化消融}
-\label{sec:ridge-protocol}
+每种树模型先按验证集 RMSE 选出最优配置，两者中 RMSE 较低的配置进入最终训练。第~\ref{sec:model-results} 章同时报告 MAE、\(R^2\) 和耗时，用于比较预测精度与计算成本。
 
-Ridge 基线由 \path{src/linear_model.py} 训练，流程为：读取特征矩阵并按固定划分切分 \(\rightarrow\) 在训练集上拟合缺失值填补、类别编码与可选标准化 \(\rightarrow\) 训练 Ridge \(\rightarrow\) 在验证集上计算 RMSE、MAE、\(R^2\) 与耗时 \(\rightarrow\) 保存至 \path{results/linear/ridge_validation.csv}。该结果行同时交给 B 汇入算法对比表，并作为“标准化开/关”单因素消融的对照基础。
-
-\subsubsection{单因素消融设计}
-\label{sec:ablation-protocol}
-
-消融实验固定验证集、预处理流程与 B 提供的冻结 LightGBM 基线配置（\path{results/tuning/baseline_config.json}），每次只改变一个因素，其他设置保持一致。具体包括三类：
-\begin{enumerate}
-  \item \textbf{特征组剔除}：以全特征基线为对照，每次完全移除一个特征组（分组来自 \path{artifacts/feature_groups.json}），比较验证集指标变化，衡量该组特征的边际贡献。
-  \item \textbf{训练样本量学习曲线}：按固定比例（如 0.25、0.5、1.0）对训练集进行分层/随机抽样并重新训练，观察验证集误差随样本量变化的趋势；验证集始终保持不变。为避免单次抽样偶然性，记录随机种子，必要时重复多次取均值与标准差。
-  \item \textbf{Ridge 标准化开关}：保持 Ridge 其余流程与超参数选择方式不变，仅切换是否使用 StandardScaler，比较验证集指标与耗时差异。
-\end{enumerate}
-每组实验记录指标差值（\(\Delta\mathrm{RMSE}\)、\(\Delta\mathrm{MAE}\) 与 \(\Delta R^2\) 均定义为对照减基线；前两者为正值表示误差上升、性能变差，\(\Delta R^2\) 为负值表示解释力下降）、训练耗时与配置快照。输出文件包括：
-\begin{itemize}
-  \item \path{results/ablation/ablation.csv}
-  \item \path{results/ablation/ablation_config.json}
-  \item \path{results/ablation/ablation_standardization.csv}
-  \item \path{results/ablation/ablation_standardization_config.json}
-\end{itemize}
-全部消融实验仅使用训练集与验证集，不接触本地测试集。
-
-\subsubsection{最终测试评价与误差分析方案}
+\subsubsection{最终测试与误差分析}
 \label{sec:final-test-protocol}
 
-最终测试评价由 \path{src/final_test.py} 完成：接收 B 按最优配置输出的本地测试集预测文件（\path{results/tuning/final_test_predictions.csv}，至少含 \texttt{id,prediction}），按 \texttt{id} 与 \texttt{features\_v1.parquet} 中 \texttt{split == "test"} 的带标签样本严格对齐，调用 \texttt{evaluate} 计算一次正式指标并写入 \path{results/final_test/final_metrics.csv}。随后生成：
-\begin{itemize}
-  \item 预测值—真实值散点图与残差分布图；
-  \item 按上车时段、行程距离、乘客人数等维度的分组误差表与误差图；
-  \item 绝对误差最大的典型失败样本表，用于定性分析误差来源。
-\end{itemize}
-误差分析仅用于解释模型表现与提出改进方向，不据此回头调整模型或重新选择测试集。
+根据验证集 RMSE 确定最终配置后，仅使用原训练集重新拟合模型，并在留出的本地测试集上评价泛化性能。测试结果与分组误差分析分别见第~\ref{sec:final-test} 节和第~\ref{sec:error-analysis} 章；误差分析仅用于解释模型表现与提出改进方向，不据此重新调整模型。
+
+\clearpage
+\subsection{超参数搜索}
+\label{sec:tuning-design}
+\owner{B}
+
+为在有限时间内兼顾搜索范围和局部精度，第一阶段从表~\ref{tab:search-space} 中随机抽取不重复的配置，第二阶段围绕各模型验证集 RMSE 最低的两组配置做局部调整。最优配置取自实际评估的基线与候选，以下候选数量均不含基线。
+
+\begin{table}[H]
+\centering
+\caption{随机森林与 LightGBM 的超参数搜索范围}
+\label{tab:search-space}
+\small
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\linewidth}{@{}l l >{\raggedright\arraybackslash}X@{}}
+\toprule
+模型 & 参数 & 候选取值或约束 \\
+\midrule
+RandomForest & \texttt{n\_estimators} & 第一阶段 80，第二阶段 160 或 200 \\
+ & \texttt{max\_depth} & 12、16、20、24 \\
+ & \texttt{min\_samples\_leaf} & 5、10、20、40 \\
+ & \texttt{max\_features} & 0.4、0.6、0.8、1.0 \\
+ & \texttt{max\_samples} & 0.2、0.3、0.4、0.5 \\
+\midrule
+LightGBM & \texttt{num\_leaves} & 31、63、127、255 \\
+ & \texttt{max\_depth} & \(-1\)（不限）、8、10、12 \\
+ & \texttt{learning\_rate} & 0.03、0.05、0.08、0.1 \\
+ & \texttt{min\_child\_samples} & 20、50、100、200 \\
+ & \makecell[l]{\texttt{subsample} 与\\\texttt{subsample\_freq}} &
+ \makecell[l]{\((1.0,0)\)、\((0.9,1)\)、\\\((0.8,1)\)、\((0.8,5)\)} \\
+ & \texttt{colsample\_bytree} & 0.8、0.9、1.0 \\
+ & \texttt{reg\_alpha} & 0、0.1、1.0 \\
+ & \texttt{reg\_lambda} & 0、1、5、10 \\
+ & \texttt{n\_estimators} & 最多 3,000 轮，按验证集 RMSE 早停 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{随机森林共搜索 14 组。}
+第一阶段先用较少的树评估 10 组结构。为避免每棵树同时使用过多样本和特征，限定特征比例与抽样比例的乘积不超过 0.42。第二阶段增加树数，在前两名附近调整抽样比例、树深或叶节点最小样本数，再评估 4 组。
+
+\textbf{LightGBM 共搜索 24 组。}
+第一阶段评估 16 组，第二阶段围绕前两名交替生成 8 组。若限制树深为 \(d\)，叶节点数上限不得超过 \(2^d\)。行采样比例与采样频率成对选取，比例小于 1 时频率必须为正，确保行采样生效。
+
+\textbf{早停与固定轮数重训。}
+学习率较小时，每次更新对预测的影响较小。因此，学习率为 0.03 时，若验证集 RMSE 连续 100 轮未改善则停止，其余学习率等待 50 轮。取最优 LightGBM 配置达到最低验证误差时的轮数，关闭早停并在训练集上重新拟合，单次训练耗时按此次重训记录。
+
+\subsection{单因素消融设计}
+\label{sec:ablation-protocol}
+\owner{C}
+
+为区分各项改动的影响，所有消融实验都保持验证集不变。特征组和样本量实验沿用调参前的 LightGBM 基线，标准化实验采用第~\ref{sec:ridge-design} 节的 Ridge 基线，每组差值均相对于对应基线计算。
+
+\textbf{逐组移除特征。}
+按表~\ref{tab:feature-list} 的六组划分，每次从全部 24 列中移除一组，保留其余列并重新训练。例如，移除距离组后，起终点坐标和距离交互项仍能提供部分距离信息。因此，误差变化衡量的是其余特征已知时该组的额外贡献。
+
+\textbf{改变训练样本量。}
+以全部 1,157,039 条训练行程为基线，固定随机种子 42，分别无放回随机抽取 25\% 和 50\% 的训练行程，得到 289,260 条和 578,520 条样本。每个规模各训练一次，比较三个规模下的验证误差。
+
+\phantomsection\label{sec:ridge-protocol}
+\textbf{关闭 Ridge 标准化。}
+保留中位数填补和 \(\alpha=1\)，仅关闭标准化。由于相同大小的系数在不同量纲下对应的预测变化不同，该实验检验固定正则化强度时，特征尺度对预测误差的影响。
+
+对任一指标 \(M\)，定义 \(\Delta M=M_{\text{改动后}}-M_{\text{基线}}\)。若 \(\Delta\mathrm{RMSE}\) 或 \(\Delta\mathrm{MAE}\) 为正，表示误差上升。若 \(\Delta R^2\) 为负，表示验证集上的解释能力下降。消融结果见第~\ref{sec:ablation-final} 章。
+
+\subsection{运行环境与计时方法}
+\label{sec:env-results}
+\owner{B}
+
+表~\ref{tab:experiment-env} 列出树模型训练与调参所用环境。各组候选依次运行，单个模型使用 12 个 CPU 线程。模型随机种子为 42，随机森林与 LightGBM 的候选采样种子分别为 42 和 142。
+
+\begin{table}[H]
+\centering
+\caption{树模型训练与调参环境}
+\label{tab:experiment-env}
+\small
+\begin{tabularx}{\linewidth}{@{}l >{\raggedright\arraybackslash}X@{}}
+\toprule
+项目 & 配置或版本 \\
+\midrule
+操作系统 & Windows 11 家庭中文版（64 位，Build 26300） \\
+处理器与内存 & Intel Core Ultra 7 155H（16 核 22 线程），31.52 GB \\
+Python & 3.11.17 \\
+NumPy / pandas / SciPy & 2.2.6 / 2.3.3 / 1.16.3 \\
+scikit-learn / LightGBM & 1.7.2 / 4.6.0 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+训练耗时和整批验证集预测耗时均不含数据读取时间，Ridge 的训练耗时包含预处理。累计搜索耗时为两个阶段所有候选的训练与预测耗时之和，基线和固定轮数重训另计。
+\endgroup

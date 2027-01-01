@@ -10,6 +10,7 @@
 % ---------- 数学、表格与图形 ----------
 \usepackage{amsmath,amssymb,bm}
 \usepackage{graphicx}
+\usepackage{tikz}
 \graphicspath{{../figures/eda/}{../figures/modeling/}{../figures/evaluation/}}
 \usepackage{float}
 \usepackage{booktabs}
@@ -22,6 +23,21 @@
 \usepackage{subcaption}
 \usepackage{enumitem}
 \usepackage{xcolor}
+\usepackage{fvextra}
+
+\DefineVerbatimEnvironment{codeblock}{Verbatim}{%
+  fontsize=\scriptsize,
+  baselinestretch=0.96,
+  frame=lines,
+  framesep=4pt,
+  rulecolor=\color{black!35},
+  numbers=left,
+  numbersep=6pt,
+  breaklines=true,
+  breaksymbolleft=\tiny\color{gray!70}\ensuremath{\hookrightarrow},
+  xleftmargin=1.6em,
+  tabsize=4
+}
 
 % ---------- 页眉页脚 ----------
 \usepackage{fancyhdr}

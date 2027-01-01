@@ -1,0 +1,1156 @@
+% 附录：核心实验代码
+\section{核心实验代码}
+\label{sec:appendix-code}
+
+本附录按实验流程摘录环境配置及核心实现代码（略去命令行参数解析、断点恢复与绘图辅助代码），完整可运行工程及单元测试见项目仓库 \texttt{NY-Taxi}。
+
+\subsection{环境配置（\texttt{environment.yml}）}
+\label{sec:app-env}
+
+实验环境基于 Conda 与 pip 管理，核心依赖版本如下：
+\begin{codeblock}
+name: ny-taxi
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - pip
+  - pip:
+      - numpy==2.2.6
+      - pandas==2.3.3
+      - scipy==1.16.3
+      - scikit-learn==1.7.2
+      - matplotlib==3.10.6
+      - pyarrow==21.0.0
+      - lightgbm==4.6.0
+\end{codeblock}
+
+\subsection{数据清洗与固定划分（\texttt{src/data\_prep.py}）}
+\label{sec:app-prep}
+
+对原始有标签行程执行七项顺序清洗规则，并按行程编号排序后以固定随机种子 42 生成 $8:1:1$ 划分：
+\begin{codeblock}
+SEED = 42
+COORDS = [f"{end}_{axis}" for end in ("pickup", "dropoff")
+          for axis in ("longitude", "latitude")]
+INPUTS = ["vendor_id", "pickup_datetime", "passenger_count", *COORDS]
+TARGET = "trip_duration"
+TRAIN = ROOT / "dataset/train/train.csv"
+# ...
+
+def clean(df):
+    """各规则同时统计全部命中数和依次扣除后的净删除数。"""
+    if df.id.isna().any() or df.id.duplicated().any():
+        raise ValueError("id 缺失或重复，请先核查原始文件，不能自动决定行程归属")
+    same = ((df.pickup_latitude == df.dropoff_latitude)
+            & (df.pickup_longitude == df.dropoff_longitude))
+    in_area = np.logical_and.reduce([
+        df[c].between(-74.30, -73.65) if c.endswith("longitude")
+        else df[c].between(40.45, 40.95) for c in COORDS])
+    rules = {
+        "missing_required": df[INPUTS + [TARGET]].isna().any(axis=1),
+        "invalid_vendor": ~df.vendor_id.isin([1, 2]),
+        "duration_lt_30": df[TARGET] < 30,
+        "duration_gt_7200": df[TARGET] > 7200,
+        "passengers_outside_1_6": ~df.passenger_count.isin(range(1, 7)),
+        "outside_study_area": ~in_area,
+        "identical_endpoints": same,
+    }
+    keep = pd.Series(True, index=df.index)
+    audit = []
+    for rule, mask in rules.items():
+        removed = int((keep & mask).sum())
+        keep &= ~mask
+        audit.append(dict(rule=rule, flagged=int(mask.sum()), removed=removed,
+                          remaining=int(keep.sum())))
+    return df.loc[keep, ["id", *INPUTS, TARGET]].copy(), pd.DataFrame(audit)
+
+
+def make_split(ids):
+    """先按字符串 id 排序，使 CSV 行顺序不影响划分。"""
+    if len(ids) < 10 or ids.isna().any() or not ids.astype(str).is_unique:
+        raise ValueError("划分至少需要 10 条行程且 id 必须唯一")
+    ids = np.sort(ids.to_numpy(dtype=str))
+    order = np.random.default_rng(SEED).permutation(len(ids))
+    n = len(ids) // 10
+    split = np.full(len(ids), "train", dtype="U10")
+    split[order[:n]] = "test"
+    split[order[n:2*n]] = "validation"
+    return pd.DataFrame({"id": ids, "split": split})
+\end{codeblock}
+
+\subsection{特征工程（\texttt{src/features.py}）}
+\label{sec:app-features}
+
+构造时间、坐标、距离、订单类别、空间和交互六组共 24 列数值特征，并提供统一读取接口：
+\begin{codeblock}
+SPECS = {
+    "time": {
+        "pickup_month": "上车月份",
+        "pickup_weekday": "上车星期，周一为 0",
+        "pickup_hour": "上车小时，0 至 23",
+        "is_weekend": "周六或周日",
+        "is_peak": "周一至周五 07:00 至 10:00 前或 16:00 至 19:00 前",
+        "hour_sin": "一天内时刻的正弦，精确到秒",
+        "hour_cos": "一天内时刻的余弦，精确到秒",
+        "weekday_sin": "一周内星期的正弦",
+        "weekday_cos": "一周内星期的余弦",
+    },
+    "coord": dict(zip(COORDS, ["上车经度", "上车纬度", "目的地经度", "目的地纬度"])),
+    "distance": {
+        "haversine_distance": "起终点球面距离，km",
+        "log_distance": "球面距离（km）加一取自然对数",
+        "manhattan_distance": "沿经纬线折行的距离近似，km",
+        "east_km": "有符号东西位移，向东为正，km",
+        "north_km": "有符号南北位移，向北为正，km",
+    },
+    "category": {"vendor_id": "供应商编号 1 或 2", "passenger_count": "乘客人数"},
+    "spatial": {
+        "pickup_center_km": "起点到固定参考点 (-73.985, 40.755) 的球面距离，km",
+        "dropoff_center_km": "终点到固定参考点 (-73.985, 40.755) 的球面距离，km",
+    },
+    "interaction": {
+        "peak_distance": "高峰指示量乘以球面距离，km",
+        "weekend_distance": "周末指示量乘以球面距离，km",
+    },
+}
+FEATURE_GROUPS = {k: list(v) for k, v in SPECS.items()}
+RADIUS = 6371.0088
+
+
+def get_feature_columns():
+    return [col for group in FEATURE_GROUPS.values() for col in group]
+
+
+def haversine(lon1, lat1, lon2, lat2):
+    """输入以度计，返回公里。"""
+    a = (np.sin(np.radians(lat2 - lat1) / 2)**2
+         + np.cos(np.radians(lat1)) * np.cos(np.radians(lat2))
+         * np.sin(np.radians(lon2 - lon1) / 2)**2)
+    return 2 * RADIUS * np.arcsin(np.sqrt(np.clip(a, 0, 1)))
+
+
+def build_features(frame):
+    x = frame[INPUTS]
+    t = pd.to_datetime(x.pickup_datetime).dt
+    hour, weekday = t.hour, t.dayofweek
+    day_angle = (hour * 3600 + t.minute * 60 + t.second) * (2 * np.pi / 86400)
+    week_angle = weekday * (2 * np.pi / 7)
+    weekend = weekday >= 5
+    peak = (~weekend) & (hour.between(7, 9) | hour.between(16, 18))
+    lon1, lat1, lon2, lat2 = (x[c] for c in COORDS)
+    distance = haversine(lon1, lat1, lon2, lat2)
+    east = RADIUS * np.radians(lon2 - lon1) * np.cos(np.radians((lat1 + lat2) / 2))
+    north = RADIUS * np.radians(lat2 - lat1)
+    out = pd.DataFrame({
+        "pickup_month": t.month, "pickup_weekday": weekday, "pickup_hour": hour,
+        "is_weekend": weekend, "is_peak": peak,
+        "hour_sin": np.sin(day_angle), "hour_cos": np.cos(day_angle),
+        "weekday_sin": np.sin(week_angle), "weekday_cos": np.cos(week_angle),
+        **{c: x[c] for c in COORDS},
+        "haversine_distance": distance, "log_distance": np.log1p(distance),
+        "manhattan_distance": east.abs() + north.abs(), "east_km": east,
+        "north_km": north, "vendor_id": x.vendor_id, "passenger_count": x.passenger_count,
+        "pickup_center_km": haversine(lon1, lat1, -73.985, 40.755),
+        "dropoff_center_km": haversine(lon2, lat2, -73.985, 40.755),
+        "peak_distance": peak * distance, "weekend_distance": weekend * distance,
+    })
+    if list(out) != get_feature_columns() or not all(np.isfinite(s).all() for _, s in out.items()):
+        raise ValueError("特征定义不一致或包含缺失/无穷值")
+    # 统一数值精度，确保 Ridge 在混合离散量和坐标时仍用双精度求解。
+    return out.astype({c: "int8" if out[c].dtype.kind in "biu" else "float64" for c in out})
+
+
+def load_features(path=ART / "features_v1.parquet", split=None):
+    if split is not None and split not in ("train", "validation", "test"):
+        raise ValueError("split 应为 train、validation 或 test")
+    filters = None if split is None else [("split", "=", split)]
+    return pd.read_parquet(path, filters=filters)
+\end{codeblock}
+
+\subsection{统一评价指标（\texttt{src/metrics.py}）}
+\label{sec:app-metrics}
+
+所有模型在验证集与本地测试集上均调用 \texttt{evaluate} 计算 RMSE、MAE 与 $R^2$：
+\begin{codeblock}
+def evaluate(y_true, y_pred) -> dict[str, float | int]:
+    """计算回归评价指标。
+
+    Parameters
+    ----------
+    y_true : array-like
+        真实目标值，一维数组或 pandas Series。
+    y_pred : array-like
+        模型预测值，长度必须与 ``y_true`` 一致。
+
+    Returns
+    -------
+    dict
+        包含以下字段：
+
+        - ``rmse``: 均方根误差，单位秒；
+        - ``mae``: 平均绝对误差，单位秒；
+        - ``r2``: 决定系数 R²；
+        - ``n``: 参与评价的样本数。
+    """
+    true = np.asarray(y_true, dtype=np.float64)
+    pred = np.asarray(y_pred, dtype=np.float64)
+
+    if true.ndim != 1 or pred.ndim != 1:
+        raise ValueError(
+            "y_true 和 y_pred 必须是一维数组，"
+            f"当前维度分别为 {true.ndim} 和 {pred.ndim}。"
+        )
+    if true.shape[0] != pred.shape[0]:
+        raise ValueError(
+            "y_true 与 y_pred 长度不一致："
+            f"{true.shape[0]} != {pred.shape[0]}。"
+        )
+    if true.shape[0] == 0:
+        raise ValueError("y_true 与 y_pred 不能为空。")
+    if not np.all(np.isfinite(true)):
+        raise ValueError("y_true 包含 NaN 或无穷值。")
+    if not np.all(np.isfinite(pred)):
+        raise ValueError("y_pred 包含 NaN 或无穷值。")
+
+    residuals = true - pred
+    sse = float(np.sum(residuals ** 2))
+    sae = float(np.sum(np.abs(residuals)))
+    n = int(true.shape[0])
+
+    rmse = float(np.sqrt(sse / n))
+    mae = float(sae / n)
+
+    sst = float(np.sum((true - np.mean(true)) ** 2))
+    if sst == 0.0:
+        # 真实值全部相同时，完美预测记 1.0，否则记 0.0。
+        r2 = 1.0 if sse == 0.0 else 0.0
+    else:
+        r2 = float(1.0 - sse / sst)
+
+    return {"rmse": rmse, "mae": mae, "r2": r2, "n": n}
+\end{codeblock}
+
+\subsection{树模型注册与工厂（\texttt{src/models.py}）}
+\label{sec:app-models}
+
+定义随机森林与 LightGBM 基线参数、统一估计器工厂及特征重要性提取函数：
+\begin{codeblock}
+DEFAULT_N_JOBS = 12
+
+# 冻结的预设基线参数（每次读取均返回深拷贝，避免调用方原地修改）。
+DEFAULT_BASELINE_PARAMS: dict[str, dict[str, Any]] = {
+    "random_forest": {
+        "n_estimators": 100,
+        "max_depth": 14,
+        "min_samples_leaf": 20,
+        "max_features": 0.5,
+        "max_samples": 0.25,
+        "random_state": DEFAULT_SEED,
+        "n_jobs": DEFAULT_N_JOBS,
+    },
+    "lightgbm": {
+        "objective": "regression",
+        "n_estimators": 300,
+        "learning_rate": 0.1,
+        "num_leaves": 31,
+        "max_depth": -1,
+        "min_child_samples": 20,
+        "subsample": 1.0,
+        "subsample_freq": 0,
+        "colsample_bytree": 1.0,
+        "reg_alpha": 0.0,
+        "reg_lambda": 0.0,
+        "random_state": DEFAULT_SEED,
+        "n_jobs": DEFAULT_N_JOBS,
+        "deterministic": True,
+        "force_col_wise": True,
+        "verbose": -1,
+    },
+}
+# ...
+def get_baseline_params(name: str) -> dict[str, Any]:
+    """返回指定模型冻结基线参数的深拷贝。"""
+    canonical = canonical_model_name(name)
+    return deepcopy(DEFAULT_BASELINE_PARAMS[canonical])
+
+
+def _build_random_forest(**params: Any) -> RandomForestRegressor:
+    merged = get_baseline_params("random_forest")
+    merged.update(params)
+    return RandomForestRegressor(**merged)
+
+
+def _build_lightgbm(**params: Any) -> LGBMRegressor:
+    merged = get_baseline_params("lightgbm")
+    merged.update(params)
+    return LGBMRegressor(**merged)
+
+
+MODEL_REGISTRY: dict[str, Callable[..., Any]] = {
+    "random_forest": _build_random_forest,
+    "rf": _build_random_forest,
+    "lightgbm": _build_lightgbm,
+    "lgbm": _build_lightgbm,
+    "lgb": _build_lightgbm,
+}
+
+
+def make_model(name: str, **params: Any) -> Any:
+    """按模型名与超参数构造全新、未拟合的回归估计器。
+
+    Parameters
+    ----------
+    name : str
+        模型名称或其别名（``random_forest``/``rf``、``lightgbm``/``lgbm``/``lgb``）。
+    **params
+        覆盖默认基线参数的超参数字典。
+    """
+    canonical = canonical_model_name(name)
+    return MODEL_REGISTRY[canonical](**params)
+
+
+def extract_feature_importance(
+    estimator: Any,
+    feature_names: list[str],
+    feature_groups: dict[str, list[str]] | None = None,
+    *,
+    model_name: str | None = None,
+) -> pd.DataFrame:
+    """提取已拟合树模型的特征重要性（自动区分 LightGBM Gain 与 RF 不纯度下降）。"""
+    if not feature_names:
+        raise ValueError("feature_names 不能为空。")
+
+    group_lookup: dict[str, str] = {}
+    if feature_groups:
+        for group_name, cols in feature_groups.items():
+            for col in cols:
+                group_lookup[str(col)] = str(group_name)
+
+    if hasattr(estimator, "booster_"):
+        booster = estimator.booster_
+        imp = np.asarray(booster.feature_importance(importance_type="gain"), dtype=np.float64)
+        split = np.asarray(booster.feature_importance(importance_type="split"), dtype=np.float64)
+        resolved_model = canonical_model_name(model_name) if model_name else "lightgbm"
+        importance_type = "gain"
+    elif hasattr(estimator, "feature_importances_"):
+        imp = np.asarray(estimator.feature_importances_, dtype=np.float64)
+        split = np.full_like(imp, np.nan, dtype=np.float64)
+        resolved_model = canonical_model_name(model_name) if model_name else "random_forest"
+        importance_type = "impurity_decrease"
+    else:
+        raise TypeError(
+            f"模型 {type(estimator).__name__} 不支持特征重要性提取（缺少 booster_ 或 feature_importances_）。"
+        )
+
+    if len(imp) != len(feature_names):
+        raise ValueError(
+            f"特征重要性长度与特征名数量不一致：{len(imp)} != {len(feature_names)}。"
+        )
+
+    imp_total = float(np.sum(imp))
+    imp_share = (100.0 * imp / imp_total) if imp_total > 0 else np.zeros_like(imp)
+
+    if np.all(np.isfinite(split)):
+        split_total = float(np.sum(split))
+        split_share = (100.0 * split / split_total) if split_total > 0 else np.zeros_like(split)
+    else:
+        split_share = np.full_like(imp, np.nan, dtype=np.float64)
+
+    table = pd.DataFrame(
+        {
+            "model": resolved_model,
+            "importance_type": importance_type,
+            "feature": list(feature_names),
+            "group": [group_lookup.get(col, "unknown") for col in feature_names],
+            "importance": imp,
+            "importance_share_pct": imp_share,
+            "importance_split": split,
+            "split_share_pct": split_share,
+        }
+    )
+    table = table.sort_values("importance", ascending=False, kind="mergesort").reset_index(drop=True)
+    table.insert(0, "rank", np.arange(1, len(table) + 1, dtype=int))
+    return table
+\end{codeblock}
+
+\subsection{Ridge 线性基线（\texttt{src/linear\_model.py}）}
+\label{sec:app-ridge}
+
+将缺失值中位数填补与标准化封装在 scikit-learn \texttt{Pipeline} 内，仅在训练集上拟合预处理参数：
+\begin{codeblock}
+def build_ridge_pipeline(
+    X: pd.DataFrame,
+    *,
+    alpha: float = 1.0,
+    standardize: bool = True,
+) -> Pipeline:
+    """根据训练集列类型构造 Ridge Pipeline。
+
+    - 数值列：中位数填补（可选）标准化；
+    - 类别/文本列：众数填补 + OneHotEncoder(handle_unknown="ignore")；
+    - 所有预处理只在 ``fit`` 时用传入的训练数据拟合。
+    """
+    if alpha < 0:
+        raise ValueError(f"alpha 必须 >= 0，当前为 {alpha}。")
+    if X.empty or X.shape[1] == 0:
+        raise ValueError("训练特征为空，无法构造 Ridge Pipeline。")
+
+    numeric_cols = X.select_dtypes(include=["number", "bool"]).columns.tolist()
+    categorical_cols = [
+        column for column in X.columns if column not in numeric_cols
+    ]
+
+    transformers: list[tuple[str, Pipeline, list[str]]] = []
+
+    if numeric_cols:
+        numeric_steps: list[tuple[str, Any]] = [
+            ("imputer", SimpleImputer(strategy="median"))
+        ]
+        if standardize:
+            numeric_steps.append(("scaler", StandardScaler()))
+        transformers.append(
+            ("num", Pipeline(steps=numeric_steps), numeric_cols)
+        )
+
+    if categorical_cols:
+        categorical_pipeline = Pipeline(
+            steps=[
+                ("imputer", SimpleImputer(strategy="most_frequent")),
+                ("onehot", OneHotEncoder(handle_unknown="ignore")),
+            ]
+        )
+        transformers.append(("cat", categorical_pipeline, categorical_cols))
+
+    preprocessor = ColumnTransformer(
+        transformers=transformers,
+        remainder="drop",
+    )
+    return Pipeline(
+        steps=[
+            ("preprocessor", preprocessor),
+            ("model", Ridge(alpha=alpha)),
+        ]
+    )
+
+
+def run_ridge(
+    features_df: pd.DataFrame,
+    *,
+    schema_path: str | Path | None = None,
+    feature_columns: list[str] | None = None,
+    alpha: float = 1.0,
+    standardize: bool = True,
+    seed: int = 42,
+    feature_version: str = "v1",
+) -> dict[str, Any]:
+    """在训练集拟合 Ridge，在验证集评价并返回一行结果。"""
+    validate_features(features_df)
+
+    columns = (
+        list(feature_columns)
+        if feature_columns is not None
+        else load_feature_columns(features_df, schema_path)
+    )
+    if not columns:
+        raise ValueError("特征列不能为空。")
+    missing_columns = [column for column in columns if column not in features_df.columns]
+    if missing_columns:
+        raise ValueError(f"特征表中不存在这些特征列：{missing_columns}")
+
+    train_df = features_df[features_df["split"] == TRAIN_SPLIT]
+    val_df = features_df[features_df["split"] == VALIDATION_SPLIT]
+    if train_df.empty:
+        raise ValueError("特征表中没有 split == 'train' 的样本。")
+    if val_df.empty:
+        raise ValueError("特征表中没有 split == 'validation' 的样本。")
+
+    if train_df["trip_duration"].isna().any() or val_df["trip_duration"].isna().any():
+        raise ValueError("train / validation 的 trip_duration 中存在缺失值。")
+
+    X_train = train_df[columns]
+    y_train = train_df["trip_duration"].to_numpy(dtype=np.float64)
+    X_val = val_df[columns]
+    y_val = val_df["trip_duration"].to_numpy(dtype=np.float64)
+
+    model = build_ridge_pipeline(
+        X_train,
+        alpha=alpha,
+        standardize=standardize,
+    )
+
+    fit_start = time.perf_counter()
+    model.fit(X_train, y_train)
+    train_time_sec = time.perf_counter() - fit_start
+
+    predict_start = time.perf_counter()
+    val_pred = model.predict(X_val)
+    predict_time_sec = time.perf_counter() - predict_start
+
+    metrics = evaluate(y_val, val_pred)
+
+    return {
+        "model": "ridge",
+        "alpha": float(alpha),
+        "standardize": bool(standardize),
+        "feature_version": feature_version,
+        "n_train": int(len(train_df)),
+        "n_val": int(len(val_df)),
+        "n_features": int(len(columns)),
+        "rmse": float(metrics["rmse"]),
+        "mae": float(metrics["mae"]),
+        "r2": float(metrics["r2"]),
+        "n": int(metrics["n"]),
+        "train_time_sec": float(train_time_sec),
+        "predict_time_sec": float(predict_time_sec),
+        "random_state": int(seed),
+    }
+\end{codeblock}
+
+\subsection{树模型两阶段调参（\texttt{src/tune.py}）}
+\label{sec:app-tune}
+
+定义两阶段搜索空间与参数合法性约束；LightGBM 在搜索阶段启用验证集早停，选出最优配置后按最优迭代轮数在纯训练集上无早停重训：
+\begin{codeblock}
+# RandomForest 两阶段搜索空间（均在完整训练集样本池上通过 max_samples 控时）
+RF_SEARCH_SPACE: dict[str, list[Any]] = {
+    "n_estimators": [80, 100, 160, 200],
+    "max_depth": [12, 16, 20, 24],
+    "min_samples_leaf": [5, 10, 20, 40],
+    "max_features": [0.4, 0.6, 0.8, 1.0],
+    "max_samples": [0.2, 0.3, 0.4, 0.5],
+}
+
+# LightGBM 两阶段搜索空间（带联动约束：subsample<1 必配 subsample_freq>0；num_leaves <= 2^max_depth）
+LGBM_SEARCH_SPACE: dict[str, list[Any]] = {
+    "num_leaves": [31, 63, 127, 255],
+    "max_depth": [-1, 8, 10, 12],
+    "learning_rate": [0.03, 0.05, 0.08, 0.1],
+    "min_child_samples": [20, 50, 100, 200],
+    "subsample_pair": [(1.0, 0), (0.9, 1), (0.8, 1), (0.8, 5)],
+    "colsample_bytree": [0.8, 0.9, 1.0],
+    "reg_alpha": [0.0, 0.1, 1.0],
+    "reg_lambda": [0.0, 1.0, 5.0, 10.0],
+}
+
+# Nature/NPG 低饱和科研色盲安全配色（灰度下亦有明度梯度），用于特征组着色与模型对比
+# ...
+def _sample_rf_stage1(
+    rng: np.random.Generator,
+    n_trials: int,
+    seen: set[tuple[Any, ...]],
+    sig_keys: list[str],
+    *,
+    n_estimators: int,
+    seed: int,
+    n_jobs: int,
+) -> list[dict[str, Any]]:
+    """采样 RF 第 1 阶段树结构探索配置（控单轮最大耗时避免资源爆炸）。"""
+    configs: list[dict[str, Any]] = []
+    attempts = 0
+    while len(configs) < n_trials and attempts < 3000:
+        attempts += 1
+        max_depth = int(rng.choice(RF_SEARCH_SPACE["max_depth"]))
+        min_samples_leaf = int(rng.choice(RF_SEARCH_SPACE["min_samples_leaf"]))
+        max_features = float(rng.choice(RF_SEARCH_SPACE["max_features"]))
+        max_samples = float(rng.choice(RF_SEARCH_SPACE["max_samples"]))
+        # 第 1 阶段限制单棵树计算密度，避免高特征比例与大抽样比例叠加导致单轮超时
+        if max_features * max_samples > 0.42:
+            continue
+        candidate = {
+            "n_estimators": int(n_estimators),
+            "max_depth": max_depth,
+            "min_samples_leaf": min_samples_leaf,
+            "max_features": max_features,
+            "max_samples": max_samples,
+            "random_state": int(seed),
+            "n_jobs": int(n_jobs),
+        }
+        sig = _params_signature(candidate, sig_keys)
+        if sig in seen:
+            continue
+        seen.add(sig)
+        configs.append(candidate)
+    if len(configs) < n_trials:
+        print(f"[警告] RF 第 1 阶段仅生成 {len(configs)}/{n_trials} 组不重复候选。")
+    return configs
+# ...
+def _is_valid_lgbm_candidate(cfg: dict[str, Any]) -> bool:
+    """检查 LightGBM 参数联动合法性。"""
+    max_depth = int(cfg["max_depth"])
+    num_leaves = int(cfg["num_leaves"])
+    if max_depth > 0 and num_leaves > (2**max_depth):
+        return False
+    subsample = float(cfg["subsample"])
+    subsample_freq = int(cfg["subsample_freq"])
+    if subsample < 1.0 and subsample_freq <= 0:
+        return False
+    if subsample >= 1.0 and subsample_freq > 0:
+        return False
+    return True
+
+
+def _sample_lgbm_stage1(
+    rng: np.random.Generator,
+    n_trials: int,
+    seen: set[tuple[Any, ...]],
+    sig_keys: list[str],
+) -> list[dict[str, Any]]:
+    configs: list[dict[str, Any]] = []
+    attempts = 0
+    while len(configs) < n_trials and attempts < 4000:
+        attempts += 1
+        pair_idx = int(rng.integers(0, len(LGBM_SEARCH_SPACE["subsample_pair"])))
+        subsample, subsample_freq = LGBM_SEARCH_SPACE["subsample_pair"][pair_idx]
+        candidate = {
+            "num_leaves": int(rng.choice(LGBM_SEARCH_SPACE["num_leaves"])),
+            "max_depth": int(rng.choice(LGBM_SEARCH_SPACE["max_depth"])),
+            "learning_rate": float(rng.choice(LGBM_SEARCH_SPACE["learning_rate"])),
+            "min_child_samples": int(rng.choice(LGBM_SEARCH_SPACE["min_child_samples"])),
+            "subsample": float(subsample),
+            "subsample_freq": int(subsample_freq),
+            "colsample_bytree": float(rng.choice(LGBM_SEARCH_SPACE["colsample_bytree"])),
+            "reg_alpha": float(rng.choice(LGBM_SEARCH_SPACE["reg_alpha"])),
+            "reg_lambda": float(rng.choice(LGBM_SEARCH_SPACE["reg_lambda"])),
+        }
+        if not _is_valid_lgbm_candidate(candidate):
+            continue
+        sig = _params_signature(candidate, sig_keys)
+        if sig in seen:
+            continue
+        seen.add(sig)
+        configs.append(candidate)
+    if len(configs) < n_trials:
+        print(f"[警告] LightGBM 第 1 阶段仅生成 {len(configs)}/{n_trials} 组不重复候选。")
+    return configs
+# ...
+full_params = {
+    **cfg,
+    "objective": "regression",
+    "n_estimators": int(max_estimators),
+    "random_state": int(seed),
+    "n_jobs": int(n_jobs),
+    "deterministic": True,
+    "force_col_wise": True,
+    "verbose": -1,
+}
+estimator = make_model("lightgbm", **full_params)
+t0 = time.perf_counter()
+estimator.fit(
+    X_train,
+    y_train,
+    eval_set=[(X_val, y_val)],
+    eval_metric="rmse",
+    callbacks=[lgb.early_stopping(stopping_rounds=patience, verbose=False)],
+)
+train_sec = float(time.perf_counter() - t0)
+evals_res = getattr(estimator, "evals_result_", None) or {}
+if evals_res:
+    first_eval = next(iter(evals_res.values()))
+    actual_iter = int(len(next(iter(first_eval.values()))))
+else:
+    actual_iter = int(estimator.booster_.current_iteration())
+best_iter = int(estimator.best_iteration_ or actual_iter)
+hit_max = bool(actual_iter >= max_estimators)
+
+t1 = time.perf_counter()
+val_pred = estimator.predict(X_val)
+pred_sec = float(time.perf_counter() - t1)
+metrics = evaluate(y_val, val_pred)
+# ...
+# 用固定最优树数在纯训练集上无早停重训一次，并严格校验数值一致性
+best_clean_params: dict[str, Any] = {
+    "objective": "regression",
+    "n_estimators": int(best_row["best_iteration"]),
+    "learning_rate": float(best_row["learning_rate"]),
+    "num_leaves": int(best_row["num_leaves"]),
+    "max_depth": int(best_row["max_depth"]),
+    "min_child_samples": int(best_row["min_child_samples"]),
+    "subsample": float(best_row["subsample"]),
+    "subsample_freq": int(best_row["subsample_freq"]),
+    "colsample_bytree": float(best_row["colsample_bytree"]),
+    "reg_alpha": float(best_row["reg_alpha"]),
+    "reg_lambda": float(best_row["reg_lambda"]),
+    "random_state": int(seed),
+    "n_jobs": int(n_jobs),
+    "deterministic": True,
+    "force_col_wise": True,
+    "verbose": -1,
+}
+print(
+    f"[LGBM 干净重训] 按最优配置固定 n_estimators={best_clean_params['n_estimators']} "
+    "在纯训练集重训..."
+)
+refit_metrics, refit_train_sec, refit_pred_sec, refit_estimator = _evaluate_fit(
+    "lightgbm", best_clean_params, X_train, y_train, X_val, y_val
+)
+refit_diff = abs(float(refit_metrics["rmse"]) - float(best_row["rmse"]))
+print(
+    f"[LGBM 干净重训完成] RMSE={refit_metrics['rmse']:.4f}s "
+    f"(与早停差值={refit_diff:.6f}s) train_time={refit_train_sec:.2f}s"
+)
+if refit_diff > REFIT_RMSE_TOL:
+    del refit_estimator
+    raise RuntimeError(
+        f"LightGBM 固定树数重训验证集 RMSE ({refit_metrics['rmse']:.6f}s) 与早停搜索结果 "
+        f"({float(best_row['rmse']):.6f}s) 偏差 {refit_diff:.6f}s 超过容差 {REFIT_RMSE_TOL}s，"
+        "已停止发布 best_params.json，请检查搜索日志与确定性设置。"
+    )
+\end{codeblock}
+
+\subsection{最终模型重训与预测（\texttt{src/train\_final.py}）}
+\label{sec:app-train-final}
+
+仅在训练集上重训最终模型，核验验证集误差与预测下界后，通过 Parquet 列投影导出本地测试集预测（测试标签不进入内存）：
+\begin{codeblock}
+X_train = train_df[feature_cols]
+y_train = train_df["trip_duration"].to_numpy(dtype=np.float64)
+X_val = val_df[feature_cols]
+y_val = val_df["trip_duration"].to_numpy(dtype=np.float64)
+
+print(
+    f"最终训练：model={model_name}，train={len(X_train):,}，validation={len(X_val):,}，"
+    f"n_features={len(feature_cols)}"
+)
+
+# 2. 仅在训练集上拟合最终模型
+estimator = make_model(model_name, **model_params)
+t0 = time.perf_counter()
+estimator.fit(X_train, y_train)
+train_time_sec = float(time.perf_counter() - t0)
+
+# 3. 核验同一模型实例的验证集指标
+t1 = time.perf_counter()
+val_pred = estimator.predict(X_val)
+val_predict_time_sec = float(time.perf_counter() - t1)
+val_metrics = evaluate(y_val, val_pred)
+# 仅在验证集上比较预测下界，测试集仍导出模型原始输出。
+validation_clipping = [
+    {
+        "lower_bound_sec": lower,
+        "n_changed": int(np.count_nonzero(val_pred < lower)),
+        "rmse": evaluate(y_val, np.maximum(val_pred, lower))["rmse"],
+    }
+    for lower in (0, 30)
+]
+print(
+    f"最终模型验证集核验：RMSE={val_metrics['rmse']:.4f}s，"
+    f"MAE={val_metrics['mae']:.4f}s，R²={val_metrics['r2']:.5f}，"
+    f"train={train_time_sec:.2f}s，val_pred={val_predict_time_sec:.3f}s"
+)
+
+if run_mode == "full":
+    rmse_diff = abs(float(val_metrics["rmse"]) - float(expected_val_metrics["rmse"]))
+    if rmse_diff > args.rmse_tol:
+        raise RuntimeError(
+            f"最终模型验证集 RMSE ({val_metrics['rmse']:.6f}) 与调参记录 "
+            f"({float(expected_val_metrics['rmse']):.6f}) 差异过大：{rmse_diff:.6f} > {args.rmse_tol}"
+        )
+
+# 4. 使用 Parquet 列投影读取本地测试集特征，测试集标签 trip_duration 不进入内存
+test_df = pd.read_parquet(
+    args.features,
+    columns=["id", *feature_cols],
+    filters=[("split", "=", "test")],
+)
+if "trip_duration" in test_df.columns:
+    raise AssertionError("安全校验失败：测试集加载中不应包含 trip_duration 列。")
+
+# 先在字符串转换前校验原始 ID 无缺失，再检查唯一性与集合完整一致
+split_df = pd.read_parquet(args.split_file)
+raw_expected_ids = split_df.loc[split_df["split"] == "test", "id"]
+raw_actual_ids = test_df["id"]
+
+if raw_expected_ids.isna().any():
+    raise ValueError("split.parquet 中的 test id 存在缺失值。")
+if raw_actual_ids.isna().any():
+    raise ValueError("本地测试集特征表中的 id 存在缺失值。")
+
+expected_test_ids = raw_expected_ids.astype(str)
+actual_test_ids = raw_actual_ids.astype(str)
+
+if not actual_test_ids.is_unique:
+    raise ValueError("本地测试集 id 存在重复。")
+if len(actual_test_ids) != len(expected_test_ids):
+    raise ValueError(
+        f"本地测试集行数不匹配：{len(actual_test_ids)} != {len(expected_test_ids)}。"
+    )
+if set(actual_test_ids.tolist()) != set(expected_test_ids.tolist()):
+    raise ValueError("本地测试集 id 集合与 split.parquet 不一致。")
+
+# 5. 生成并校验测试集预测（保持与 test_df 同序，不提前取整）
+t2 = time.perf_counter()
+test_pred = np.asarray(estimator.predict(test_df[feature_cols]), dtype=np.float64)
+test_predict_time_sec = float(time.perf_counter() - t2)
+
+if test_pred.ndim != 1 or len(test_pred) != len(test_df):
+    raise ValueError(f"预测结果维度或长度异常：{test_pred.shape}")
+if not np.all(np.isfinite(test_pred)):
+    raise ValueError("测试集预测结果包含 NaN 或无穷值。")
+
+pred_table = pd.DataFrame(
+    {
+        "id": actual_test_ids.to_numpy(),
+        "prediction": test_pred,
+    }
+)
+write_csv_atomic(pred_table, output_predictions)
+\end{codeblock}
+
+\subsection{单因素消融（\texttt{src/ablation.py}）}
+\label{sec:app-ablation}
+
+固定验证集与模型配置，分别实现特征组剔除、训练样本量学习曲线及 Ridge 标准化消融：
+\begin{codeblock}
+def _run_experiment(
+    features_df: pd.DataFrame,
+    feature_columns: list[str],
+    model_factory: ModelFactory,
+    *,
+    train_ratio: float = 1.0,
+    seed: int = 42,
+) -> dict[str, Any]:
+    """在给定特征列和训练样本比例下训练并评价一次。"""
+    if not feature_columns:
+        raise ValueError("实验特征列不能为空。")
+    if not (0.0 < train_ratio <= 1.0):
+        raise ValueError(f"train_ratio 必须在 (0, 1] 内，当前为 {train_ratio}。")
+
+    missing_columns = [
+        column for column in feature_columns if column not in features_df.columns
+    ]
+    if missing_columns:
+        raise ValueError(f"特征表中不存在这些列：{missing_columns}")
+
+    train_df = features_df[features_df["split"] == TRAIN_SPLIT]
+    val_df = features_df[features_df["split"] == VALIDATION_SPLIT]
+    if train_df.empty or val_df.empty:
+        raise ValueError("特征表必须同时包含 train 和 validation 样本。")
+    if train_df["trip_duration"].isna().any() or val_df["trip_duration"].isna().any():
+        raise ValueError("train / validation 的 trip_duration 中存在缺失值。")
+
+    if train_ratio < 1.0:
+        n_take = max(1, int(round(len(train_df) * train_ratio)))
+        train_df = train_df.sample(n=n_take, random_state=seed)
+
+    X_train = train_df[feature_columns]
+    y_train = train_df["trip_duration"].to_numpy(dtype=np.float64)
+    X_val = val_df[feature_columns]
+    y_val = val_df["trip_duration"].to_numpy(dtype=np.float64)
+
+    estimator = model_factory(X_train)
+
+    fit_start = time.perf_counter()
+    estimator.fit(X_train, y_train)
+    train_time_sec = time.perf_counter() - fit_start
+
+    predict_start = time.perf_counter()
+    val_pred = estimator.predict(X_val)
+    predict_time_sec = time.perf_counter() - predict_start
+
+    metrics = evaluate(y_val, val_pred)
+    return {
+        "n_train": int(len(train_df)),
+        "n_val": int(len(val_df)),
+        "n_features": int(len(feature_columns)),
+        "rmse": float(metrics["rmse"]),
+        "mae": float(metrics["mae"]),
+        "r2": float(metrics["r2"]),
+        "n": int(metrics["n"]),
+        "train_time_sec": float(train_time_sec),
+        "predict_time_sec": float(predict_time_sec),
+    }
+# ...
+raw_experiments: list[dict[str, Any]] = []
+
+baseline_raw = _run_experiment(
+    features_df,
+    columns,
+    model_factory,
+    train_ratio=1.0,
+    seed=seed,
+)
+raw_experiments.append(
+    {
+        "experiment_id": "baseline",
+        "change": "none (all features, full training set)",
+        "raw": baseline_raw,
+    }
+)
+
+for group in selected_groups:
+    group_columns = set(feature_groups[group])
+    present_group_columns = [column for column in columns if column in group_columns]
+    if not present_group_columns:
+        raise ValueError(
+            f"特征组 {group!r} 中的列在特征表或 feature_columns 中均不存在。"
+        )
+    remaining_columns = [
+        column for column in columns if column not in group_columns
+    ]
+    if not remaining_columns:
+        raise ValueError(f"移除特征组 {group!r} 后没有剩余特征，无法训练。")
+
+    raw = _run_experiment(
+        features_df,
+        remaining_columns,
+        model_factory,
+        train_ratio=1.0,
+        seed=seed,
+    )
+    raw_experiments.append(
+        {
+            "experiment_id": f"drop_{group}",
+            "change": (
+                f"remove feature group '{group}' "
+                f"({len(present_group_columns)} columns removed)"
+            ),
+            "raw": raw,
+        }
+    )
+
+for ratio in ratios:
+    ratio = float(ratio)
+    if np.isclose(ratio, 1.0):
+        warnings.warn(
+            "learning_curve_ratios 中的 1.0 与基线相同，已跳过。",
+            stacklevel=2,
+        )
+        continue
+    raw = _run_experiment(
+        features_df,
+        columns,
+        model_factory,
+        train_ratio=ratio,
+        seed=seed,
+    )
+    raw_experiments.append(
+        {
+            "experiment_id": f"train_ratio_{ratio:g}",
+            "change": (
+                f"training sample ratio={ratio:g} "
+                "(only training rows subsampled with fixed seed)"
+            ),
+            "raw": raw,
+        }
+    )
+
+table = _assemble_table(
+    raw_experiments,
+    baseline_raw,
+    model_name=model_name,
+    baseline_setting=baseline_setting,
+    feature_version=feature_version,
+    seed=seed,
+)
+# ...
+def make_factory(standardize: bool) -> ModelFactory:
+    def factory(X_train: pd.DataFrame) -> Any:
+        return build_ridge_pipeline(
+            X_train,
+            alpha=alpha,
+            standardize=standardize,
+        )
+
+    return factory
+
+baseline_raw = _run_experiment(
+    features_df,
+    columns,
+    make_factory(True),
+    train_ratio=1.0,
+    seed=seed,
+)
+control_raw = _run_experiment(
+    features_df,
+    columns,
+    make_factory(False),
+    train_ratio=1.0,
+    seed=seed,
+)
+
+raw_experiments = [
+    {
+        "experiment_id": "baseline",
+        "change": "none (StandardScaler enabled)",
+        "raw": baseline_raw,
+    },
+    {
+        "experiment_id": "no_standardization",
+        "change": "disable standardization in Ridge pipeline (StandardScaler removed)",
+        "raw": control_raw,
+    },
+]
+baseline_setting = (
+    f"ridge(alpha={alpha:g}) | all features ({len(columns)}) | "
+    f"feature_version={feature_version} | standardization=True"
+)
+table = _assemble_table(
+    raw_experiments,
+    baseline_raw,
+    model_name="ridge",
+    baseline_setting=baseline_setting,
+    feature_version=feature_version,
+    seed=seed,
+)
+\end{codeblock}
+
+\subsection{最终测试与误差分析（\texttt{src/final\_test.py}）}
+\label{sec:app-final-test}
+
+按行程编号对齐本地测试集预测与真实时长，计算一次性正式指标与分维度误差：
+\begin{codeblock}
+def evaluate_final_model(
+    features_df: pd.DataFrame,
+    predictions: pd.DataFrame | str | Path,
+    *,
+    prediction_col: str | None = None,
+    model_name: str = "final_model",
+    feature_version: str = "v1",
+    output_dir: str | Path | None = None,
+) -> dict[str, Any]:
+    """在本地留出测试集上计算最终指标并保存预测明细。"""
+    if not isinstance(features_df, pd.DataFrame):
+        raise TypeError("features_df 必须是 pandas.DataFrame。")
+    _require_columns(features_df, {"id", "split", "trip_duration"}, "特征表")
+
+    test_df = features_df.loc[
+        features_df["split"] == TEST_SPLIT, ["id", "trip_duration"]
+    ].copy()
+    if test_df.empty:
+        raise ValueError("特征表中没有 split == 'test' 的样本。")
+    if test_df["trip_duration"].isna().any():
+        raise ValueError("本地 test 划分的 trip_duration 中存在缺失值。")
+    test_df["id"] = _normalize_ids(test_df["id"])
+
+    if isinstance(predictions, (str, Path)):
+        pred_df = load_predictions(predictions, prediction_col=prediction_col)
+    else:
+        pred_df = normalize_predictions(predictions, prediction_col=prediction_col)
+
+    merged = test_df.merge(
+        pred_df,
+        on="id",
+        how="left",
+        validate="one_to_one",
+        indicator=True,
+    )
+    missing_mask = merged["_merge"] != "both"
+    if missing_mask.any():
+        missing_count = int(missing_mask.sum())
+        example = merged.loc[missing_mask, "id"].head(5).tolist()
+        raise ValueError(
+            f"本地 test 划分共 {len(test_df)} 条，预测文件缺少 {missing_count} 条，"
+            f"例如：{example}。请确认 B 的预测文件对应 split == 'test' 的样本，"
+            "并确认 id 格式一致。"
+        )
+    merged = merged.drop(columns=["_merge"])
+
+    y_true = merged["trip_duration"].to_numpy(dtype=np.float64)
+    y_pred = merged["prediction"].to_numpy(dtype=np.float64)
+    metrics = evaluate(y_true, y_pred)
+
+    detail = merged.loc[:, ["id", "trip_duration", "prediction"]].copy()
+    detail["residual"] = detail["trip_duration"] - detail["prediction"]
+    detail["abs_error"] = detail["residual"].abs()
+
+    result: dict[str, Any] = {
+        "model": model_name,
+        "feature_version": feature_version,
+        "eval_split": TEST_SPLIT,
+        "n": int(metrics["n"]),
+        "rmse": float(metrics["rmse"]),
+        "mae": float(metrics["mae"]),
+        "r2": float(metrics["r2"]),
+    }
+
+    if output_dir is not None:
+        directory = Path(output_dir)
+        directory.mkdir(parents=True, exist_ok=True)
+        pd.DataFrame([result]).to_csv(
+            directory / "final_metrics.csv", index=False, encoding="utf-8"
+        )
+        detail.to_csv(
+            directory / "final_predictions.csv", index=False, encoding="utf-8"
+        )
+
+    return {"metrics": result, "predictions": detail}
+# ...
+def _distance_bins(values: pd.Series) -> pd.Series:
+    """把连续距离切成最多 5 个分位数区间；失败时保留原值。"""
+    if not pd.api.types.is_numeric_dtype(values):
+        return values
+    valid = values.dropna()
+    if valid.nunique() <= 5:
+        return values
+    try:
+        return pd.qcut(values, q=5, duplicates="drop")
+    except (ValueError, TypeError):
+        return values
+# ...
+group_cols = detect_group_columns(feature_info, group_specs)
+if group_cols:
+    selected_columns = ["id", *dict.fromkeys(group_cols.values())]
+    extra = feature_info.loc[:, selected_columns].drop_duplicates(subset=["id"])
+    merged = detail.merge(extra, on="id", how="left", validate="many_to_one")
+else:
+    warnings.warn(
+        "未识别到可用于误差分析的分组列；仍会输出整体残差图和最大误差样本。",
+        stacklevel=2,
+    )
+    merged = detail.copy()
+
+# 距离这类连续变量自动分箱，其余（hour/weekday/flag）保持原值。
+resolved_group_cols: dict[str, str] = {}
+for group_name, column in group_cols.items():
+    if group_name == "distance":
+        binned_column = f"{column}_bin"
+        merged[binned_column] = _distance_bins(merged[column])
+        resolved_group_cols[group_name] = binned_column
+    else:
+        resolved_group_cols[group_name] = column
+
+group_rows: list[dict[str, Any]] = []
+total_abs_error = float(detail["abs_error"].sum())
+for group_name, column in resolved_group_cols.items():
+    valid = merged.dropna(subset=[column])
+    for group_value, subset in valid.groupby(column, observed=True, sort=True):
+        metrics = evaluate(
+            subset["trip_duration"].to_numpy(dtype=np.float64),
+            subset["prediction"].to_numpy(dtype=np.float64),
+        )
+        group_abs_error = float(subset["abs_error"].sum())
+        error_share = (
+            group_abs_error / total_abs_error * 100.0
+            if total_abs_error > 0
+            else 0.0
+        )
+        group_rows.append(
+            {
+                "group_name": group_name,
+                "group_column": column,
+                "group_value": str(group_value),
+                "n": int(metrics["n"]),
+                "rmse": float(metrics["rmse"]),
+                "mae": float(metrics["mae"]),
+                "r2": float(metrics["r2"]),
+                "mean_residual": float(subset["residual"].mean()),
+                "error_share": float(error_share),
+            }
+        )
+
+group_table = pd.DataFrame(
+    group_rows,
+    columns=[
+        "group_name",
+        "group_column",
+        "group_value",
+        "n",
+        "rmse",
+        "mae",
+        "r2",
+        "mean_residual",
+        "error_share",
+    ],
+)
+\end{codeblock}

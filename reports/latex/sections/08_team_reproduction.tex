@@ -77,9 +77,9 @@ python src/tune.py
 （\path{results/tuning/baseline_config.json}，供主消融实验使用），随后依次完成
 RandomForest（14 组）与 LightGBM（24 组）两阶段调参、最优 LightGBM 固定树数干净重训，
 并生成对比表、调参日志、特征重要性与 \path{reports/figures/modeling/} 下的 3 张图表。
-常用辅助参数：\texttt{--resume}（断点恢复）、\texttt{--plot-only}（依据已有 CSV 仅重绘图表）、
-\texttt{--mode quick}（自动隔离至临时目录的快速链路自测）；若仅用 \texttt{--only-baseline} 单独复核基线，
-建议通过 \texttt{--output-dir} 指定独立目录，避免清理既有正式调参汇总文件。
+同批实验中断后可用 \texttt{--resume} 恢复，\texttt{--plot-only} 仅重绘图表。
+\texttt{--mode quick} 在临时目录运行小样本自测。
+\texttt{--only-baseline} 仅复核基线，结果写入输出目录下的 \path{baseline_only/}，保留正式调参记录。
   \item \textbf{主消融实验：特征组剔除与训练样本量学习曲线}（依赖 \path{src/models.py} 与 \path{baseline_config.json}）：
 \begin{verbatim}
 python src/ablation.py \
@@ -95,7 +95,8 @@ python src/train_final.py
 \end{verbatim}
 读取 \path{results/tuning/best_params.json}，仅在训练集上重训最终模型，核验验证集 RMSE
 一致性后通过 Parquet 列投影导出 144{,}629 条本地测试集预测至
-\path{results/tuning/final_test_predictions.csv}（测试集标签全程不进入内存）。
+\path{results/tuning/final_test_predictions.csv}（不读取测试标签）。
+\path{results/tuning/final_model_summary.json} 记录验证集预测下界为 0 秒和 30 秒时的样本改动数与 RMSE，测试集预测保留原值。
   \item \textbf{最终测试评价与误差分析}（本地测试集仅运行一次）：
 \begin{verbatim}
 python src/final_test.py \

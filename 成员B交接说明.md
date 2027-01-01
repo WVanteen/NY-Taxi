@@ -1,6 +1,6 @@
 # NYC Taxi 建模与调参交接 · 成员 B（马振杰 / 20241401219）
 
-本交接说明对应成员 B 负责的树模型构建、基线冻结、超参数调优、最终本地测试集预测以及报告第 3.2 节、第 4 章与复现/附录部分。所有正式实验均基于成员 A 交付的 `v1` 特征（24 列，固定划分 `train=1,157,039 / validation=144,629 / test=144,629`，主随机种子 `42`），全程严格隔离本地测试集真实标签。
+本交接说明对应成员 B 负责的树模型构建、基线冻结、超参数调优、最终本地测试集预测以及报告第 3.2、3.4、3.6 节、第 4 章与第 8 章复现说明。所有正式实验均基于成员 A 交付的 `v1` 特征（24 列，固定划分 `train=1,157,039 / validation=144,629 / test=144,629`，主随机种子 `42`），全程严格隔离本地测试集真实标签。
 
 ---
 
@@ -14,25 +14,27 @@
 | `results/tuning/baseline_config.json` | 冻结的 LightGBM 基线配置（300 棵树，供 C 主消融） | 经 `ablation.py` 工厂独立重建，验证集 RMSE = `284.412825 s`，与 B 基线差值 `0.000000 s` |
 | `results/tuning/final_test_predictions.csv` | 最优模型（#22 LightGBM，2,651 棵树）本地测试集预测（供 C 最终测试评价） | 列名 `id,prediction`，恰好 `144,629` 行，字符串 `id` 唯一且与 `artifacts/split.parquet` 集合及顺序完全一致，无 NaN/Inf |
 
-> **注意区分两份交付模型**：主消融使用 `baseline_config.json`（300 棵树冻结基线）；最终测试评价使用 `final_test_predictions.csv`（2,651 棵树调参后最优 LightGBM，模型名填 `lightgbm`）。
+> **注意区分两份交付模型**：主消融使用 `baseline_config.json`（300 棵树冻结基线）；最终测试评价使用 `final_test_predictions.csv`（2,651 棵树调参后最优 LightGBM，评价标签填 `lightgbm_tuned`）。
 
-### 成员 C 可直接执行的命令（项目根目录，PowerShell 单行）
+### 成员 C 的复现命令（项目根目录，PowerShell 单行）
+
+正式测试评价已完成。以下命令用于从头复现，单独核对 B 的输出无需再次运行最终评价。
 
 ```powershell
 # 1. 主消融实验（特征组剔除 + 训练样本量学习曲线，依赖 src/models.py 与 baseline_config.json）
 python src/ablation.py --baseline-config results/tuning/baseline_config.json --drop-groups all --learning-curve 0.25,0.5 --output-dir results/ablation --figure-dir reports/figures/evaluation
 
 # 2. 本地测试集一次性正式评价与误差分析（依赖 final_test_predictions.csv）
-python src/final_test.py --features artifacts/features_v1.parquet --predictions results/tuning/final_test_predictions.csv --model-name lightgbm --output-dir results/final_test --figure-dir reports/figures/evaluation
+python src/final_test.py --features artifacts/features_v1.parquet --predictions results/tuning/final_test_predictions.csv --model-name lightgbm_tuned --output-dir results/final_test --figure-dir reports/figures/evaluation
 ```
 
 > **提示**：
-> - `final_test_predictions.csv` 保持了模型原始无约束 L2 预测输出，其中有 15 条预测低于 30 s（含 11 条负值，占比 0.0076%，最小值 `-259.06 s`）。验证集敏感性检验表明裁剪对 RMSE 影响仅 `0.0007~0.0013 s`，为保持实验口径一致未对测试集做后处理，第 4.4 节已作说明，成员 C 在第 6 章误差分析中可结合具体样本一并讨论。
+> - `final_test_predictions.csv` 保持了模型原始无约束 L2 预测输出，其中有 15 条预测低于 30 s（占比 0.0104%），含 11 条负值（占比 0.0076%，最小值 `-259.06 s`）。`final_model_summary.json` 的 `validation_clipping` 记录验证集上 0 秒、30 秒两种下界的检查结果。验证集敏感性检验表明裁剪对 RMSE 影响仅 `0.0007~0.0013 s`，为保持实验口径一致未对测试集做后处理，第 4.3.3 节已作说明，第 6 章已讨论负值预测及改进方向。
 > - `results/tuning/baseline_config.json` 存在后，若需单独重跑 Ridge 标准化消融（`--include-standardization`）而不触发主消融，请显式将 `--baseline-config` 指向不存在的占位路径。
 
 ---
 
-## 二、正式验证集实验摘要（供成员 A 汇总摘要与结论参考）
+## 二、正式验证集实验摘要（摘要与结论核对依据）
 
 | 模型 | 验证集 RMSE（秒） | MAE（秒） | R² | 单次训练（秒） | 验证预测（秒） | 累计搜索（秒） |
 |---|---:|---:|---:|---:|---:|---:|
@@ -53,13 +55,13 @@ python src/final_test.py --features artifacts/features_v1.parquet --predictions 
 ### 1. 代码、结果与图表清单
 - **源代码**：`src/models.py`、`src/tune.py`、`src/train_final.py`
 - **结果文件（`results/tuning/`）**：`baseline_config.json`、`best_params.json`、`model_comparison.csv`、`tuning_before_after.csv`、`rf_tuning_log.csv`、`lgbm_tuning_log.csv`、`feature_importance.csv`、`env_info.json`、`final_test_predictions.csv`、`final_model_summary.json`
-- **科研出版级图表（`reports/figures/modeling/`，300 DPI）**：`model_comparison.png`、`tuning_curve.png`、`feature_importance.png`
+- **建模图表（`reports/figures/modeling/`，300 DPI）**：`model_comparison.png`、`tuning_curve.png`、`feature_importance.png`
 - **已更新 LaTeX 报告文件**：
   - `reports/latex/preamble.tex`（填入成员 B 封面姓名/学号）
-  - `reports/latex/sections/03_methods_design.tex`（仅填写第 3.2 节，未动 A/C 原文）
+  - `reports/latex/sections/03_methods_design.tex`（第 3.2 节模型原理、第 3.4 节超参数搜索、第 3.6 节运行环境与计时方法）
   - `reports/latex/sections/04_model_results.tex`（第 4 章全章）
   - `reports/latex/sections/08_team_reproduction.tex`（填入 B 分工信息、修正复现先后顺序并补充 B 命令）
-  - `reports/latex/sections/09_appendix.tex`（补全 B 产物表与两份 JSON 配置快照）
+  - `reports/latex/main.pdf`（编译后的报告，模型配置见表 12 和 `results/tuning/best_params.json`）
 
 ### 2. 复现命令（基于 `environment.yml` 对应 Python 3.11 环境）
 
@@ -67,8 +69,11 @@ python src/final_test.py --features artifacts/features_v1.parquet --predictions 
 # 完整复现基线冻结、两阶段调参、干净重训与 3 张图表（预计 1.5 小时左右）
 python src/tune.py
 
-# 若中断需要恢复已完成轮次
+# 同一批次中断后恢复，沿用原输出目录、数据、种子及线程数
 python src/tune.py --resume
+
+# 单独核对基线，输出至 results/tuning/baseline_only/，不覆盖正式快照或搜索记录
+python src/tune.py --only-baseline
 
 # 仅基于 results/tuning/*.csv 重绘 3 张图表（约 5 秒）
 python src/tune.py --plot-only
@@ -82,10 +87,9 @@ python src/tune.py --mode quick
 
 ---
 
-## 四、给队友的联合定稿提醒
+## 四、定稿核对
 
-1. **第 5 章表 `tab:final-metrics`**：验证集一行请直接填最终模型（LightGBM #22）复现指标：`n=144,629`、RMSE `269.4305 s`、MAE `165.9863 s`、R² `0.828654`（来自 `results/tuning/final_model_summary.json`），与 `src/final_test.py` 产出的本地测试集指标严格同实例对照。
-2. **`03_methods_design.tex` 第 3.3 节两处小笔误（留给成员 C 修正）**：
-   - 第 111 行附近将三个指标（含无量纲的 \(R^2\)）统一表述为单位秒；
-   - 第 146 行附近写“负值表示性能下降”，与第 5 章 \(\Delta\mathrm{RMSE}>0\) 表示性能变差的口径相反。
-3. 本机未安装 XeLaTeX，已对全部修改章节做完静态语法、交叉引用与图片路径检查；待全组内容齐备后请统一执行 `cd reports/latex && latexmk -xelatex main.tex` 核对最终 PDF 排版。
+- 最终模型是 LightGBM 第 22 组，固定 2,651 棵树。第 5 章使用同一次训练的验证集指标与测试集预测。配置中的模型键为 `lightgbm`，最终评价表中的标签为 `lightgbm_tuned`。
+- 调参用基线 RMSE 为 284.4128 秒，C 的消融实验同批基线为 284.3018 秒。两个批次相差约 0.111 秒，目前无法确认原因。调参收益和消融差值分别使用各自批次的基线。
+- B 的实验机经系统查询为 Windows 11 家庭中文版（Build 26300）。原环境快照由 Python 自动识别为 Windows 10，保留原记录供核对。第 5 章的消融环境由 C 按实际运行设备确认。
+- 在 `reports/latex/` 执行 `latexmk -xelatex main.tex` 生成报告。表 7 列出搜索空间，表 9 至表 12 列出验证指标、调参收益、随机森林参数对照及最终参数。

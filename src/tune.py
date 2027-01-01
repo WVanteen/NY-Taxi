@@ -27,7 +27,7 @@
     # 从中断的正式实验中恢复
     python src/tune.py --resume
 
-    # 仅跑基线并冻结 baseline_config.json
+    # 仅跑基线，结果写入输出目录下的 baseline_only/，不替换正式快照
     python src/tune.py --only-baseline
 
     # 快速小样本链路自测（自动隔离至临时目录）
@@ -41,6 +41,7 @@ import gc
 import json
 import os
 import platform
+import sys
 import tempfile
 import time
 from copy import deepcopy
@@ -118,14 +119,14 @@ GROUP_PALETTE: dict[str, str] = {
     "unknown": "#8C8C8C",
 }
 
-GROUP_LABELS_ZH: dict[str, str] = {
-    "distance": "距离 (distance)",
-    "time": "时间 (time)",
-    "coord": "坐标 (coord)",
-    "spatial": "空间区位 (spatial)",
-    "interaction": "交互项 (interaction)",
-    "category": "类别 (category)",
-    "unknown": "其他",
+GROUP_LABELS_EN: dict[str, str] = {
+    "distance": "Distance",
+    "time": "Time",
+    "coord": "Coordinates",
+    "spatial": "Spatial",
+    "interaction": "Interaction",
+    "category": "Category",
+    "unknown": "Other",
 }
 
 
@@ -229,8 +230,13 @@ def collect_env_info(
         except Exception:
             versions[pkg] = "unknown"
 
+    os_name = platform.platform()
+    if platform.system() == "Windows":
+        version = sys.getwindowsversion()
+        if version.product_type == 1 and version.build >= 22000:
+            os_name = f"Windows 11 (Build {version.build})"
     return {
-        "os": platform.platform(),
+        "os": os_name,
         "processor": platform.processor(),
         "logical_cpus": os.cpu_count(),
         "ram_gb": ram_gb,
@@ -912,10 +918,9 @@ def run_lgbm_tuning(
 
 
 def _setup_matplotlib():
-    """配置中文核心期刊 / Nature-IEEE 学术出版级 matplotlib 样式。
+    """配置 Nature/IEEE 学术出版级英文 matplotlib 样式。
 
-    采用 Times New Roman（英文/数字）+ SimSun 宋体（中文）+ STIX 数学字体混排，
-    统一内向刻度、细边框与高分辨率输出。
+    采用 Times New Roman + STIX 数学字体，统一内向刻度、细边框与高分辨率输出。
     """
     import matplotlib
 
@@ -924,22 +929,11 @@ def _setup_matplotlib():
     import matplotlib.pyplot as plt
 
     installed = {f.name for f in font_manager.fontManager.ttflist}
-    serif_chain: list[str] = []
-    # CJK 衬线体必须置前（matplotlib 按整段文字匹配首个可用字体），数学公式由 STIX 渲染
-    for cjk in (
-        "SimSun",
-        "Noto Serif CJK SC",
-        "Source Han Serif SC",
-        "Microsoft YaHei",
-        "SimHei",
-        "Noto Sans CJK SC",
-    ):
-        if cjk in installed:
-            serif_chain.append(cjk)
-            break
-    for candidate in ("Times New Roman", "STIXGeneral", "DejaVu Serif"):
-        if candidate in installed:
-            serif_chain.append(candidate)
+    serif_chain: list[str] = [
+        candidate
+        for candidate in ("Times New Roman", "STIXGeneral", "DejaVu Serif")
+        if candidate in installed
+    ]
     if not serif_chain:
         serif_chain = ["DejaVu Serif"]
 
@@ -949,12 +943,12 @@ def _setup_matplotlib():
             "font.serif": serif_chain,
             "mathtext.fontset": "stix",
             "axes.unicode_minus": False,
-            "font.size": 9.0,
-            "axes.labelsize": 9.5,
-            "axes.titlesize": 10.0,
-            "xtick.labelsize": 8.5,
-            "ytick.labelsize": 8.5,
-            "legend.fontsize": 8.2,
+            "font.size": 12,
+            "axes.labelsize": 12,
+            "axes.titlesize": 13,
+            "xtick.labelsize": 11,
+            "ytick.labelsize": 11.5,
+            "legend.fontsize": 11,
             "axes.spines.top": False,
             "axes.spines.right": False,
             "axes.linewidth": 0.75,
@@ -1003,7 +997,17 @@ def plot_model_comparison(comparison_df: pd.DataFrame, figure_dir: Path) -> Path
     """绘制科研风格双面板算法对比图：(a) 验证集误差对比 + (b) 精度—耗时 Pareto 权衡。"""
     plt = _setup_matplotlib()
     df = comparison_df.copy().reset_index(drop=True)
-    labels = df["model_label"].tolist()
+    label_map = {
+        ("ridge", "baseline"): "Ridge",
+        ("random_forest", "baseline"): "RandomForest (Base)",
+        ("random_forest", "tuned"): "RandomForest (Tuned)",
+        ("lightgbm", "baseline"): "LightGBM (Base)",
+        ("lightgbm", "tuned"): "LightGBM (Tuned)",
+    }
+    labels = [
+        label_map.get((str(m), str(s)), str(lbl))
+        for m, s, lbl in zip(df["model"], df["stage"], df["model_label"])
+    ]
     y_pos = np.arange(len(labels))
 
     fig, (ax1, ax2) = plt.subplots(
@@ -1022,7 +1026,7 @@ def plot_model_comparison(comparison_df: pd.DataFrame, figure_dir: Path) -> Path
         color="#2B5C8F",
         edgecolor="#1A1A1A",
         linewidth=0.45,
-        label="RMSE（秒）",
+        label="RMSE (s)",
         zorder=3,
     )
     b_mae = ax1.barh(
@@ -1032,13 +1036,13 @@ def plot_model_comparison(comparison_df: pd.DataFrame, figure_dir: Path) -> Path
         color="#8AB4D0",
         edgecolor="#1A1A1A",
         linewidth=0.45,
-        label="MAE（秒）",
+        label="MAE (s)",
         zorder=3,
     )
     ax1.set_yticks(y_pos, labels)
     ax1.invert_yaxis()
-    ax1.set_xlabel("验证集预测误差 / s（越低越优）")
-    ax1.set_title("验证集预测精度对比", pad=22)
+    ax1.set_xlabel("Validation error (s)")
+    ax1.set_title("Validation Error Comparison", pad=28)
     ax1.grid(axis="x", alpha=0.45, zorder=0)
     ax1.legend(
         frameon=False,
@@ -1049,17 +1053,17 @@ def plot_model_comparison(comparison_df: pd.DataFrame, figure_dir: Path) -> Path
         columnspacing=1.2,
     )
     max_rmse = float(df["rmse"].max())
-    ax1.set_xlim(0, max_rmse * 1.44)
+    ax1.set_xlim(0, max_rmse * 1.25)
 
-    for idx, (bar, r2_val) in enumerate(zip(b_rmse, df["r2"])):
+    for idx, bar in enumerate(b_rmse):
         w = bar.get_width()
         weight = "bold" if idx == best_idx else "normal"
         ax1.text(
             w + max_rmse * 0.016,
             bar.get_y() + bar.get_height() / 2,
-            f"{w:.2f} ($R^2={r2_val:.4f}$)",
+            f"{w:.2f}",
             va="center",
-            fontsize=8.0,
+            fontsize=11.5,
             fontweight=weight,
             color="#111111",
         )
@@ -1070,18 +1074,18 @@ def plot_model_comparison(comparison_df: pd.DataFrame, figure_dir: Path) -> Path
             bar.get_y() + bar.get_height() / 2,
             f"{w:.2f}",
             va="center",
-            fontsize=7.8,
+            fontsize=11.5,
             color="#444444",
         )
     _add_panel_tag(ax1, "(a)", x_offset=-0.26, y_offset=1.08)
 
     # ---------- (b) 精度—训练耗时权衡（对数横轴 Pareto 图） ----------
     style_map = {
-        ("ridge", "baseline"): ("s", "#5B6570", "#5B6570", "Ridge 线性基线"),
-        ("random_forest", "baseline"): ("^", "#FFFFFF", "#D9822B", "RF 基线"),
-        ("random_forest", "tuned"): ("^", "#D9822B", "#8C4A08", "RF 调参后"),
-        ("lightgbm", "baseline"): ("o", "#FFFFFF", "#2E8B7D", "LightGBM 基线"),
-        ("lightgbm", "tuned"): ("o", "#2E8B7D", "#124E44", "LightGBM 调参后"),
+        ("ridge", "baseline"): ("s", "#5B6570", "#5B6570", "Ridge"),
+        ("random_forest", "baseline"): ("^", "#FFFFFF", "#D9822B", "RF (Base)"),
+        ("random_forest", "tuned"): ("^", "#D9822B", "#8C4A08", "RF (Tuned)"),
+        ("lightgbm", "baseline"): ("o", "#FFFFFF", "#2E8B7D", "LightGBM (Base)"),
+        ("lightgbm", "tuned"): ("o", "#2E8B7D", "#124E44", "LightGBM (Tuned)"),
     }
 
     # 绘制调参前后演化箭头
@@ -1126,17 +1130,17 @@ def plot_model_comparison(comparison_df: pd.DataFrame, figure_dir: Path) -> Path
             ls=":",
             lw=1.15,
             alpha=0.85,
-            label="经验 Pareto 前沿",
+            label="Empirical Pareto frontier",
             zorder=1,
         )
 
     # 绘制各模型散点与精确定位标注（避免与演化箭头或边缘遮挡）
     label_offsets = {
         ("ridge", "baseline"): (8, 2, "left", "center"),
-        ("random_forest", "baseline"): (0, 10, "center", "bottom"),
-        ("random_forest", "tuned"): (4, -12, "center", "top"),
-        ("lightgbm", "baseline"): (8, -10, "left", "top"),
-        ("lightgbm", "tuned"): (-10, -10, "right", "top"),
+        ("random_forest", "baseline"): (-20, 12, "center", "bottom"),
+        ("random_forest", "tuned"): (2, 18, "center", "bottom"),
+        ("lightgbm", "baseline"): (6, 8, "left", "bottom"),
+        ("lightgbm", "tuned"): (4, -10, "right", "top"),
     }
     for _, row in df.iterrows():
         key = (str(row["model"]), str(row["stage"]))
@@ -1155,13 +1159,12 @@ def plot_model_comparison(comparison_df: pd.DataFrame, figure_dir: Path) -> Path
             zorder=4,
         )
         dx, dy, ha, va = label_offsets.get(key, (6, 4, "left", "bottom"))
-        txt = f"{short_name}\n({x_val:.1f} s, {y_val:.1f} s)"
         ax2.annotate(
-            txt,
+            short_name,
             xy=(x_val, y_val),
             xytext=(dx, dy),
             textcoords="offset points",
-            fontsize=7.6,
+            fontsize=11,
             fontweight="bold" if key == ("lightgbm", "tuned") else "normal",
             color="#111111",
             ha=ha,
@@ -1176,12 +1179,12 @@ def plot_model_comparison(comparison_df: pd.DataFrame, figure_dir: Path) -> Path
     y_lo, y_hi = float(df["rmse"].min()), float(df["rmse"].max())
     y_span = max(y_hi - y_lo, 10.0)
     ax2.set_ylim(y_lo - 0.24 * y_span, y_hi + 0.18 * y_span)
-    ax2.set_xlabel("单次训练耗时 / s（对数坐标）")
-    ax2.set_ylabel("验证集 RMSE / s")
-    ax2.set_title("精度与训练耗时权衡（左下角更优）", pad=22)
+    ax2.set_xlabel("Training time (s, log scale)")
+    ax2.set_ylabel("Validation RMSE (s)")
+    ax2.set_title("Error vs. Training Time", pad=28)
     ax2.grid(True, which="major", alpha=0.45, zorder=0)
     ax2.grid(True, which="minor", alpha=0.18, zorder=0)
-    ax2.legend(frameon=False, loc="upper right", fontsize=8.0)
+    ax2.legend(frameon=False, loc="upper right", fontsize=11)
     _add_panel_tag(ax2, "(b)", x_offset=-0.16, y_offset=1.08)
 
     out_path = figure_dir / "model_comparison.png"
@@ -1200,8 +1203,8 @@ def plot_tuning_curve(rf_log: pd.DataFrame, lgbm_log: pd.DataFrame, figure_dir: 
     fig, axes = plt.subplots(1, 2, figsize=(10.2, 4.05), layout="constrained")
 
     panels = [
-        (axes[0], rf_log, "(a)", "RandomForest 两阶段超参数搜索", "#C87018", "#7A4107"),
-        (axes[1], lgbm_log, "(b)", "LightGBM 两阶段超参数搜索", "#2E8B7D", "#124E44"),
+        (axes[0], rf_log, "(a)", "RandomForest", "#C87018", "#7A4107"),
+        (axes[1], lgbm_log, "(b)", "LightGBM", "#2E8B7D", "#124E44"),
     ]
     for ax, log_df, tag, title, pt_color, line_color in panels:
         df = log_df.sort_values("trial_id").reset_index(drop=True)
@@ -1212,7 +1215,7 @@ def plot_tuning_curve(rf_log: pd.DataFrame, lgbm_log: pd.DataFrame, figure_dir: 
 
         y_min, y_max = float(np.min(y)), float(np.max(y))
         span = max(y_max - y_min, 1.0)
-        ax.set_ylim(y_min - 0.22 * span, y_max + 0.16 * span)
+        ax.set_ylim(y_min - 0.26 * span, y_max + 0.26 * span)
         ax.set_xlim(-0.6, float(np.max(x)) + 0.8)
 
         # 阶段 2 浅灰阴影背景
@@ -1223,18 +1226,18 @@ def plot_tuning_curve(rf_log: pd.DataFrame, lgbm_log: pd.DataFrame, figure_dir: 
             ax.axvline(first_s2 - 0.5, color="#8D99AE", ls=":", lw=1.0, zorder=1)
             ax.text(
                 (first_s2 - 0.5 + float(np.max(x)) + 0.6) / 2.0,
-                y_max + 0.11 * span,
-                "阶段 2：局部细化",
-                fontsize=7.8,
+                y_max + 0.22 * span,
+                "Local refine",
+                fontsize=11,
                 color="#4A5568",
                 ha="center",
                 va="top",
             )
             ax.text(
                 (0.0 + first_s2 - 0.5) / 2.0,
-                y_max + 0.11 * span,
-                "阶段 1：广泛探索",
-                fontsize=7.8,
+                y_max + 0.22 * span,
+                "Random search",
+                fontsize=11,
                 color="#4A5568",
                 ha="center",
                 va="top",
@@ -1295,11 +1298,11 @@ def plot_tuning_curve(rf_log: pd.DataFrame, lgbm_log: pd.DataFrame, figure_dir: 
 
         # 最优值标注（向左偏移放在曲线下方空白处，配半透明白底避免与参考线干扰）
         ax.annotate(
-            f"最优 #{int(best_x)}: {best_y:.2f} s (-{imp_pct:.2f}%)",
+            f"#{int(best_x)}: {best_y:.2f} s (-{imp_pct:.2f}%)",
             xy=(best_x, best_y),
-            xytext=(-14, -18),
+            xytext=(-12, -18),
             textcoords="offset points",
-            fontsize=7.9,
+            fontsize=11,
             fontweight="bold",
             color="#8B1E22",
             ha="right",
@@ -1313,28 +1316,28 @@ def plot_tuning_curve(rf_log: pd.DataFrame, lgbm_log: pd.DataFrame, figure_dir: 
         ax.text(
             0.35,
             base_rmse + 0.025 * span,
-            f"基线 {base_rmse:.2f} s",
-            fontsize=7.6,
+            f"Baseline {base_rmse:.2f} s",
+            fontsize=11,
             color="#555555",
             va="bottom",
             ha="left",
         )
 
         ax.xaxis.set_major_locator(MaxNLocator(integer=True))
-        ax.set_xlabel("搜索轮次（0 为基线）")
-        ax.set_ylabel("验证集 RMSE / s")
+        ax.set_xlabel("Trial ID")
+        ax.set_ylabel("Validation RMSE (s)")
         ax.set_title(title, pad=8)
         ax.grid(alpha=0.4, zorder=0)
         _add_panel_tag(ax, tag, x_offset=-0.12, y_offset=1.03)
 
     # 全局共享图例置于画布顶部，完全避免与任何面板数据冲突
     legend_handles = [
-        Line2D([0], [0], marker="s", color="none", markerfacecolor="#FFFFFF", markeredgecolor="#444444", markersize=5.5, label="基线 (#0)"),
-        Line2D([0], [0], marker="o", color="none", markerfacecolor="#FFFFFF", markeredgecolor="#333333", markersize=5.5, label="阶段 1 探索"),
-        Line2D([0], [0], marker="D", color="none", markerfacecolor="#555555", markeredgecolor="#222222", markersize=5.0, label="阶段 2 细化"),
-        Line2D([0], [0], color="#333333", lw=1.6, label="截至当前最优"),
-        Line2D([0], [0], color="#6C7A89", lw=1.0, ls="--", label="基线参考线"),
-        Line2D([0], [0], marker="*", color="none", markerfacecolor="#C44E52", markeredgecolor="#5C1619", markersize=8.5, label="全局最优"),
+        Line2D([0], [0], marker="s", color="none", markerfacecolor="#FFFFFF", markeredgecolor="#444444", markersize=5.5, label="Baseline (#0)"),
+        Line2D([0], [0], marker="o", color="none", markerfacecolor="#FFFFFF", markeredgecolor="#333333", markersize=5.5, label="Stage 1 search"),
+        Line2D([0], [0], marker="D", color="none", markerfacecolor="#555555", markeredgecolor="#222222", markersize=5.0, label="Stage 2 refine"),
+        Line2D([0], [0], color="#333333", lw=1.6, label="Best so far"),
+        Line2D([0], [0], color="#6C7A89", lw=1.0, ls="--", label="Baseline ref."),
+        Line2D([0], [0], marker="*", color="none", markerfacecolor="#C44E52", markeredgecolor="#5C1619", markersize=8.5, label="Best config"),
     ]
     fig.legend(
         handles=legend_handles,
@@ -1343,7 +1346,7 @@ def plot_tuning_curve(rf_log: pd.DataFrame, lgbm_log: pd.DataFrame, figure_dir: 
         frameon=False,
         columnspacing=1.1,
         handletextpad=0.45,
-        fontsize=8.2,
+        fontsize=11,
     )
 
     out_path = figure_dir / "tuning_curve.png"
@@ -1362,7 +1365,7 @@ def plot_feature_importance(imp_df: pd.DataFrame, figure_dir: Path, top_k: int =
     model_id = str(df_all["model"].iloc[0]) if "model" in df_all.columns and len(df_all) else "lightgbm"
     imp_type = str(df_all["importance_type"].iloc[0]) if "importance_type" in df_all.columns and len(df_all) else "gain"
     model_display = "LightGBM" if model_id == "lightgbm" else "RandomForest"
-    xlabel_short = "Gain 重要性占比 / %" if imp_type == "gain" else "MDI 不纯度下降占比 / %"
+    xlabel_short = "Gain importance share (%)" if imp_type == "gain" else "MDI importance share (%)"
 
     fig, (ax1, ax2) = plt.subplots(
         1, 2, figsize=(10.2, 5.1), layout="constrained", width_ratios=[1.55, 1.0]
@@ -1384,10 +1387,10 @@ def plot_feature_importance(imp_df: pd.DataFrame, figure_dir: Path, top_k: int =
     ax1.set_yticks(y1, df_top["feature"].tolist())
     ax1.invert_yaxis()
     ax1.set_xlabel(xlabel_short)
-    ax1.set_title(f"最优 {model_display} 单特征重要性（Top {len(df_top)}）", pad=8)
+    ax1.set_title(f"{model_display} Top-{len(df_top)} Features", pad=8)
     ax1.grid(axis="x", alpha=0.45, zorder=0)
     max_v1 = float(df_top["importance_share_pct"].max()) if len(df_top) else 1.0
-    ax1.set_xlim(0, max_v1 * 1.18)
+    ax1.set_xlim(0, max_v1 * 1.25)
 
     for bar in bars1:
         w = bar.get_width()
@@ -1396,7 +1399,7 @@ def plot_feature_importance(imp_df: pd.DataFrame, figure_dir: Path, top_k: int =
             bar.get_y() + bar.get_height() / 2,
             f"{w:.2f}%",
             va="center",
-            fontsize=7.8,
+            fontsize=11.5,
             color="#111111",
         )
     _add_panel_tag(ax1, "(a)", x_offset=-0.27, y_offset=1.02)
@@ -1414,7 +1417,7 @@ def plot_feature_importance(imp_df: pd.DataFrame, figure_dir: Path, top_k: int =
     y2 = np.arange(len(grp_df))
     colors2 = [GROUP_PALETTE.get(g, GROUP_PALETTE["unknown"]) for g in grp_df["group"]]
     grp_labels = [
-        f"{GROUP_LABELS_ZH.get(g, g)}\n({n} 列)"
+        f"{GROUP_LABELS_EN.get(g, g)}\n({n} cols)"
         for g, n in zip(grp_df["group"], grp_df["n_features"])
     ]
     bars2 = ax2.barh(
@@ -1429,11 +1432,11 @@ def plot_feature_importance(imp_df: pd.DataFrame, figure_dir: Path, top_k: int =
     )
     ax2.set_yticks(y2, grp_labels)
     ax2.invert_yaxis()
-    ax2.set_xlabel(f"特征组累计 {xlabel_short}")
-    ax2.set_title("各特征组累计重要性占比", pad=8)
+    ax2.set_xlabel("Group cumulative gain share (%)" if imp_type == "gain" else "Group cumulative MDI share (%)")
+    ax2.set_title("Feature Group Cumulative Share", pad=8)
     ax2.grid(axis="x", alpha=0.45, zorder=0)
     max_v2 = float(grp_df["group_share_pct"].max()) if len(grp_df) else 1.0
-    ax2.set_xlim(0, max_v2 * 1.24)
+    ax2.set_xlim(0, max_v2 * 1.35)
 
     for bar in bars2:
         w = bar.get_width()
@@ -1442,7 +1445,7 @@ def plot_feature_importance(imp_df: pd.DataFrame, figure_dir: Path, top_k: int =
             bar.get_y() + bar.get_height() / 2,
             f"{w:.2f}%",
             va="center",
-            fontsize=8.1,
+            fontsize=11.5,
             fontweight="bold" if w >= 10.0 else "normal",
             color="#111111",
         )
@@ -1522,8 +1525,7 @@ def _validate_resume_context(
     """启用 --resume 时核验输出目录内的既有批次与当前参数完全一致。"""
     env_path = output_dir / "env_info.json"
     if not env_path.exists():
-        print("[提示] 未找到已有 env_info.json，将从头开始记录本批次。")
-        return
+        raise ValueError("无法使用 --resume 恢复：缺少 env_info.json，无法核对实验批次。")
     prev = json.loads(env_path.read_text(encoding="utf-8"))
     checks = {
         "feature_version": (prev.get("feature_version"), feature_version),
@@ -1541,9 +1543,11 @@ def _validate_resume_context(
         )
 
 
-def _clear_stale_final_artifacts(output_dir: Path) -> None:
-    """新批次开始前清理可能残留的旧汇总产物，防止未完成批次与旧结果混用。"""
+def _clear_previous_search(output_dir: Path) -> None:
+    """在写入新批次的环境记录前移除旧搜索日志，避免中断后跨批次恢复。"""
     for filename in (
+        "rf_tuning_log.csv",
+        "lgbm_tuning_log.csv",
         "best_params.json",
         "model_comparison.csv",
         "tuning_before_after.csv",
@@ -1580,17 +1584,18 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         default="full",
         help="full：正式全量实验；quick：小样本快速链路自测（禁止写入正式目录）。",
     )
-    parser.add_argument(
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument(
         "--resume",
         action="store_true",
         help="从中断的同配置批次恢复已完成的 RF/LightGBM 搜索轮次。",
     )
-    parser.add_argument(
+    modes.add_argument(
         "--only-baseline",
         action="store_true",
-        help="仅评估并冻结 LightGBM 与 RF 基线，不执行后续超参数搜索。",
+        help="仅评估两种基线，环境记录与 LightGBM 快照写入输出目录下的 baseline_only/。",
     )
-    parser.add_argument(
+    modes.add_argument(
         "--plot-only",
         action="store_true",
         help="直接读取 output-dir 下已有的正式 CSV 结果重绘 3 张图表，不重新训练模型。",
@@ -1629,8 +1634,10 @@ def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
     quick = args.mode == "quick"
     output_dir, figure_dir = _resolve_output_dirs(args)
+    if args.only_baseline:
+        output_dir = output_dir / "baseline_only"
     output_dir.mkdir(parents=True, exist_ok=True)
-    if not args.skip_plots:
+    if not args.skip_plots and not args.only_baseline:
         figure_dir.mkdir(parents=True, exist_ok=True)
 
     if args.plot_only:
@@ -1679,8 +1686,8 @@ def main(argv: list[str] | None = None) -> int:
             n_val=len(X_val),
             n_features=len(feature_cols),
         )
-    else:
-        _clear_stale_final_artifacts(output_dir)
+    elif not args.only_baseline:
+        _clear_previous_search(output_dir)
 
     env_info = collect_env_info(
         args.seed,
